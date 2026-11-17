@@ -721,7 +721,7 @@ async fn open_viewport(app: tauri::AppHandle) -> Result<(), String> {
 #[cfg(not(target_os = "macos"))]
 #[tauri::command]
 async fn open_detached_viewport(app: tauri::AppHandle) -> Result<(), String> {
-    if let Some(w) = app.get_window("viewport") {
+    if let Some(w) = app.get_webview_window("viewport") {
         w.set_focus().map_err(|e| e.to_string())?;
         return Ok(());
     }
@@ -730,11 +730,16 @@ async fn open_detached_viewport(app: tauri::AppHandle) -> Result<(), String> {
     let (tx, rx) = std::sync::mpsc::channel();
     app.run_on_main_thread(move || {
         let result = (|| {
-            let window = tauri::WindowBuilder::new(&handle, "viewport")
-                .title("Universal 3D · wgpu Viewport")
-                .inner_size(900., 650.)
-                .build()
-                .map_err(|e| e.to_string())?;
+            let window = tauri::WebviewWindowBuilder::new(
+                &handle,
+                "viewport",
+                tauri::WebviewUrl::App("native-viewport.html".into()),
+            )
+            .transparent(true)
+            .title("Universal 3D · wgpu Viewport")
+            .inner_size(900., 650.)
+            .build()
+            .map_err(|e| e.to_string())?;
             match pollster::block_on(renderer::Renderer::new(Arc::new(window.clone()))) {
                 Ok(r) => {
                     *handle.state::<State>().renderer.lock().unwrap() = Some(r);
