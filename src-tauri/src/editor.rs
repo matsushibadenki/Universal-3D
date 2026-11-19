@@ -284,6 +284,7 @@ impl Editor {
                     shear: [0.; 3],
                     visible: true,
                     mirror: false,
+                    modifiers: Vec::new(),
                 };
                 self.edit_span(self.document.objects.len(), 0, vec![object], Some(id))?;
             }

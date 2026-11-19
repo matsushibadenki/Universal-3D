@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { History, ShieldCheck, TriangleAlert } from "lucide-react";
+import { History, ShieldCheck, TriangleAlert, Trash2 } from "lucide-react";
 import { InfoTip } from "./EditorChrome";
 import { desktop } from "./store";
 import { LoadProgress, cancelCurrentLoad } from "./LoadProgress";
 import type { Key } from "./i18n";
 
 type RecoveryState = {
-  candidates: { id: string; filename: string; saved_at: number }[];
+  candidates: {
+    id: string;
+    filename: string;
+    saved_at: number;
+    bytes: number;
+  }[];
   saved_at: number | null;
   error: string | null;
   scanning: boolean;
+  history_bytes: number;
+  history_limit_bytes: number;
 };
 export function RecoveryControl({ t }: { t: (key: Key) => string }) {
   const [state, setState] = useState<RecoveryState>({
@@ -18,10 +25,14 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
     saved_at: null,
     error: null,
     scanning: true,
+    history_bytes: 0,
+    history_limit_bytes: 0,
   });
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const mutation = useRef(0);
   const [error, setError] = useState("");
   const initialized = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,8 +46,9 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
       pending = true;
       let scanning = false;
       try {
+        const generation = mutation.current;
         const next = await invoke<RecoveryState>("get_recovery_state");
-        if (disposed) return;
+        if (disposed || generation !== mutation.current) return;
         setState(next);
         scanning = !!next.scanning;
         if (!initialized.current && !scanning) {
@@ -87,7 +99,29 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
       setBusy(false);
     }
   }
+  async function remove() {
+    setBusy(true);
+    setError("");
+    mutation.current++;
+    try {
+      const next = await invoke<RecoveryState>("delete_recovery", {
+        id: selected,
+      });
+      mutation.current++;
+      setState(next);
+      setSelected(next.candidates[0]?.id ?? "");
+      setConfirmDelete(false);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   if (!desktop) return null;
+  const mib = (bytes: number) =>
+    new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(
+      bytes / 1048576,
+    );
   const status = state.error
     ? t("recoveryFailed")
     : state.scanning
@@ -123,7 +157,8 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
         onKeyDown={(e) => e.stopPropagation()}
         onCancel={(e) => {
           e.preventDefault();
-          if (!busy) {
+          if (confirmDelete && !busy) setConfirmDelete(false);
+          else if (!busy) {
             initialized.current = true;
             setOpen(false);
           } else
@@ -137,6 +172,12 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
           <InfoTip label={t("info")} text={t("recoveryHelp")} />
         </header>
         <div className="recovery-body">
+          {!state.scanning && state.history_limit_bytes > 0 && (
+            <p>
+              {t("recoveryStorage")} · {mib(state.history_bytes)} /{" "}
+              {mib(state.history_limit_bytes)} MiB
+            </p>
+          )}
           {state.candidates.length > 0 ? (
             <>
               <label htmlFor="recovery-file">{t("recoveryFile")}</label>
@@ -144,7 +185,10 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
                 id="recovery-file"
                 value={selected}
                 disabled={busy}
-                onChange={(e) => setSelected(e.target.value)}
+                onChange={(e) => {
+                  setSelected(e.target.value);
+                  setConfirmDelete(false);
+                }}
               >
                 {state.candidates.map((candidate) => (
                   <option key={candidate.id} value={candidate.id}>
@@ -157,7 +201,8 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
                 <time
                   dateTime={new Date(candidate.saved_at * 1000).toISOString()}
                 >
-                  {new Date(candidate.saved_at * 1000).toLocaleString()}
+                  {new Date(candidate.saved_at * 1000).toLocaleString()} ·{" "}
+                  {mib(candidate.bytes)} MiB
                 </time>
               )}
               <p>{t("recoveryCopy")}</p>
@@ -171,21 +216,43 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
               {error || state.error}
             </p>
           )}
+          {confirmDelete && candidate && (
+            <p role="status">
+              {t("recoveryDeleteConfirm")} · {candidate.filename}
+            </p>
+          )}
           <div className="usd-actions">
+            {candidate && (
+              <button
+                type="button"
+                disabled={busy}
+                title={t("recoveryDelete")}
+                aria-label={t("recoveryDelete")}
+                onClick={() =>
+                  confirmDelete ? void remove() : setConfirmDelete(true)
+                }
+              >
+                {confirmDelete ? t("recoveryDelete") : <Trash2 size={14} />}
+              </button>
+            )}
             <button
               type="button"
               disabled={busy}
               onClick={() => {
+                if (confirmDelete) {
+                  setConfirmDelete(false);
+                  return;
+                }
                 initialized.current = true;
                 setOpen(false);
               }}
             >
-              {t("recoveryLater")}
+              {t(confirmDelete ? "usdCancel" : "recoveryLater")}
             </button>
             {state.candidates.length > 0 && (
               <button
                 type="button"
-                disabled={busy || !selected}
+                disabled={busy || !candidate || confirmDelete}
                 onClick={() => void restore()}
               >
                 {t(busy ? "busy" : "recoveryRestore")}

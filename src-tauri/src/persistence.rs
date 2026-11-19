@@ -76,6 +76,7 @@ impl Editor {
         self.redo.clear();
         self.dirty = recovered;
         self.path = path;
+        self.file_version = None;
     }
 }
 
@@ -131,13 +132,66 @@ pub fn read_document(path: &Path) -> Result<Document, String> {
     doc.validate()?;
     Ok(doc)
 }
-pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    if bytes.len() as u64 > MAX_FILE {
-        return Err("Document exceeds 128 MB".into());
+const EXTERNAL_CHANGE: &str = "File changed outside Universal 3D. Reopen it before saving / 外部でファイルが変更されました。保存する前に開き直してください / 文件已被外部修改，请重新打开后再保存";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileVersion {
+    modified: SystemTime,
+    len: u64,
+    #[cfg(unix)]
+    identity: (u64, u64),
+}
+
+impl FileVersion {
+    fn from_metadata(metadata: fs::Metadata) -> io::Result<Self> {
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+        Ok(Self {
+            modified: metadata.modified()?,
+            len: metadata.len(),
+            #[cfg(unix)]
+            identity: (metadata.dev(), metadata.ino()),
+        })
     }
-    atomic_write_stream(path, MAX_FILE, |writer| {
-        writer.write_all(bytes).map_err(|e| e.to_string())
-    })
+
+    pub fn read(path: &Path) -> Result<Self, String> {
+        fs::metadata(path)
+            .and_then(Self::from_metadata)
+            .map_err(|e| e.to_string())
+    }
+
+    pub fn verify(&self, path: &Path) -> Result<(), String> {
+        if Self::read(path).as_ref() == Ok(self) {
+            Ok(())
+        } else {
+            Err(EXTERNAL_CHANGE.into())
+        }
+    }
+}
+
+pub fn write_document(
+    path: &Path,
+    doc: &Document,
+    expected: Option<&FileVersion>,
+) -> Result<FileVersion, String> {
+    if let Some(expected) = expected {
+        expected.verify(path)?;
+    }
+    atomic_write_checked(
+        path,
+        MAX_FILE,
+        |writer| serde_json::to_writer(writer, &doc.file()).map_err(|e| e.to_string()),
+        |file| {
+            let version = file
+                .metadata()
+                .and_then(FileVersion::from_metadata)
+                .map_err(|e| e.to_string())?;
+            if let Some(expected) = expected {
+                expected.verify(path)?;
+            }
+            Ok(version)
+        },
+    )
 }
 
 // Count serialized bytes before buffering: oversized output never reaches rename.
@@ -164,6 +218,15 @@ fn atomic_write_stream(
     limit: u64,
     write: impl FnOnce(&mut dyn Write) -> Result<(), String>,
 ) -> Result<(), String> {
+    atomic_write_checked(path, limit, write, |_| Ok(()))
+}
+
+fn atomic_write_checked<T>(
+    path: &Path,
+    limit: u64,
+    write: impl FnOnce(&mut dyn Write) -> Result<(), String>,
+    before_publish: impl FnOnce(&File) -> Result<T, String>,
+) -> Result<T, String> {
     let parent = path.parent().ok_or("Missing parent directory")?;
     let temporary = parent.join(format!(".u3d-{}.tmp", unique()));
     let result = (|| {
@@ -181,13 +244,14 @@ fn atomic_write_stream(
             writer.flush().map_err(|e| e.to_string())?;
         }
         file.sync_all().map_err(|e| e.to_string())?;
+        let receipt = before_publish(&file)?;
         drop(file);
         fs::rename(&temporary, path).map_err(|e| e.to_string())?;
         #[cfg(unix)]
         File::open(parent)
             .and_then(|f| f.sync_all())
             .map_err(|e| e.to_string())?;
-        Ok(())
+        Ok(receipt)
     })();
     if result.is_err() {
         let _ = fs::remove_file(temporary);
@@ -257,12 +321,15 @@ fn read_checkpoint(path: &Path) -> Result<Recovered, String> {
 }
 #[derive(Clone, Serialize)]
 pub struct Candidate {
+    pub bytes: u64,
     pub id: String,
     pub filename: String,
     pub saved_at: u64,
 }
 #[derive(Clone, Default, Serialize)]
 pub struct RecoveryView {
+    pub history_bytes: u64,
+    pub history_limit_bytes: u64,
     pub candidates: Vec<Candidate>,
     pub saved_at: Option<u64>,
     pub error: Option<String>,
@@ -398,6 +465,27 @@ pub struct RecoveryScan {
     candidates: Vec<Claimed>,
     error: Option<String>,
 }
+const HISTORY_LIMIT: u64 = 512 * 1024 * 1024;
+
+fn trim_history(candidates: &mut Vec<Claimed>, limit: u64) -> bool {
+    let mut bytes: u64 = candidates.iter().map(|c| c.info.bytes).sum();
+    let mut failed = false;
+    // Keep the newest valid checkpoint. Claims remain held through unlink.
+    for index in (1..candidates.len()).rev() {
+        if bytes <= limit {
+            break;
+        }
+        match fs::remove_file(&candidates[index].path) {
+            Ok(()) => bytes -= candidates.remove(index).info.bytes,
+            Err(_) => {
+                failed = true;
+                break;
+            }
+        }
+    }
+    failed
+}
+
 pub fn scan_candidates(root: &Path, job: &ScanJob) -> Result<RecoveryScan, String> {
     let mut candidates = Vec::new();
     let mut invalid = 0;
@@ -423,9 +511,11 @@ pub fn scan_candidates(root: &Path, job: &ScanJob) -> Result<RecoveryScan, Strin
         if claim.try_lock().is_err() {
             continue;
         }
+        let bytes = fs::metadata(&path).map_err(|e| e.to_string())?.len();
         match read_checkpoint_cancellable(&path, &job.cancel) {
             Ok(saved) => candidates.push(Claimed {
                 info: Candidate {
+                    bytes,
                     id: entry.file_name().to_string_lossy().into_owned(),
                     filename: saved
                         .original_path
@@ -445,8 +535,27 @@ pub fn scan_candidates(root: &Path, job: &ScanJob) -> Result<RecoveryScan, Strin
         }
     }
     job.check()?;
-    candidates.sort_by_key(|c| std::cmp::Reverse(c.info.saved_at));
-    Ok(RecoveryScan { candidates, error: (invalid > 0).then(|| format!("{invalid} invalid recovery file(s) retained / 復旧ファイルを保持しました / 已保留无效恢复文件")) })
+    candidates.sort_by(|a, b| {
+        b.info
+            .saved_at
+            .cmp(&a.info.saved_at)
+            .then_with(|| b.info.id.cmp(&a.info.id))
+    });
+    let trim_failed = trim_history(&mut candidates, HISTORY_LIMIT);
+    let mut warnings = Vec::new();
+    if invalid > 0 {
+        warnings.push(format!("{invalid} invalid recovery file(s) retained / 破損した復旧ファイルを保持しました / 已保留损坏的恢复文件"));
+    }
+    if trim_failed {
+        warnings.push(
+            "Recovery history cleanup failed / 復旧履歴を整理できませんでした / 无法清理恢复历史"
+                .into(),
+        );
+    }
+    Ok(RecoveryScan {
+        candidates,
+        error: (!warnings.is_empty()).then(|| warnings.join("\n")),
+    })
 }
 #[derive(Default)]
 pub struct RecoveryService {
@@ -524,6 +633,11 @@ impl RecoveryService {
     }
     pub fn view(&self) -> RecoveryView {
         RecoveryView {
+            history_limit_bytes: HISTORY_LIMIT,
+            history_bytes: self
+                .store
+                .as_ref()
+                .map_or(0, |s| s.candidates.iter().map(|c| c.info.bytes).sum()),
             scanning: self.scan.is_some(),
             candidates: self
                 .store
@@ -574,6 +688,57 @@ mod tests {
             kind: "sphere".into(),
         })
         .unwrap();
+    }
+
+    #[test]
+    fn history_budget_removes_oldest_claimed_copies_only() {
+        let temp = Temp::new();
+        let mut candidates = (1..=3)
+            .rev()
+            .map(|id| {
+                let path = temp.0.join(format!("checkpoint-{id}"));
+                fs::write(&path, b"data").unwrap();
+                Claimed {
+                    info: Candidate {
+                        id: id.to_string(),
+                        filename: "scene.u3d".into(),
+                        saved_at: id,
+                        bytes: 4,
+                    },
+                    path,
+                    _lock: File::open(temp.0.join(format!("checkpoint-{id}"))).unwrap(),
+                }
+            })
+            .collect::<Vec<_>>();
+        assert!(!trim_history(&mut candidates, 8));
+        assert_eq!(candidates.len(), 2);
+        assert!(!temp.0.join("checkpoint-1").exists());
+        assert!(!trim_history(&mut candidates, 0));
+        assert_eq!(candidates[0].info.id, "3");
+        assert!(temp.0.join("checkpoint-3").exists());
+    }
+
+    #[test]
+    fn document_save_refuses_external_replacement_and_removal() {
+        let temp = Temp::new();
+        let path = temp.0.join("scene.u3d");
+        let doc = Editor::new().document;
+        let first = write_document(&path, &doc, None).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), doc.file_bytes().unwrap());
+        let second = write_document(&path, &doc, Some(&first)).unwrap();
+        second.verify(&path).unwrap();
+
+        let other = temp.0.join("replacement");
+        fs::write(&other, b"external edit").unwrap();
+        fs::rename(other, &path).unwrap();
+        assert_eq!(
+            write_document(&path, &doc, Some(&second)).unwrap_err(),
+            EXTERNAL_CHANGE
+        );
+        assert_eq!(fs::read(&path).unwrap(), b"external edit");
+        fs::remove_file(&path).unwrap();
+        assert!(write_document(&path, &doc, Some(&second)).is_err());
+        assert!(!path.exists());
     }
 
     #[test]
@@ -904,7 +1069,7 @@ mod tests {
         let previous = fs::read(&path).unwrap();
         let directory = tmp.0.join("directory");
         fs::create_dir(&directory).unwrap();
-        assert!(atomic_write(&directory, b"invalid destination").is_err());
+        assert!(write_document(&directory, &e.document, None).is_err());
         assert_eq!(fs::read(&path).unwrap(), previous);
         assert!(!fs::read_dir(&tmp.0).unwrap().any(|entry| entry
             .unwrap()

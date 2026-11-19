@@ -102,7 +102,11 @@ export function Viewport({ p }: { p: PanelProps }) {
     while (commands.current.length) {
       const command = commands.current.shift()!;
       try {
-        await invoke("execute", { command });
+        await invoke("execute", {
+          command,
+          baseRevision: command.editBaseRevision,
+          targetId: command.editTargetId,
+        });
         if (
           command.type === "transform_end" &&
           activeToken.current === command.token
@@ -506,6 +510,8 @@ export function Viewport({ p }: { p: PanelProps }) {
             activeToken.current = token;
             send({
               type: "transform_begin",
+              editBaseRevision: p.s.revision,
+              editTargetId: p.s.document.selected,
               token,
               x: e.clientX - bounds.left,
               y: e.clientY - bounds.top,

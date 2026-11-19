@@ -1,3 +1,4 @@
+export type Modifier = { channel: "mirror" | "visibility"; value: boolean; enabled: boolean };
 export type SceneObject = {
   id: number;
   name: string;
@@ -9,6 +10,7 @@ export type SceneObject = {
   shear: number[];
   visible: boolean;
   mirror: boolean;
+  modifiers?: Modifier[];
 };
 export type Snapshot = {
   revision: number;

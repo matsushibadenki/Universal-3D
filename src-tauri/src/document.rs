@@ -14,6 +14,8 @@ pub struct Object {
     pub shear: [f32; 3],
     pub visible: bool,
     pub mirror: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modifiers: Vec<crate::modifier::Modifier>,
 }
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Document {
@@ -38,6 +40,7 @@ impl Default for Document {
                 shear: [0.; 3],
                 visible: true,
                 mirror: false,
+                modifiers: Vec::new(),
             }],
             selected: Some(1),
             meshes: Default::default(),
@@ -54,13 +57,24 @@ pub struct DocumentFile<'a> {
 impl Document {
     pub fn file(&self) -> DocumentFile<'_> {
         DocumentFile {
-            version: if self.meshes.is_empty() { 2 } else { 3 },
+            version: if self
+                .objects
+                .iter()
+                .any(|object| !object.modifiers.is_empty())
+            {
+                4
+            } else if self.meshes.is_empty() {
+                2
+            } else {
+                3
+            },
             objects: &self.objects,
             selected: self.selected,
             meshes: &self.meshes,
         }
     }
     // Mesh documents use version 3. Legacy primitive/shear documents remain readable.
+    #[cfg(test)]
     pub fn file_bytes(&self) -> Result<Vec<u8>, serde_json::Error> {
         serde_json::to_vec(&self.file())
     }
@@ -86,7 +100,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=3) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=4) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000
@@ -147,7 +161,30 @@ impl Document {
     }
 }
 impl Object {
+    fn modifier_output(&self) -> crate::modifier::Output {
+        crate::modifier::Graph {
+            source: crate::modifier::Output {
+                mirror: self.mirror,
+                visible: self.visible,
+            },
+            stages: &self.modifiers,
+        }
+        .evaluate()
+    }
+
+    pub fn evaluated_mirror(&self) -> bool {
+        self.modifier_output().mirror
+    }
+
+    pub fn evaluated_visibility(&self) -> bool {
+        self.modifier_output().visible
+    }
+
     pub fn validate(&self) -> Result<(), String> {
+        if self.modifiers.len() > crate::modifier::MAX_MODIFIERS {
+            return Err("Too many modifiers / モディファイアが多すぎます / 修改器过多".into());
+        }
+
         if self.id == 0
             || self.id > 9_007_199_254_740_991
             || !["cube", "sphere", "plane", "mesh"].contains(&self.kind.as_str())
@@ -236,6 +273,7 @@ pub struct Editor {
     pub document_epoch: u64,
     pub content_revision: u64,
     pub path: Option<std::path::PathBuf>,
+    pub file_version: Option<crate::persistence::FileVersion>,
     pub floating: Vec<String>,
     pub yaw: f32,
     pub pitch: f32,
@@ -247,6 +285,8 @@ pub struct Editor {
     pub vertex_cache: std::cell::RefCell<crate::snapping::VertexCache>,
     pub frame: u32,
     pub revision: u64,
+    object_edit_revisions: HashMap<u64, u64>,
+    edit_reset_revision: u64,
     pub pending: Vec<DocumentPatch>,
     pub pending_reset: bool,
     pub render_revision: u64,
@@ -309,7 +349,26 @@ impl Editor {
             self.render_changes.pop_front();
         }
     }
+    pub fn check_object_edit(&self, base: Option<u64>, id: Option<u64>) -> Result<(), String> {
+        if base.is_some_and(|base| {
+            base <= self.revision
+                && base >= self.edit_reset_revision
+                && id.is_none_or(|id| {
+                    self.indices.contains_key(&id)
+                        && self
+                            .object_edit_revisions
+                            .get(&id)
+                            .is_none_or(|&changed| base >= changed)
+                })
+        }) {
+            Ok(())
+        } else {
+            Err("Object changed. Review the latest value and try again / オブジェクトが変更されました。最新の値を確認してやり直してください / 对象已更改，请确认最新值后重试".into())
+        }
+    }
     pub fn invalidate_document(&mut self) {
+        self.object_edit_revisions.clear();
+        self.edit_reset_revision = self.revision + 1;
         self.reindex();
         self.changed(RenderChange::Reset);
     }
@@ -340,6 +399,7 @@ impl Editor {
         let shifted = before.len() != after.len();
         for object in before {
             self.indices.remove(&object.id);
+            self.object_edit_revisions.remove(&object.id);
             self.ordered_ids.remove(&object.id);
         }
         entry.apply(&mut self.document, forward);
@@ -355,6 +415,8 @@ impl Editor {
         }
         for object in after {
             self.ordered_ids.insert(object.id);
+            self.object_edit_revisions
+                .insert(object.id, self.revision + 1);
         }
         self.indexed_len = self.document.objects.len();
         self.changed(RenderChange::Objects(ids));
@@ -436,6 +498,7 @@ impl Editor {
         }
         let id = object.id;
         self.document.objects[index] = object.clone();
+        self.object_edit_revisions.insert(id, self.revision + 1);
         self.pending.push(DocumentPatch {
             start: index,
             remove: 1,
@@ -526,6 +589,45 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn stale_object_edits_are_fenced_independently_of_unrelated_changes() {
+        let mut editor = Editor::new();
+        let original = editor.document.objects[0].clone();
+        let mut other = original.clone();
+        other.id += 1;
+        editor
+            .edit_span(1, 0, vec![other.clone()], Some(other.id))
+            .unwrap();
+        editor.revision = 1;
+        let mut updated = original.clone();
+        updated.name = "newer".into();
+        editor
+            .edit_span(0, 1, vec![updated], Some(other.id))
+            .unwrap();
+        assert!(editor
+            .check_object_edit(Some(1), Some(original.id))
+            .is_err());
+        assert!(editor.check_object_edit(Some(1), Some(other.id)).is_ok());
+        editor.revision = 2;
+        assert!(editor.check_object_edit(Some(2), Some(original.id)).is_ok());
+        editor.undo();
+        assert!(editor
+            .check_object_edit(Some(2), Some(original.id))
+            .is_err());
+        editor.revision = 3;
+        editor.edit_span(0, 1, vec![], Some(other.id)).unwrap();
+        assert!(editor
+            .check_object_edit(Some(3), Some(original.id))
+            .is_err());
+        editor.undo();
+        assert!(editor
+            .check_object_edit(Some(3), Some(original.id))
+            .is_err());
+        editor.revision = 4;
+        editor.invalidate_document();
+        assert!(editor.check_object_edit(Some(4), Some(other.id)).is_err());
+    }
+
     #[test]
     fn document_validation_reports_mesh_progress_and_cancel_is_read_only() {
         let mut editor = Editor::new();

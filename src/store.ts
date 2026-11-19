@@ -90,6 +90,10 @@ export function useEditor() {
       setBusy(false);
     }
   }
-  const execute = (command: Command) => call("execute", { command });
+  const execute = (command: Command) => call("execute", {
+    command,
+    baseRevision: command.editBaseRevision ?? snapshot.revision,
+    targetId: snapshot.document.selected,
+  });
   return { snapshot, error, busy, call, execute };
 }

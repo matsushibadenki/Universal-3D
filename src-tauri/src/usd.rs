@@ -423,6 +423,7 @@ impl AppendPlan {
                 shear: [0.; 3],
                 visible: true,
                 mirror: false,
+                modifiers: Vec::new(),
             };
             object.validate()?;
             objects.push(object);

@@ -8,6 +8,7 @@ mod load_benchmark;
 mod load_io;
 mod load_task;
 mod mesh;
+mod modifier;
 mod persistence;
 mod renderer;
 mod snap_budget;
@@ -51,13 +52,31 @@ fn save_workspace(app: &tauri::AppHandle) -> Result<(), String> {
         .app_config_dir()
         .map_err(|e| e.to_string())?
         .join("workspace.json");
-    workspace::Workspace::new(floating).save(&path)
+    let mut layout = workspace::Workspace::load(&path);
+    layout.floating = floating;
+    for panel in &layout.floating {
+        if let Some(window) = app.get_webview_window(&format!("panel-{panel}")) {
+            let scale = window.scale_factor().map_err(|e| e.to_string())?;
+            let position = window.outer_position().map_err(|e| e.to_string())?;
+            let size = window.inner_size().map_err(|e| e.to_string())?;
+            layout.geometry.insert(
+                panel.clone(),
+                workspace::PanelGeometry {
+                    x: position.x as f64 / scale,
+                    y: position.y as f64 / scale,
+                    width: size.width as f64 / scale,
+                    height: size.height as f64 / scale,
+                },
+            );
+        }
+    }
+    layout.save(&path)
 }
 fn create_panel(app: &tauri::AppHandle, panel: &str) -> Result<(), String> {
     if !["scene", "inspector", "timeline"].contains(&panel) {
         return Err("Unknown panel".into());
     }
-    tauri::WebviewWindowBuilder::new(
+    let window = tauri::WebviewWindowBuilder::new(
         app,
         format!("panel-{panel}"),
         tauri::WebviewUrl::App(format!("index.html?panel={panel}").into()),
@@ -66,6 +85,42 @@ fn create_panel(app: &tauri::AppHandle, panel: &str) -> Result<(), String> {
     .inner_size(380., 560.)
     .build()
     .map_err(|e| e.to_string())?;
+    let path = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| e.to_string())?
+        .join("workspace.json");
+    if let Some(saved) = workspace::Workspace::load(&path).geometry.get(panel) {
+        let monitors = window.available_monitors().map_err(|e| e.to_string())?;
+        let monitor = monitors
+            .iter()
+            .find(|m| {
+                let scale = m.scale_factor();
+                let p = m.position();
+                let size = m.size();
+                saved.x >= p.x as f64 / scale
+                    && saved.x < (p.x as f64 + size.width as f64) / scale
+                    && saved.y >= p.y as f64 / scale
+                    && saved.y < (p.y as f64 + size.height as f64) / scale
+            })
+            .or_else(|| monitors.first());
+        if let Some(monitor) = monitor {
+            let scale = monitor.scale_factor();
+            let area = monitor.work_area();
+            let g = saved.fit([
+                area.position.x as f64 / scale,
+                area.position.y as f64 / scale,
+                area.size.width as f64 / scale,
+                area.size.height as f64 / scale,
+            ]);
+            window
+                .set_size(tauri::LogicalSize::new(g.width, g.height))
+                .map_err(|e| e.to_string())?;
+            window
+                .set_position(tauri::LogicalPosition::new(g.x, g.y))
+                .map_err(|e| e.to_string())?;
+        }
+    }
     app.state::<State>()
         .editor
         .lock()
@@ -178,6 +233,25 @@ async fn get_recovery_state(app: tauri::AppHandle) -> Result<persistence::Recove
     })
     .await
     .map_err(|e| e.to_string())
+}
+#[tauri::command]
+async fn delete_recovery(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<persistence::RecoveryView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<State>();
+        let _operation = persistence::FileOperation::begin(&state.file_busy)?;
+        let mut recovery = state.recovery.lock().map_err(|e| e.to_string())?;
+        recovery
+            .store
+            .as_mut()
+            .ok_or("Recovery unavailable")?
+            .consumed(&id)?;
+        Ok(recovery.view())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 #[tauri::command]
 async fn restore_recovery(
@@ -363,13 +437,27 @@ async fn execute(
     app: tauri::AppHandle,
     state: tauri::State<'_, State>,
     command: Command,
+    base_revision: Option<u64>,
+    target_id: Option<u64>,
     window: tauri::WebviewWindow,
 ) -> Result<(), String> {
     if command.is_transform_gesture() && window.label() != "main" {
         return Err("Only the main viewport can transform objects directly".into());
     }
+    let validate_edit = |e: &Editor| match &command {
+        Command::Update { object } => e.check_object_edit(base_revision, Some(object.id)),
+        Command::Delete | Command::TransformBegin { .. } => {
+            if target_id != e.document.selected {
+                // A selection-dependent command may only act on its original selection.
+                return e.check_object_edit(None, target_id);
+            }
+            e.check_object_edit(base_revision, target_id)
+        }
+        _ => Ok(()),
+    };
     let request = {
         let e = state.editor.lock().map_err(|e| e.to_string())?;
+        validate_edit(&e)?;
         if command.needs_snap_preparation(&e) {
             let assets = e.missing_snap_meshes();
             (!assets.is_empty()).then_some((
@@ -427,6 +515,7 @@ async fn execute(
         if state.quitting.load(Ordering::SeqCst) {
             return Err("Closing document / 終了確認中です / 正在关闭文档".into());
         }
+        validate_edit(&e)?;
         e.execute(command)?;
     }
     if let Some(guard) = &preparation {
@@ -444,10 +533,15 @@ async fn save_document(
     state: tauri::State<'_, State>,
 ) -> Result<(), String> {
     let _operation = persistence::FileOperation::begin(&state.file_busy)?;
-    let (doc, path, stamp) = {
+    let (doc, path, stamp, file_version) = {
         let e = state.editor.lock().unwrap();
         e.ensure_not_dragging()?;
-        (e.document.clone(), e.path.clone(), e.stamp())
+        (
+            e.document.clone(),
+            e.path.clone(),
+            e.stamp(),
+            e.file_version.clone(),
+        )
     };
     let path = match path {
         Some(p) => p,
@@ -463,12 +557,12 @@ async fn save_document(
     };
     let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
-        let bytes = doc.file_bytes().map_err(|e| e.to_string())?;
-        persistence::atomic_write(&path, &bytes)?;
+        let version = persistence::write_document(&path, &doc, file_version.as_ref())?;
         let state = handle.state::<State>();
         let mut recovery = state.recovery.lock().unwrap();
         let mut e = state.editor.lock().unwrap();
         e.saved(stamp, path)?;
+        e.file_version = Some(version);
         if !e.dirty {
             recovery.clear();
         }
@@ -504,7 +598,9 @@ async fn open_document(
     let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         task.check()?;
+        let version = persistence::FileVersion::read(file.path())?;
         let doc = persistence::read_document_with_task(file.path(), &task)?;
+        version.verify(file.path())?;
         let state = handle.state::<State>();
         let budget = state
             .editor
@@ -518,6 +614,7 @@ async fn open_document(
         prepared.check_publication(&e)?;
         task.commit()?;
         e.replace_prepared_document(prepared, Some(file.path().to_owned()), false);
+        e.file_version = Some(version);
         recovery.clear();
         Ok(())
     })
@@ -663,6 +760,105 @@ fn dock_panel(
     save_workspace(&app)?;
     Ok(())
 }
+fn dock_target(x: f64, y: f64) -> Option<workspace::DockEdge> {
+    use workspace::DockEdge::*;
+    if !(0. ..=1.).contains(&x) || !(0. ..=1.).contains(&y) {
+        return None;
+    }
+    [(x, Left), (1. - x, Right), (y, Top), (1. - y, Bottom)]
+        .into_iter()
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .filter(|(distance, _)| *distance <= 0.25)
+        .map(|(_, edge)| edge)
+}
+
+#[test]
+fn dock_target_uses_the_closest_edge() {
+    use workspace::DockEdge::*;
+    assert_eq!(dock_target(0.06, 0.15), Some(Left));
+    assert_eq!(dock_target(0.9, 0.5), Some(Right));
+    assert_eq!(dock_target(0.15, 0.06), Some(Top));
+    assert_eq!(dock_target(0.5, 0.9), Some(Bottom));
+    assert_eq!(dock_target(0.5, 0.5), None);
+    assert_eq!(dock_target(-0.01, 0.5), None);
+}
+
+fn dock_preferences(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app
+        .path()
+        .app_config_dir()
+        .map_err(|e| e.to_string())?
+        .join("workspace.json"))
+}
+
+#[tauri::command]
+fn get_dock_layout(app: tauri::AppHandle) -> Result<workspace::DockLayout, String> {
+    Ok(workspace::Workspace::load(&dock_preferences(&app)?).dock)
+}
+
+#[tauri::command]
+fn set_dock_placement(
+    app: tauri::AppHandle,
+    panel: String,
+    placement: workspace::DockPlacement,
+) -> Result<(), String> {
+    let state = app.state::<State>();
+    let _write = state.workspace_write.lock().map_err(|e| e.to_string())?;
+    let path = dock_preferences(&app)?;
+    let mut layout = workspace::Workspace::load(&path);
+    layout.dock.insert(panel, placement);
+    layout.save(&path)?;
+    app.emit_to("main", "dock-layout-changed", &layout.dock)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn drag_dock_panel(window: tauri::WebviewWindow, phase: String) -> Result<(), String> {
+    if !matches!(phase.as_str(), "move" | "drop" | "cancel") {
+        return Err("Unknown dock drag phase".into());
+    }
+    let panel = window
+        .label()
+        .strip_prefix("panel-")
+        .ok_or("Expected a panel")?;
+    let app = window.app_handle();
+    let main = app
+        .get_webview_window("main")
+        .ok_or("Missing main window")?;
+    let edge = if phase == "cancel" || main.is_minimized().map_err(|e| e.to_string())? {
+        None
+    } else {
+        let cursor = window.cursor_position().map_err(|e| e.to_string())?;
+        let origin = main.inner_position().map_err(|e| e.to_string())?;
+        let size = main.inner_size().map_err(|e| e.to_string())?;
+        dock_target(
+            (cursor.x - f64::from(origin.x)) / f64::from(size.width),
+            (cursor.y - f64::from(origin.y)) / f64::from(size.height),
+        )
+    };
+    let target = edge.filter(|_| phase == "move");
+    app.emit_to("main", "panel-dock-preview", target)
+        .map_err(|e| e.to_string())?;
+    if let Some(edge) = edge.filter(|_| phase == "drop") {
+        use workspace::DockEdge::*;
+        let size = match edge {
+            Left | Right => 230,
+            Top | Bottom => 140,
+        };
+        set_dock_placement(
+            app.clone(),
+            panel.into(),
+            workspace::DockPlacement { edge, size },
+        )?;
+        save_workspace(app)?;
+        dock_panel(app.clone(), app.state::<State>(), panel.into())?;
+        app.emit_to("main", "panel-dock-complete", panel)
+            .map_err(|e| e.to_string())?;
+        main.set_focus().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 async fn set_viewport_rect(
     window: tauri::WebviewWindow,
@@ -828,6 +1024,7 @@ fn main() {
             set_snap_cache_budget,
             get_recovery_state,
             restore_recovery,
+            delete_recovery,
             execute,
             save_document,
             open_document,
@@ -838,6 +1035,9 @@ fn main() {
             browse_simready,
             float_panel,
             dock_panel,
+            drag_dock_panel,
+            get_dock_layout,
+            set_dock_placement,
             open_viewport,
             set_viewport_rect
         ])
@@ -856,6 +1056,13 @@ fn main() {
                     request_quit(app);
                 }
 
+                tauri::WindowEvent::CloseRequested { .. }
+                    if window.label().starts_with("panel-") =>
+                {
+                    if let Err(error) = save_workspace(app) {
+                        eprintln!("Panel geometry save failed: {error}");
+                    }
+                }
                 tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }
                     if window.label() == "main" =>
                 {

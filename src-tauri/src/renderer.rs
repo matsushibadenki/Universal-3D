@@ -367,7 +367,7 @@ impl GpuScene {
         for id in ids {
             let object = editor.indexed_object(id).map(|(_, o)| o);
             let asset = object
-                .filter(|o| o.visible)
+                .filter(|o| o.evaluated_visibility())
                 .and_then(|o| o.mesh_id.as_ref())
                 .and_then(|id| editor.document.meshes.get(id));
             let (Some(object), Some(asset)) = (object, asset) else {
@@ -408,7 +408,7 @@ impl GpuScene {
             } else {
                 [asset.color[0], asset.color[1], asset.color[2], 1.]
             };
-            let instances: Vec<Instance> = (0..=usize::from(object.mirror))
+            let instances: Vec<Instance> = (0..=usize::from(object.evaluated_mirror()))
                 .map(|mirror| Instance {
                     model: model_matrix(object, mirror != 0),
                     color,
@@ -726,7 +726,7 @@ fn object_bounds(editor: &Editor, object: &Object) -> ([f32; 3], [f32; 3]) {
     let mut max = [f32::NEG_INFINITY; 3];
     for mirrored in [false, true]
         .into_iter()
-        .take(if object.mirror { 2 } else { 1 })
+        .take(if object.evaluated_mirror() { 2 } else { 1 })
     {
         let matrix = model_matrix(object, mirrored);
         for point in object_geometry(editor, object).iter().flatten() {
@@ -772,10 +772,15 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
     let mut closest = f32::INFINITY;
     let mut hit = None;
     // On click only. Geometry stays cached in Rust; broad-phase spatial acceleration is a later step.
-    for object in editor.document.objects.iter().filter(|o| o.visible) {
+    for object in editor
+        .document
+        .objects
+        .iter()
+        .filter(|o| o.evaluated_visibility())
+    {
         for mirrored in [false, true]
             .into_iter()
-            .take(if object.mirror { 2 } else { 1 })
+            .take(if object.evaluated_mirror() { 2 } else { 1 })
         {
             let center = [
                 if mirrored {
@@ -931,7 +936,7 @@ impl InstanceCache {
             .document
             .objects
             .iter()
-            .filter(|o| o.visible && o.mesh_id.is_none())
+            .filter(|o| o.evaluated_visibility() && o.mesh_id.is_none())
         {
             let key = TransformKey::from(object);
             let cached = self.transforms.entry(object.id).or_insert_with(|| {
@@ -956,7 +961,7 @@ impl InstanceCache {
             } else {
                 [0.58, 0.62, 0.67, 1.]
             };
-            for mirrored in 0..=usize::from(object.mirror) {
+            for mirrored in 0..=usize::from(object.evaluated_mirror()) {
                 groups[index].push(Instance {
                     model: cached.1[mirrored],
                     color,
@@ -1024,7 +1029,7 @@ impl IncrementalInstances {
             let mut offsets = [0; 3];
             for object in &editor.document.objects {
                 update.visited += 1;
-                if !object.visible || object.mesh_id.is_some() {
+                if !object.evaluated_visibility() || object.mesh_id.is_some() {
                     continue;
                 }
                 let batch = match object.kind.as_str() {
@@ -1032,7 +1037,7 @@ impl IncrementalInstances {
                     "plane" => 2,
                     _ => 0,
                 };
-                let count = 1 + usize::from(object.mirror);
+                let count = 1 + usize::from(object.evaluated_mirror());
                 self.slots.insert(object.id, (batch, offsets[batch], count));
                 self.owners[batch].extend(std::iter::repeat_n(object.id, count));
                 offsets[batch] += count;
@@ -1055,7 +1060,7 @@ impl IncrementalInstances {
                 if let Some(&(batch, start, count)) = self.slots.get(id) {
                     let desired = editor
                         .indexed_object(*id)
-                        .filter(|(_, o)| o.visible && o.mesh_id.is_none());
+                        .filter(|(_, o)| o.evaluated_visibility() && o.mesh_id.is_none());
                     let same = desired.is_some_and(|(index, o)| {
                         let left = start.checked_sub(1).map(|i| self.owners[batch][i]);
                         let right = self.owners[batch].get(start + count).copied();
@@ -1064,7 +1069,9 @@ impl IncrementalInstances {
                         }) && right.is_none_or(|id| {
                             editor.indexed_object(id).is_some_and(|(i, _)| i > index)
                         });
-                        shape_batch(o) == batch && 1 + usize::from(o.mirror) == count && ordered
+                        shape_batch(o) == batch
+                            && 1 + usize::from(o.evaluated_mirror()) == count
+                            && ordered
                     });
                     if !same {
                         self.groups[batch].drain(start..start + count);
@@ -1083,7 +1090,7 @@ impl IncrementalInstances {
                     self.base.transforms.remove(id);
                     continue;
                 };
-                if !object.visible || object.mesh_id.is_some() {
+                if !object.evaluated_visibility() || object.mesh_id.is_some() {
                     continue;
                 }
                 let key = TransformKey::from(object);
@@ -1104,7 +1111,7 @@ impl IncrementalInstances {
                 } else {
                     [0.58, 0.62, 0.67, 1.]
                 };
-                let count = 1 + usize::from(object.mirror);
+                let count = 1 + usize::from(object.evaluated_mirror());
                 let values: Vec<Instance> = (0..count)
                     .map(|mirror| Instance {
                         model: cached.1[mirror],
@@ -1328,6 +1335,55 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn modifier_order_survives_save_and_drives_instance_history() {
+        use crate::modifier::{Channel, Modifier};
+
+        let mut editor = Editor::new();
+        let mut object = editor.document.objects[0].clone();
+        let selected = Some(object.id);
+        object.modifiers = vec![
+            Modifier {
+                channel: Channel::Mirror,
+                value: false,
+                enabled: true,
+            },
+            Modifier {
+                channel: Channel::Mirror,
+                value: true,
+                enabled: true,
+            },
+        ];
+        editor
+            .edit_span(0, 1, vec![object.clone()], selected)
+            .unwrap();
+        assert_eq!(scene_instances(&editor)[0].len(), 2);
+
+        let bytes = editor.document.file_bytes().unwrap();
+        let loaded: crate::document::Document = serde_json::from_slice(&bytes).unwrap();
+        loaded.validate().unwrap();
+        assert_eq!(loaded.version, 4);
+        assert_eq!(loaded.objects[0].modifiers, object.modifiers);
+
+        object.modifiers.swap(0, 1);
+        editor
+            .edit_span(0, 1, vec![object.clone()], selected)
+            .unwrap();
+        assert_eq!(scene_instances(&editor)[0].len(), 1);
+        editor.undo();
+        assert_eq!(scene_instances(&editor)[0].len(), 2);
+        editor.redo();
+        assert_eq!(scene_instances(&editor)[0].len(), 1);
+
+        object.modifiers.push(Modifier {
+            channel: Channel::Visibility,
+            value: false,
+            enabled: true,
+        });
+        editor.edit_span(0, 1, vec![object], selected).unwrap();
+        assert!(scene_instances(&editor)[0].is_empty());
+    }
+
     #[test]
     fn batches_track_selection_visibility_mirror_and_undo() {
         let mut e = Editor::new();
@@ -1596,11 +1652,11 @@ mod tests {
                         e.execute(Command::Update { object }).unwrap();
                     }
                     2 => {
-                        object.visible = !object.visible;
+                        object.visible = !object.evaluated_visibility();
                         e.execute(Command::Update { object }).unwrap();
                     }
                     3 => {
-                        object.mirror = !object.mirror;
+                        object.mirror = !object.evaluated_mirror();
                         e.execute(Command::Update { object }).unwrap();
                     }
                     4 => {
@@ -1912,7 +1968,7 @@ mod tests {
             }
             for step in 0..18 {
                 let mut object = e.document.objects[step % e.document.objects.len()].clone();
-                object.mirror = !object.mirror;
+                object.mirror = !object.evaluated_mirror();
                 object.visible = step % 4 != 0;
                 object.kind = ["cube", "sphere", "plane"][step % 3].into();
                 e.execute(crate::editor::Command::Update { object })

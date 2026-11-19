@@ -575,10 +575,10 @@ impl PreparedDocument {
         let mut instances = 0usize;
         for object in &document.objects {
             check_cancel(cancel)?;
-            if object.visible {
-                instances += if object.mirror { 2 } else { 1 };
+            if object.evaluated_visibility() {
+                instances += if object.evaluated_mirror() { 2 } else { 1 };
             }
-            if object.mesh_id.is_none() && !object.visible {
+            if object.mesh_id.is_none() && !object.evaluated_visibility() {
                 continue;
             }
             if let Some(key) = GeometryKey::in_document(&document, object) {
@@ -646,7 +646,7 @@ impl PreparedDocument {
                     )?;
                 }
             }
-            if !object.visible {
+            if !object.evaluated_visibility() {
                 continue;
             }
             let Some(revision) = InstanceRevision::in_document(&document, object) else {
@@ -669,7 +669,7 @@ impl PreparedDocument {
                 continue;
             };
             for mirrored in [false, true] {
-                if mirrored && !object.mirror {
+                if mirrored && !object.evaluated_mirror() {
                     continue;
                 }
                 let matrix = model_matrix(object, mirrored);
@@ -890,7 +890,7 @@ impl Editor {
         self.document
             .objects
             .iter()
-            .filter(|o| o.visible)
+            .filter(|o| o.evaluated_visibility())
             .filter_map(|o| o.mesh_id.as_ref())
             .filter_map(|id| self.document.meshes.get(id))
             .filter(|asset| {
@@ -1284,7 +1284,7 @@ impl VertexCache {
             self.epoch = editor.document_epoch;
         }
         let (_, object) = editor.indexed_object(editor.document.selected?)?;
-        if !object.visible {
+        if !object.evaluated_visibility() {
             return None;
         }
         let revision = InstanceRevision::new(editor, object)?;
@@ -1341,14 +1341,14 @@ impl VertexCache {
         let mut leaves = Vec::new();
         for object in &editor.document.objects {
             self.work.objects_visited += 1;
-            if !object.visible {
+            if !object.evaluated_visibility() {
                 continue;
             }
             let Some(revision) = InstanceRevision::new(editor, object) else {
                 continue;
             };
             for mirrored in [false, true] {
-                if mirrored && !object.mirror {
+                if mirrored && !object.evaluated_mirror() {
                     continue;
                 }
                 let Some(instance) = self.instance(editor, object, revision, mirrored) else {
@@ -1366,11 +1366,11 @@ impl VertexCache {
     fn update(&mut self, editor: &Editor, id: u64, object: Option<&Object>) {
         self.work.objects_visited += 1;
         let desired = object
-            .filter(|o| o.visible)
+            .filter(|o| o.evaluated_visibility())
             .and_then(|o| InstanceRevision::new(editor, o).map(|revision| (o, revision)));
         for mirrored in [false, true] {
             let key = (id, mirrored);
-            let desired = desired.filter(|(o, _)| !mirrored || o.mirror);
+            let desired = desired.filter(|(o, _)| !mirrored || o.evaluated_mirror());
             if let Some((object, revision)) = desired {
                 if self
                     .scene
@@ -1869,17 +1869,18 @@ mod tests {
     ) -> Vec<((u64, bool), Candidate)> {
         let projection = Projection::new(editor, size);
         let mut candidates = Vec::new();
-        for object in editor
-            .document
-            .objects
-            .iter()
-            .filter(|o| o.visible && (Some(o.id) == editor.document.selected) == source)
-        {
+        for object in editor.document.objects.iter().filter(|o| {
+            o.evaluated_visibility() && (Some(o.id) == editor.document.selected) == source
+        }) {
             let mut unique = HashSet::new();
             for mirrored in
                 [false, true]
                     .into_iter()
-                    .take(if !source && object.mirror { 2 } else { 1 })
+                    .take(if !source && object.evaluated_mirror() {
+                        2
+                    } else {
+                        1
+                    })
             {
                 let matrix = model_matrix(object, mirrored);
                 for local in object_geometry(editor, object).iter().flatten() {
@@ -2316,12 +2317,12 @@ mod tests {
                 .document
                 .objects
                 .iter()
-                .filter(|o| o.visible && Some(o.id) != editor.document.selected)
+                .filter(|o| o.evaluated_visibility() && Some(o.id) != editor.document.selected)
             {
                 let mut unique = HashSet::new();
                 for mirrored in [false, true]
                     .into_iter()
-                    .take(if object.mirror { 2 } else { 1 })
+                    .take(if object.evaluated_mirror() { 2 } else { 1 })
                 {
                     let matrix = model_matrix(object, mirrored);
                     for local in object_geometry(editor, object).iter().flatten() {

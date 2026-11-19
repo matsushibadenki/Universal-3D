@@ -13,6 +13,9 @@ import {
   Trash2,
   Search,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  Plus,
   SkipBack,
   SkipForward,
   ChevronLeft,
@@ -20,7 +23,7 @@ import {
 import { IconButton, InfoTip } from "./EditorChrome";
 import { HardwareSlider } from "./HardwareSlider";
 import { desktop } from "./store";
-import type { Snapshot, SceneObject, Command } from "./types";
+import type { Snapshot, SceneObject, Command, Modifier } from "./types";
 import type { Key } from "./i18n";
 export type PanelProps = {
   s: Snapshot;
@@ -184,8 +187,23 @@ function NumberField({
 }
 export function Inspector(p: PanelProps) {
   const o = p.s.document.objects.find((o) => o.id === p.s.document.selected);
-  const update = (next: SceneObject) =>
-    void p.execute({ type: "update", object: next });
+  const modifiers = o?.modifiers ?? [];
+  const [modifierChannel, setModifierChannel] =
+    useState<Modifier["channel"]>("mirror");
+  const changeModifiers = (next: Modifier[]) => {
+    if (o)
+      void p.execute({ type: "update", object: { ...o, modifiers: next } });
+  };
+  function moveModifier(index: number, offset: number) {
+    const next = modifiers.slice();
+    const target = index + offset;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    changeModifiers(next);
+  }
+  const draftRevision = useRef(p.s.revision);
+  const update = (next: SceneObject, editBaseRevision?: number) =>
+    void p.execute({ type: "update", object: next, editBaseRevision });
   return (
     <Panel
       id="inspector"
@@ -194,7 +212,16 @@ export function Inspector(p: PanelProps) {
       p={p}
     >
       {o ? (
-        <div className="inspector-body">
+        <div
+          className="inspector-body"
+          onFocusCapture={(event) => {
+            if (
+              event.target instanceof HTMLInputElement &&
+              event.target.type !== "checkbox"
+            )
+              draftRevision.current = p.s.revision;
+          }}
+        >
           <div className="object-name">
             <Box size={16} />
             <input
@@ -205,7 +232,7 @@ export function Inspector(p: PanelProps) {
               maxLength={256}
               onBlur={(e) => {
                 if (e.target.value !== o.name)
-                  update({ ...o, name: e.target.value });
+                  update({ ...o, name: e.target.value }, draftRevision.current);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
@@ -247,7 +274,7 @@ export function Inspector(p: PanelProps) {
                         commit={(n) => {
                           const v = [...o[field]];
                           v[i] = n;
-                          update({ ...o, [field]: v });
+                          update({ ...o, [field]: v }, draftRevision.current);
                         }}
                       />
                     </label>
@@ -265,8 +292,8 @@ export function Inspector(p: PanelProps) {
                   : o.kind === "mesh"
                     ? "meshLabel"
                     : o.kind === "plane"
-                    ? "planeLabel"
-                    : "cubeLabel",
+                      ? "planeLabel"
+                      : "cubeLabel",
               )}
             </span>
           </div>
@@ -279,6 +306,101 @@ export function Inspector(p: PanelProps) {
             />
             {p.t("mirror")}
           </label>
+          <div className="section-heading">{p.t("modifierStack")}</div>
+          <div className="modifier-stack">
+            {modifiers.map((modifier, index) => (
+              <div className="modifier-stage" key={index}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={modifier.enabled}
+                    disabled={p.disabled}
+                    onChange={(e) =>
+                      changeModifiers(
+                        modifiers.map((stage, i) =>
+                          i === index
+                            ? { ...stage, enabled: e.target.checked }
+                            : stage,
+                        ),
+                      )
+                    }
+                  />
+                  {p.t(
+                    modifier.channel === "mirror"
+                      ? "mirror"
+                      : "modifierVisibility",
+                  )}
+                </label>
+                <select
+                  aria-label={p.t("modifierValue")}
+                  value={String(modifier.value)}
+                  disabled={p.disabled}
+                  onChange={(e) =>
+                    changeModifiers(
+                      modifiers.map((stage, i) =>
+                        i === index
+                          ? { ...stage, value: e.target.value === "true" }
+                          : stage,
+                      ),
+                    )
+                  }
+                >
+                  <option value="true">{p.t("modifierOn")}</option>
+                  <option value="false">{p.t("modifierOff")}</option>
+                </select>
+                <IconButton
+                  icon={ChevronUp}
+                  label={p.t("modifierUp")}
+                  disabled={p.disabled || index === 0}
+                  onClick={() => moveModifier(index, -1)}
+                />
+                <IconButton
+                  icon={ChevronDown}
+                  label={p.t("modifierDown")}
+                  disabled={p.disabled || index === modifiers.length - 1}
+                  onClick={() => moveModifier(index, 1)}
+                />
+                <IconButton
+                  icon={Trash2}
+                  label={p.t("modifierRemove")}
+                  disabled={p.disabled}
+                  onClick={() =>
+                    changeModifiers(modifiers.filter((_, i) => i !== index))
+                  }
+                />
+              </div>
+            ))}
+            <div className="modifier-stage">
+              <select
+                aria-label={p.t("modifierStack")}
+                value={modifierChannel}
+                disabled={p.disabled}
+                onChange={(e) =>
+                  setModifierChannel(
+                    e.target.value === "mirror" ? "mirror" : "visibility",
+                  )
+                }
+              >
+                <option value="mirror">{p.t("mirror")}</option>
+                <option value="visibility">{p.t("modifierVisibility")}</option>
+              </select>
+              <IconButton
+                icon={Plus}
+                label={p.t("modifierAdd")}
+                disabled={p.disabled || modifiers.length >= 16}
+                onClick={() =>
+                  changeModifiers([
+                    ...modifiers,
+                    {
+                      channel: modifierChannel,
+                      enabled: true,
+                      value: modifierChannel === "mirror",
+                    },
+                  ])
+                }
+              />
+            </div>
+          </div>
           <button
             className="delete-button"
             disabled={p.disabled}

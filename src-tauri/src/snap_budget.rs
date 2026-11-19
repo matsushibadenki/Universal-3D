@@ -244,7 +244,7 @@ impl IndexBudget {
         let mut triangles = meshes.triangles;
         for object in document.objects.iter().filter(|o| o.visible) {
             instances = instances
-                .checked_add(if object.mirror { 2 } else { 1 })
+                .checked_add(if object.evaluated_mirror() { 2 } else { 1 })
                 .ok_or_else(|| self.exceeded(usize::MAX))?;
             if object.mesh_id.is_none() && primitive_kinds.insert(object.kind.as_str()) {
                 triangles = triangles

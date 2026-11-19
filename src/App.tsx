@@ -1,5 +1,8 @@
-import { useState, useEffect } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
+  Grip,
   Box,
   Circle,
   Square,
@@ -30,6 +33,97 @@ import { LoadProgress } from "./LoadProgress";
 import { RecoveryControl } from "./RecoveryControl";
 import { UsdImport } from "./UsdImport";
 import { HardwareSlider } from "./HardwareSlider";
+type DockEdge = "left" | "right" | "top" | "bottom";
+type DockPlacement = { edge: DockEdge; size: number };
+type DockLayout = Record<string, DockPlacement>;
+
+function DockSplit({
+  placement,
+  panel,
+  children,
+  label,
+  save,
+}: {
+  placement: DockPlacement;
+  panel: ReactNode;
+  children: ReactNode;
+  label: string;
+  save: (placement: DockPlacement) => void;
+}) {
+  const drag = useRef<{ origin: number; size: number } | null>(null);
+  const [preview, setPreview] = useState<number | null>(null);
+  const { edge, size } = placement;
+  const horizontal = edge === "left" || edge === "right";
+  const first = edge === "left" || edge === "top";
+  const clamp = (value: number) =>
+    Math.min(600, Math.max(72, Math.round(value)));
+  const coordinate = (event: { clientX: number; clientY: number }) =>
+    horizontal ? event.clientX : event.clientY;
+  const next = (position: number, start: { origin: number; size: number }) =>
+    clamp(start.size + (first ? 1 : -1) * (position - start.origin));
+  return (
+    <div className={`dock-split dock-split-${edge}`}>
+      <div
+        className="dock-pane"
+        style={{ flexBasis: `min(${preview ?? size}px, 42%)` }}
+      >
+        {panel}
+      </div>
+      <div
+        className="dock-divider"
+        role="separator"
+        aria-label={label}
+        aria-orientation={horizontal ? "vertical" : "horizontal"}
+        aria-valuemin={72}
+        aria-valuemax={600}
+        aria-valuenow={preview ?? size}
+        tabIndex={0}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          const actual =
+            event.currentTarget.parentElement?.firstElementChild?.getBoundingClientRect();
+          drag.current = {
+            origin: coordinate(event),
+            size: actual ? (horizontal ? actual.width : actual.height) : size,
+          };
+        }}
+        onPointerMove={(event) => {
+          if (drag.current) setPreview(next(coordinate(event), drag.current));
+        }}
+        onPointerUp={(event) => {
+          if (!drag.current) return;
+          const updated = next(coordinate(event), drag.current);
+          drag.current = null;
+          setPreview(null);
+          save({ edge, size: updated });
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+          setPreview(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            drag.current = null;
+            setPreview(null);
+          }
+          const keys = horizontal
+            ? ["ArrowLeft", "ArrowRight"]
+            : ["ArrowUp", "ArrowDown"];
+          const index = keys.indexOf(event.key);
+          if (index < 0) return;
+          event.preventDefault();
+          save({
+            edge,
+            size: clamp(size + (index === 0 ? -12 : 12) * (first ? 1 : -1)),
+          });
+        }}
+      />
+      <div className="dock-remainder">{children}</div>
+    </div>
+  );
+}
+
 function Camera({ p }: { p: PanelProps }) {
   const [camera, setCamera] = useState({
     yaw: p.s.camera[0],
@@ -104,6 +198,67 @@ export default function App() {
     disabled: !desktop || busy || s.dragging,
   };
   const standalone = new URLSearchParams(location.search).get("panel");
+  const [dockPreview, setDockPreview] = useState<DockEdge | null>(null);
+  const [dockLayout, setDockLayout] = useState<DockLayout>({});
+  const dockPointer = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    moved: boolean;
+  } | null>(null);
+  const dockQueue = useRef(Promise.resolve());
+  const dockMovePending = useRef(false);
+  const sendDock = (phase: "move" | "drop" | "cancel") => {
+    if (phase === "move" && dockMovePending.current) return;
+    if (phase === "move") dockMovePending.current = true;
+    dockQueue.current = dockQueue.current
+      .then(async () => {
+        try {
+          await invoke("drag_dock_panel", { phase });
+        } finally {
+          if (phase === "move") dockMovePending.current = false;
+        }
+      })
+      .catch(console.error);
+  };
+  const cancelDock = () => {
+    if (dockPointer.current === null) return;
+    dockPointer.current = null;
+    sendDock("cancel");
+  };
+  useEffect(() => {
+    if (standalone || !desktop) return;
+    let disposed = false;
+    let changed = false;
+    const layoutSubscription = listen<DockLayout>(
+      "dock-layout-changed",
+      ({ payload }) => {
+        changed = true;
+        if (!disposed) setDockLayout(payload);
+      },
+    );
+    void layoutSubscription
+      .then(() => invoke<DockLayout>("get_dock_layout"))
+      .then((layout) => {
+        if (!disposed && !changed) setDockLayout(layout);
+      })
+      .catch(console.error);
+    const subscriptions = [
+      layoutSubscription,
+      listen<DockEdge | null>("panel-dock-preview", ({ payload }) =>
+        setDockPreview(payload),
+      ),
+      listen<string>("panel-dock-complete", ({ payload }) => {
+        setFocused(false);
+        setHidden((current) => current.filter((panel) => panel !== payload));
+      }),
+    ];
+    return () => {
+      disposed = true;
+      for (const subscription of subscriptions)
+        void subscription.then((stop) => stop());
+    };
+  }, [standalone]);
   const selected = s.document.objects.find((o) => o.id === s.document.selected);
   const toggle = (panel: string) =>
     setHidden((value) =>
@@ -220,7 +375,51 @@ export default function App() {
   if (standalone)
     return (
       <div className="standalone">
-        <div className="floating-toolbar">{lang}</div>
+        <div className="floating-toolbar">
+          <button
+            type="button"
+            className="dock-grip"
+            title={t("dragDock")}
+            aria-label={t("dragDock")}
+            disabled={!desktop || busy || s.dragging}
+            onPointerDown={(event) => {
+              if (event.button !== 0 || dockPointer.current !== null) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              dockPointer.current = {
+                id: event.pointerId,
+                x: event.screenX,
+                y: event.screenY,
+                moved: false,
+              };
+            }}
+            onPointerMove={(event) => {
+              const drag = dockPointer.current;
+              if (!drag || drag.id !== event.pointerId) return;
+              drag.moved ||=
+                Math.hypot(event.screenX - drag.x, event.screenY - drag.y) >= 5;
+              if (drag.moved) sendDock("move");
+            }}
+            onPointerUp={(event) => {
+              const drag = dockPointer.current;
+              if (!drag || drag.id !== event.pointerId) return;
+              dockPointer.current = null;
+              if (drag.moved) sendDock("drop");
+            }}
+            onPointerCancel={cancelDock}
+            onLostPointerCapture={cancelDock}
+            onBlur={cancelDock}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") cancelDock();
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                void call("dock_panel", { panel: standalone });
+              }
+            }}
+          >
+            <Grip size={16} />
+          </button>
+          {lang}
+        </div>
         {standalone === "scene" ? (
           <Scene {...p} standalone />
         ) : standalone === "inspector" ? (
@@ -237,6 +436,11 @@ export default function App() {
     );
   return (
     <div className="app" aria-busy={busy}>
+      {dockPreview && (
+        <div className={`dock-preview dock-preview-${dockPreview}`}>
+          <span>{t("dock")}</span>
+        </div>
+      )}
       {usdImport && <UsdImport t={t} close={() => setUsdImport(false)} />}
       <header className="app-header">
         <strong className="brand">Universal 3D</strong>
@@ -505,25 +709,52 @@ export default function App() {
             onClick={() => setFocused((v) => !v)}
           />
         </aside>
-        <div className="workspace-panels">
-          {shown("scene") && <Scene {...p} />}
-          <section className="panel viewport">
-            <header className="panel-heading">
-              <h2>{t("viewport")}</h2>
-              <span className="muted">{t("perspective")}</span>
-              <IconButton
-                icon={focused ? Minimize2 : Maximize2}
-                label={t("maximize")}
-                onClick={() => setFocused((v) => !v)}
-              />
-            </header>
-            <Viewport p={p} />
-            <Camera p={p} />
-          </section>
-          {shown("inspector") && <Inspector {...p} />}
+        <div className="dock-area">
+          {(
+            [
+              ["inspector", { edge: "right", size: 256 }, <Inspector {...p} />],
+              ["scene", { edge: "left", size: 210 }, <Scene {...p} />],
+              ["timeline", { edge: "bottom", size: 118 }, <Timeline {...p} />],
+            ] as [string, DockPlacement, ReactNode][]
+          ).reduce<ReactNode>(
+            (center, [panel, fallback, content]) =>
+              shown(panel) ? (
+                <DockSplit
+                  key={panel}
+                  placement={dockLayout[panel] ?? fallback}
+                  panel={content}
+                  label={t("resizeSplit")}
+                  save={(placement) => {
+                    if (desktop)
+                      void call("set_dock_placement", { panel, placement });
+                    else
+                      setDockLayout((layout) => ({
+                        ...layout,
+                        [panel]: placement,
+                      }));
+                  }}
+                >
+                  {center}
+                </DockSplit>
+              ) : (
+                center
+              ),
+            <section className="panel viewport">
+              <header className="panel-heading">
+                <h2>{t("viewport")}</h2>
+                <span className="muted">{t("perspective")}</span>
+                <IconButton
+                  icon={focused ? Minimize2 : Maximize2}
+                  label={t("maximize")}
+                  onClick={() => setFocused((v) => !v)}
+                />
+              </header>
+              <Viewport p={p} />
+              <Camera p={p} />
+            </section>,
+          )}
         </div>
       </main>
-      {shown("timeline") && <Timeline {...p} />}
       <footer className="statusbar">
         <LoadProgress t={t} />
         <span>

@@ -236,7 +236,7 @@ pub fn handles(editor: &Editor, size: [f32; 2]) -> Option<Handles> {
         return None;
     }
     let (_, object) = editor.indexed_object(editor.document.selected?)?;
-    if !object.visible {
+    if !object.evaluated_visibility() {
         return None;
     }
     let (eye, right, up, forward) = camera_basis(editor);
@@ -443,7 +443,7 @@ impl TransformDrag {
         vertex_snap: bool,
     ) -> Option<Self> {
         let (_, object) = editor.indexed_object(editor.document.selected?)?;
-        if !object.visible {
+        if !object.evaluated_visibility() {
             return None;
         }
         let vertex_enabled = editor.tool == Tool::Move
