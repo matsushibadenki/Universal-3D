@@ -16,6 +16,8 @@ pub struct Object {
     pub mirror: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modifiers: Vec<crate::modifier::Modifier>,
+    #[serde(skip)]
+    pub resolved_visibility: Option<bool>,
 }
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Document {
@@ -41,6 +43,7 @@ impl Default for Document {
                 visible: true,
                 mirror: false,
                 modifiers: Vec::new(),
+                resolved_visibility: None,
             }],
             selected: Some(1),
             meshes: Default::default(),
@@ -55,9 +58,33 @@ pub struct DocumentFile<'a> {
     meshes: &'a std::collections::BTreeMap<String, std::sync::Arc<crate::mesh::Mesh>>,
 }
 impl Document {
+    pub fn refresh_modifier_outputs(&mut self) -> Result<Vec<u64>, String> {
+        let mut changed = Vec::new();
+        if !self
+            .objects
+            .iter()
+            .any(|o| o.has_modifier_source() || o.resolved_visibility.is_some())
+        {
+            return Ok(changed);
+        }
+        let outputs = crate::modifier::resolve(self.objects.iter())?;
+        for object in &mut self.objects {
+            let next = object
+                .has_modifier_source()
+                .then(|| outputs[&object.id].visible);
+            if object.resolved_visibility != next {
+                object.resolved_visibility = next;
+                changed.push(object.id);
+            }
+        }
+        Ok(changed)
+    }
+
     pub fn file(&self) -> DocumentFile<'_> {
         DocumentFile {
-            version: if self
+            version: if self.objects.iter().any(Object::has_modifier_source) {
+                5
+            } else if self
                 .objects
                 .iter()
                 .any(|object| !object.modifiers.is_empty())
@@ -100,7 +127,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=4) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=5) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000
@@ -142,6 +169,9 @@ impl Document {
                 return Err("Duplicate object ID".into());
             }
         }
+        if self.objects.iter().any(Object::has_modifier_source) {
+            crate::modifier::resolve(self.objects.iter())?;
+        }
         if self.selected.is_some_and(|id| !ids.contains(&id)) {
             return Err("Invalid selection".into());
         }
@@ -172,15 +202,25 @@ impl Object {
         .evaluate()
     }
 
+    fn has_modifier_source(&self) -> bool {
+        self.modifiers.iter().any(|stage| stage.source_id.is_some())
+    }
+
     pub fn evaluated_mirror(&self) -> bool {
         self.modifier_output().mirror
     }
 
     pub fn evaluated_visibility(&self) -> bool {
-        self.modifier_output().visible
+        self.resolved_visibility
+            .unwrap_or_else(|| self.modifier_output().visible)
     }
 
     pub fn validate(&self) -> Result<(), String> {
+        if self.modifiers.iter().any(|stage| {
+            stage.source_id.is_some() && stage.channel != crate::modifier::Channel::Visibility
+        }) {
+            return Err("Only visibility modifiers accept a source".into());
+        }
         if self.modifiers.len() > crate::modifier::MAX_MODIFIERS {
             return Err("Too many modifiers / モディファイアが多すぎます / 修改器过多".into());
         }
@@ -287,6 +327,7 @@ pub struct Editor {
     pub revision: u64,
     object_edit_revisions: HashMap<u64, u64>,
     edit_reset_revision: u64,
+    linked_modifiers: usize,
     pub pending: Vec<DocumentPatch>,
     pub pending_reset: bool,
     pub render_revision: u64,
@@ -370,6 +411,13 @@ impl Editor {
         self.object_edit_revisions.clear();
         self.edit_reset_revision = self.revision + 1;
         self.reindex();
+        self.linked_modifiers = self
+            .document
+            .objects
+            .iter()
+            .filter(|o| o.has_modifier_source())
+            .count();
+        let _ = self.document.refresh_modifier_outputs();
         self.changed(RenderChange::Reset);
     }
     pub fn select(&mut self, selected: Option<u64>) {
@@ -385,7 +433,7 @@ impl Editor {
         } else {
             (&entry.after, &entry.before, entry.before_selected)
         };
-        let ids = before
+        let mut ids: Vec<_> = before
             .iter()
             .chain(after)
             .map(|o| o.id)
@@ -396,6 +444,10 @@ impl Editor {
             )
             .chain(selected.filter(|_| self.document.selected != selected))
             .collect();
+        self.linked_modifiers = self
+            .linked_modifiers
+            .saturating_sub(before.iter().filter(|o| o.has_modifier_source()).count())
+            + after.iter().filter(|o| o.has_modifier_source()).count();
         let shifted = before.len() != after.len();
         for object in before {
             self.indices.remove(&object.id);
@@ -419,6 +471,13 @@ impl Editor {
                 .insert(object.id, self.revision + 1);
         }
         self.indexed_len = self.document.objects.len();
+        if self.linked_modifiers > 0 {
+            ids.extend(
+                self.document
+                    .refresh_modifier_outputs()
+                    .expect("validated modifier graph"),
+            );
+        }
         self.changed(RenderChange::Objects(ids));
     }
     // Validated local splice. Only changed objects are cloned for history/notification.
@@ -426,7 +485,7 @@ impl Editor {
         &mut self,
         start: usize,
         remove: usize,
-        objects: Vec<Object>,
+        mut objects: Vec<Object>,
         selected: Option<u64>,
     ) -> Result<(), String> {
         if start > self.document.objects.len()
@@ -460,6 +519,20 @@ impl Editor {
                     .is_some_and(|i| !(start..start + remove).contains(i))
         }) {
             return Err("Invalid selection".into());
+        }
+        for object in &mut objects {
+            object.resolved_visibility = self
+                .indexed_object(object.id)
+                .and_then(|(_, current)| current.resolved_visibility)
+                .filter(|_| object.has_modifier_source());
+        }
+        if self.linked_modifiers > 0 || objects.iter().any(Object::has_modifier_source) {
+            crate::modifier::resolve(
+                self.document.objects[..start]
+                    .iter()
+                    .chain(objects.iter())
+                    .chain(self.document.objects[start + remove..].iter()),
+            )?;
         }
         if self.document.objects[start..start + remove] == objects
             && self.document.selected == selected
@@ -589,6 +662,53 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn linked_modifiers_propagate_and_reject_invalid_edits_atomically() {
+        use crate::modifier::{Channel, Modifier};
+        let mut editor = Editor::new();
+        let mut source = editor.document.objects[0].clone();
+        let mut target = source.clone();
+        target.id = 2;
+        target.modifiers.push(Modifier {
+            channel: Channel::Visibility,
+            value: true,
+            enabled: true,
+            source_id: Some(source.id),
+        });
+        let mut leaf = target.clone();
+        leaf.id = 3;
+        leaf.modifiers[0].source_id = Some(target.id);
+        editor
+            .edit_span(1, 0, vec![target.clone(), leaf], Some(2))
+            .unwrap();
+
+        source.visible = false;
+        editor
+            .edit_span(0, 1, vec![source.clone()], Some(2))
+            .unwrap();
+        assert!(!editor.document.objects[2].evaluated_visibility());
+        assert!(
+            matches!(editor.render_changes.back(), Some((_, RenderChange::Objects(ids))) if ids.contains(&3))
+        );
+        editor.undo();
+        assert!(editor.document.objects[2].evaluated_visibility());
+        editor.redo();
+        assert!(!editor.document.objects[2].evaluated_visibility());
+
+        let before = editor.document.clone();
+        source.modifiers = target.modifiers;
+        source.modifiers[0].source_id = Some(3);
+        assert!(editor.edit_span(0, 1, vec![source], Some(2)).is_err());
+        assert!(editor.edit_span(0, 1, vec![], Some(2)).is_err());
+        assert_eq!(editor.document, before);
+
+        let mut loaded: Document = serde_json::from_slice(&before.file_bytes().unwrap()).unwrap();
+        assert_eq!(loaded.version, 5);
+        loaded.validate().unwrap();
+        loaded.refresh_modifier_outputs().unwrap();
+        assert!(!loaded.objects[2].evaluated_visibility());
+    }
+
     #[test]
     fn stale_object_edits_are_fenced_independently_of_unrelated_changes() {
         let mut editor = Editor::new();

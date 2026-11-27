@@ -285,6 +285,7 @@ impl Editor {
                     visible: true,
                     mirror: false,
                     modifiers: Vec::new(),
+                    resolved_visibility: None,
                 };
                 self.edit_span(self.document.objects.len(), 0, vec![object], Some(id))?;
             }

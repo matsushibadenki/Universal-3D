@@ -554,7 +554,7 @@ impl PreparedDocument {
         Self::context_seed(document, budget, task, HashMap::new())
     }
     fn context_seed(
-        document: Document,
+        mut document: Document,
         budget: crate::snap_budget::IndexBudget,
         task: Option<&crate::load_task::Task>,
         mut seed: HashMap<GeometryKey, Arc<Geometry>>,
@@ -569,6 +569,7 @@ impl PreparedDocument {
         } else {
             document.validate()?;
         }
+        document.refresh_modifier_outputs()?;
         check_cancel(cancel)?;
         let mut required = HashSet::new();
         let mut triangles = 0usize;

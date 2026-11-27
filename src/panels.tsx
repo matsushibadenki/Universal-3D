@@ -334,7 +334,7 @@ export function Inspector(p: PanelProps) {
                 <select
                   aria-label={p.t("modifierValue")}
                   value={String(modifier.value)}
-                  disabled={p.disabled}
+                  disabled={p.disabled || modifier.source_id !== undefined}
                   onChange={(e) =>
                     changeModifiers(
                       modifiers.map((stage, i) =>
@@ -348,6 +348,33 @@ export function Inspector(p: PanelProps) {
                   <option value="true">{p.t("modifierOn")}</option>
                   <option value="false">{p.t("modifierOff")}</option>
                 </select>
+                {modifier.channel === "visibility" && (
+                  <select
+                    aria-label={p.t("modifierSource")}
+                    value={modifier.source_id ?? ""}
+                    disabled={p.disabled}
+                    onChange={(e) => {
+                      const source_id =
+                        e.target.value === ""
+                          ? undefined
+                          : Number(e.target.value);
+                      changeModifiers(
+                        modifiers.map((stage, i) =>
+                          i === index ? { ...stage, source_id } : stage,
+                        ),
+                      );
+                    }}
+                  >
+                    <option value="">{p.t("modifierLocal")}</option>
+                    {p.s.document.objects
+                      .filter((object) => object.id !== o.id)
+                      .map((object) => (
+                        <option key={object.id} value={object.id}>
+                          {object.name} · {object.id}
+                        </option>
+                      ))}
+                  </select>
+                )}
                 <IconButton
                   icon={ChevronUp}
                   label={p.t("modifierUp")}

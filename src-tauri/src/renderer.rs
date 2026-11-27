@@ -1347,11 +1347,13 @@ mod tests {
                 channel: Channel::Mirror,
                 value: false,
                 enabled: true,
+                source_id: None,
             },
             Modifier {
                 channel: Channel::Mirror,
                 value: true,
                 enabled: true,
+                source_id: None,
             },
         ];
         editor
@@ -1379,6 +1381,7 @@ mod tests {
             channel: Channel::Visibility,
             value: false,
             enabled: true,
+            source_id: None,
         });
         editor.edit_span(0, 1, vec![object], selected).unwrap();
         assert!(scene_instances(&editor)[0].is_empty());
