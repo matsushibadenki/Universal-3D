@@ -31,6 +31,7 @@ import { IconButton, InfoTip, Menu } from "./EditorChrome";
 import { Viewport } from "./Viewport";
 import { LoadProgress } from "./LoadProgress";
 import { RecoveryControl } from "./RecoveryControl";
+import { RenderSettings } from "./RenderSettings";
 import { UsdImport } from "./UsdImport";
 import { HardwareSlider } from "./HardwareSlider";
 type DockEdge = "left" | "right" | "top" | "bottom";
@@ -188,6 +189,7 @@ export default function App() {
   const [shelf, setShelf] = useState<"polygon" | "view">("polygon");
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
+  const [renderSettings, setRenderSettings] = useState(false);
   const [usdImport, setUsdImport] = useState(false);
   const t = (k: Key) => dictionaries[language][k];
   const p: PanelProps = {
@@ -441,6 +443,7 @@ export default function App() {
           <span>{t("dock")}</span>
         </div>
       )}
+      {renderSettings && <RenderSettings language={language} objects={s.document.objects} close={() => setRenderSettings(false)} />}
       {usdImport && <UsdImport t={t} close={() => setUsdImport(false)} />}
       <header className="app-header">
         <strong className="brand">Universal 3D</strong>
@@ -465,6 +468,12 @@ export default function App() {
               <Save size={15} />
               {t("save")}
               <kbd>⌘/Ctrl S</kbd>
+            </button>
+          </Menu>
+          <Menu label={t("renderSettings")}>
+            <button disabled={p.disabled} onClick={() => setRenderSettings(true)}>
+              <Monitor size={15} />
+              {t("renderSettings")}
             </button>
           </Menu>
           <Menu label={t("edit")}>

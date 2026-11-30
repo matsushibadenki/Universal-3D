@@ -55,6 +55,9 @@ pub enum Command {
         y: f32,
         aspect: f32,
     },
+    SetRenderConfiguration {
+        configuration: crate::render_scene::RenderConfiguration,
+    },
     SetFrame {
         frame: u32,
     },
@@ -286,6 +289,7 @@ impl Editor {
                     mirror: false,
                     modifiers: Vec::new(),
                     resolved_visibility: None,
+                    derived_mesh: None,
                 };
                 self.edit_span(self.document.objects.len(), 0, vec![object], Some(id))?;
             }
@@ -311,6 +315,9 @@ impl Editor {
                         .map(|o| o.id);
                     self.edit_span(index, 1, vec![], selected)?;
                 }
+            }
+            Command::SetRenderConfiguration { configuration } => {
+                self.set_render_configuration(configuration)?
             }
             Command::SetFrame { frame } => self.frame = frame.clamp(1, 120),
             Command::Undo => self.undo(),

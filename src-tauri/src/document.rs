@@ -1,5 +1,7 @@
+use crate::render_scene::RenderConfiguration;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::sync::Arc;
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Object {
     pub id: u64,
@@ -18,10 +20,14 @@ pub struct Object {
     pub modifiers: Vec<crate::modifier::Modifier>,
     #[serde(skip)]
     pub resolved_visibility: Option<bool>,
+    #[serde(skip)]
+    pub derived_mesh: Option<std::sync::Arc<crate::mesh::Mesh>>,
 }
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Document {
     pub version: u32,
+    #[serde(default, skip_serializing)]
+    pub render: Arc<RenderConfiguration>,
     pub objects: Vec<Object>,
     pub selected: Option<u64>,
     #[serde(default, skip_serializing)]
@@ -31,6 +37,7 @@ impl Default for Document {
     fn default() -> Self {
         Self {
             version: 2,
+            render: Default::default(),
             objects: vec![Object {
                 id: 1,
                 name: "Cube".into(),
@@ -44,6 +51,7 @@ impl Default for Document {
                 mirror: false,
                 modifiers: Vec::new(),
                 resolved_visibility: None,
+                derived_mesh: None,
             }],
             selected: Some(1),
             meshes: Default::default(),
@@ -53,6 +61,8 @@ impl Default for Document {
 #[derive(Serialize)]
 pub struct DocumentFile<'a> {
     version: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    render: Option<&'a RenderConfiguration>,
     objects: &'a [Object],
     selected: Option<u64>,
     meshes: &'a std::collections::BTreeMap<String, std::sync::Arc<crate::mesh::Mesh>>,
@@ -82,7 +92,30 @@ impl Document {
 
     pub fn file(&self) -> DocumentFile<'_> {
         DocumentFile {
-            version: if self.objects.iter().any(Object::has_modifier_source) {
+            render: (*self.render != RenderConfiguration::default())
+                .then_some(self.render.as_ref()),
+            version: if !self.render.settings.adaptive_sampling {
+                11
+            } else if self.render.environment.is_some() {
+                10
+            } else if self
+                .render
+                .lights
+                .values()
+                .any(|light| light.area.is_some())
+            {
+                9
+            } else if *self.render != RenderConfiguration::default() {
+                8
+            } else if self
+                .objects
+                .iter()
+                .any(|object| object.mesh_id.is_some() && object.has_subdivision())
+            {
+                7
+            } else if self.objects.iter().any(Object::has_subdivision) {
+                6
+            } else if self.objects.iter().any(Object::has_modifier_source) {
                 5
             } else if self
                 .objects
@@ -127,7 +160,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=5) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=11) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000
@@ -172,6 +205,7 @@ impl Document {
         if self.objects.iter().any(Object::has_modifier_source) {
             crate::modifier::resolve(self.objects.iter())?;
         }
+        self.render.validate(|id| ids.contains(&id))?;
         if self.selected.is_some_and(|id| !ids.contains(&id)) {
             return Err("Invalid selection".into());
         }
@@ -179,6 +213,43 @@ impl Document {
     }
 }
 impl Document {
+    pub fn evaluated_mesh<'a>(
+        &'a self,
+        object: &'a Object,
+    ) -> Option<&'a std::sync::Arc<crate::mesh::Mesh>> {
+        match &object.mesh_id {
+            Some(id) => object.derived_mesh.as_ref().or_else(|| self.meshes.get(id)),
+            None if object.subdivided() => {
+                Some(crate::renderer::subdivided_primitive(&object.kind))
+            }
+            None => None,
+        }
+    }
+
+    fn derive_mesh(
+        meshes: &std::collections::BTreeMap<String, std::sync::Arc<crate::mesh::Mesh>>,
+        object: &mut Object,
+    ) -> Result<(), String> {
+        object.derived_mesh = match &object.mesh_id {
+            Some(id) if object.subdivided() => Some(crate::mesh::derived_subdivision(
+                meshes.get(id).ok_or("Missing mesh asset")?,
+            )?),
+            _ => None,
+        };
+        Ok(())
+    }
+
+    pub fn prepare_derived_meshes(
+        &mut self,
+        cancel: Option<&std::sync::atomic::AtomicBool>,
+    ) -> Result<(), String> {
+        for object in &mut self.objects {
+            crate::snapping::check_cancel(cancel)?;
+            Self::derive_mesh(&self.meshes, object)?;
+        }
+        Ok(())
+    }
+
     pub fn validate_mesh_reference(&self, object: &Object) -> Result<(), String> {
         if object
             .mesh_id
@@ -200,6 +271,24 @@ impl Object {
             stages: &self.modifiers,
         }
         .evaluate()
+    }
+
+    fn has_subdivision(&self) -> bool {
+        self.modifiers
+            .iter()
+            .any(|stage| stage.channel == crate::modifier::Channel::Subdivision)
+    }
+
+    pub fn subdivided(&self) -> bool {
+        self.modifiers
+            .iter()
+            .rev()
+            .find(|stage| stage.enabled && stage.channel == crate::modifier::Channel::Subdivision)
+            .is_some_and(|stage| stage.value)
+    }
+
+    pub fn uses_mesh_asset(&self) -> bool {
+        self.mesh_id.is_some() || self.subdivided()
     }
 
     fn has_modifier_source(&self) -> bool {
@@ -262,6 +351,7 @@ pub struct HistoryEntry {
     after: Vec<Object>,
     before_selected: Option<u64>,
     after_selected: Option<u64>,
+    render: Option<[Arc<RenderConfiguration>; 2]>,
 }
 impl HistoryEntry {
     #[cfg(test)]
@@ -284,6 +374,8 @@ impl HistoryEntry {
             after: after.objects[start..after.objects.len() - tail].to_vec(),
             before_selected: before.selected,
             after_selected: after.selected,
+            render: (before.render != after.render)
+                .then(|| [before.render.clone(), after.render.clone()]),
         }
     }
     fn apply(&self, document: &mut Document, forward: bool) {
@@ -297,6 +389,9 @@ impl HistoryEntry {
             insert.iter().cloned(),
         );
         document.selected = selected;
+        if let Some(render) = &self.render {
+            document.render = render[usize::from(forward)].clone();
+        }
     }
 }
 #[derive(Clone)]
@@ -327,7 +422,8 @@ pub struct Editor {
     pub revision: u64,
     object_edit_revisions: HashMap<u64, u64>,
     edit_reset_revision: u64,
-    linked_modifiers: usize,
+    render_edit_revision: u64,
+    modifier_dependents: crate::modifier::Dependents,
     pub pending: Vec<DocumentPatch>,
     pub pending_reset: bool,
     pub render_revision: u64,
@@ -407,16 +503,21 @@ impl Editor {
             Err("Object changed. Review the latest value and try again / オブジェクトが変更されました。最新の値を確認してやり直してください / 对象已更改，请确认最新值后重试".into())
         }
     }
+    pub fn check_render_edit(&self, base: Option<u64>) -> Result<(), String> {
+        self.check_object_edit(
+            base.filter(|&revision| revision >= self.render_edit_revision),
+            None,
+        )
+    }
+
     pub fn invalidate_document(&mut self) {
         self.object_edit_revisions.clear();
         self.edit_reset_revision = self.revision + 1;
         self.reindex();
-        self.linked_modifiers = self
-            .document
-            .objects
-            .iter()
-            .filter(|o| o.has_modifier_source())
-            .count();
+        self.modifier_dependents = Default::default();
+        for object in &self.document.objects {
+            self.modifier_dependents.insert(object);
+        }
         let _ = self.document.refresh_modifier_outputs();
         self.changed(RenderChange::Reset);
     }
@@ -428,6 +529,13 @@ impl Editor {
         }
     }
     fn apply_entry(&mut self, entry: &HistoryEntry, forward: bool) {
+        if entry.render.is_some() {
+            self.render_edit_revision = self.revision + 1;
+            if entry.before.is_empty() && entry.after.is_empty() {
+                self.document.render = entry.render.as_ref().unwrap()[usize::from(forward)].clone();
+                return;
+            }
+        }
         let (before, after, selected) = if forward {
             (&entry.before, &entry.after, entry.after_selected)
         } else {
@@ -444,12 +552,9 @@ impl Editor {
             )
             .chain(selected.filter(|_| self.document.selected != selected))
             .collect();
-        self.linked_modifiers = self
-            .linked_modifiers
-            .saturating_sub(before.iter().filter(|o| o.has_modifier_source()).count())
-            + after.iter().filter(|o| o.has_modifier_source()).count();
         let shifted = before.len() != after.len();
         for object in before {
+            self.modifier_dependents.remove(object);
             self.indices.remove(&object.id);
             self.object_edit_revisions.remove(&object.id);
             self.ordered_ids.remove(&object.id);
@@ -466,17 +571,18 @@ impl Editor {
             self.indices.insert(id, index);
         }
         for object in after {
+            self.modifier_dependents.insert(object);
             self.ordered_ids.insert(object.id);
             self.object_edit_revisions
                 .insert(object.id, self.revision + 1);
         }
         self.indexed_len = self.document.objects.len();
-        if self.linked_modifiers > 0 {
-            ids.extend(
-                self.document
-                    .refresh_modifier_outputs()
-                    .expect("validated modifier graph"),
-            );
+        if !self.modifier_dependents.is_empty() {
+            ids.extend(self.modifier_dependents.refresh(
+                &mut self.document.objects,
+                &self.indices,
+                after.iter().map(|object| object.id),
+            ));
         }
         self.changed(RenderChange::Objects(ids));
     }
@@ -521,12 +627,21 @@ impl Editor {
             return Err("Invalid selection".into());
         }
         for object in &mut objects {
+            Document::derive_mesh(&self.document.meshes, object)?;
             object.resolved_visibility = self
                 .indexed_object(object.id)
                 .and_then(|(_, current)| current.resolved_visibility)
                 .filter(|_| object.has_modifier_source());
         }
-        if self.linked_modifiers > 0 || objects.iter().any(Object::has_modifier_source) {
+        let before = &self.document.objects[start..start + remove];
+        let topology_changed = before.len() != objects.len()
+            || before.iter().zip(&objects).any(|(old, new)| {
+                old.id != new.id || crate::modifier::sources(old).ne(crate::modifier::sources(new))
+            });
+        if topology_changed
+            && (!self.modifier_dependents.is_empty()
+                || objects.iter().any(Object::has_modifier_source))
+        {
             crate::modifier::resolve(
                 self.document.objects[..start]
                     .iter()
@@ -539,12 +654,23 @@ impl Editor {
         {
             return Ok(());
         }
+        let mut render = None;
+        if before.iter().any(|object| {
+            !ids.contains(&object.id) && self.document.render.assignments.contains_key(&object.id)
+        }) {
+            let mut next = (*self.document.render).clone();
+            for object in before.iter().filter(|object| !ids.contains(&object.id)) {
+                next.assignments.remove(&object.id);
+            }
+            render = Some([self.document.render.clone(), Arc::new(next)]);
+        }
         let entry = HistoryEntry {
             start,
             before: self.document.objects[start..start + remove].to_vec(),
             after: objects,
             before_selected: self.document.selected,
             after_selected: selected,
+            render,
         };
         self.apply_entry(&entry, true);
         self.pending.push(DocumentPatch {
@@ -597,6 +723,7 @@ impl Editor {
                 after: vec![current.clone()],
                 before_selected: self.document.selected,
                 after_selected: self.document.selected,
+                render: None,
             };
             self.record(entry);
         } else {
@@ -604,6 +731,27 @@ impl Editor {
         }
         true
     }
+    pub fn set_render_configuration(
+        &mut self,
+        configuration: RenderConfiguration,
+    ) -> Result<(), String> {
+        configuration.validate(|id| self.indexed_object(id).is_some())?;
+        if *self.document.render == configuration {
+            return Ok(());
+        }
+        let entry = HistoryEntry {
+            start: 0,
+            before: Vec::new(),
+            after: Vec::new(),
+            before_selected: self.document.selected,
+            after_selected: self.document.selected,
+            render: Some([self.document.render.clone(), Arc::new(configuration)]),
+        };
+        self.apply_entry(&entry, true);
+        self.record(entry);
+        Ok(())
+    }
+
     fn record(&mut self, entry: HistoryEntry) {
         self.content_revision += 1;
         self.undo.push(entry);
@@ -841,7 +989,7 @@ mod tests {
     #[test]
     fn no_op_invalid_edit_and_history_limit_preserve_contract() {
         let mut e = Editor::new();
-        for step in 1..=105 {
+        for step in 1..=115 {
             let mut next = e.document.clone();
             next.objects[0].position[0] = step as f32;
             e.commit(next).unwrap();
@@ -871,7 +1019,7 @@ mod tests {
             o.id = id;
             e.document.objects.push(o);
         }
-        for step in 1..=100 {
+        for step in 1..=110 {
             let mut next = e.document.clone();
             next.objects[5000].position[0] = step as f32;
             e.commit(next).unwrap();

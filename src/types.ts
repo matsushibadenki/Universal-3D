@@ -1,4 +1,4 @@
-export type Modifier = { channel: "mirror" | "visibility"; value: boolean; enabled: boolean; source_id?: number };
+export type Modifier = { channel: "mirror" | "visibility" | "subdivision"; value: boolean; enabled: boolean; source_id?: number };
 export type SceneObject = {
   id: number;
   name: string;

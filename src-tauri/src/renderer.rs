@@ -1,9 +1,7 @@
 use crate::document::{Editor, Object, RenderChange};
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
-#[cfg(not(target_os = "macos"))]
-use std::sync::Arc;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use wgpu::util::DeviceExt;
 
 type Matrix = [[f32; 4]; 4];
@@ -40,6 +38,8 @@ struct GpuScene {
     instance_cache: IncrementalInstances,
     meshes: HashMap<u64, (std::sync::Arc<crate::mesh::Mesh>, Batch)>,
     mesh_revision: Option<u64>,
+    subdivided_vertices: [Option<wgpu::Buffer>; 3],
+    derived_vertices: HashMap<usize, (std::sync::Weak<crate::mesh::Mesh>, wgpu::Buffer)>,
 }
 pub struct Renderer {
     surface: wgpu::Surface<'static>,
@@ -49,6 +49,9 @@ pub struct Renderer {
     depth: wgpu::TextureView,
     scene: GpuScene,
     pub ui_scale: f32,
+    ipr: Option<crate::ipr::Ipr>,
+    ipr_error: Option<String>,
+    ipr_in_flight: Arc<std::sync::atomic::AtomicBool>,
 }
 struct VertexBuffer {
     buffer: wgpu::Buffer,
@@ -294,6 +297,8 @@ impl GpuScene {
             instance_cache: IncrementalInstances::default(),
             meshes: HashMap::new(),
             mesh_revision: None,
+            subdivided_vertices: Default::default(),
+            derived_vertices: HashMap::new(),
         }
     }
     fn update(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, editor: &Editor, aspect: f32) {
@@ -350,7 +355,7 @@ impl GpuScene {
                 .document
                 .objects
                 .iter()
-                .filter(|o| o.mesh_id.is_some())
+                .filter(|o| o.uses_mesh_asset())
                 .map(|o| o.id)
                 .collect()
         } else {
@@ -368,8 +373,7 @@ impl GpuScene {
             let object = editor.indexed_object(id).map(|(_, o)| o);
             let asset = object
                 .filter(|o| o.evaluated_visibility())
-                .and_then(|o| o.mesh_id.as_ref())
-                .and_then(|id| editor.document.meshes.get(id));
+                .and_then(|o| editor.document.evaluated_mesh(o));
             let (Some(object), Some(asset)) = (object, asset) else {
                 self.meshes.remove(&id);
                 continue;
@@ -379,24 +383,41 @@ impl GpuScene {
                 .get(&id)
                 .is_none_or(|(previous, _)| !std::sync::Arc::ptr_eq(previous, asset))
             {
-                let vertices: Vec<Vertex> = asset
-                    .triangles
-                    .iter()
-                    .flat_map(|face| {
-                        face.map(|position| Vertex {
-                            position,
-                            edge_a: sub(face[1], face[0]),
-                            edge_b: sub(face[2], face[0]),
+                let create_vertices = || {
+                    let vertices: Vec<Vertex> = asset
+                        .triangles
+                        .iter()
+                        .flat_map(|face| {
+                            face.map(|position| Vertex {
+                                position,
+                                edge_a: sub(face[1], face[0]),
+                                edge_b: sub(face[2], face[0]),
+                            })
                         })
-                    })
-                    .collect();
-                let batch = Batch {
-                    vertices: device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                        label: Some("Imported USD mesh"),
+                        .collect();
+                    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                        label: Some("Evaluated mesh"),
                         contents: bytemuck::cast_slice(&vertices),
                         usage: wgpu::BufferUsages::VERTEX,
-                    }),
-                    vertex_count: vertices.len() as u32,
+                    })
+                };
+                let vertices = if object.mesh_id.is_none() && object.subdivided() {
+                    self.subdivided_vertices[shape_batch(object)]
+                        .get_or_insert_with(create_vertices)
+                        .clone()
+                } else if object.derived_mesh.is_some() {
+                    let key = Arc::as_ptr(asset) as usize;
+                    self.derived_vertices
+                        .entry(key)
+                        .or_insert_with(|| (Arc::downgrade(asset), create_vertices()))
+                        .1
+                        .clone()
+                } else {
+                    create_vertices()
+                };
+                let batch = Batch {
+                    vertices,
+                    vertex_count: (asset.triangles.len() * 3) as u32,
                     instances: VertexBuffer::new(device, 256),
                     instance_count: 0,
                 };
@@ -417,6 +438,8 @@ impl GpuScene {
             batch.instances.upload(device, queue, &instances);
             batch.instance_count = instances.len() as u32;
         }
+        self.derived_vertices
+            .retain(|_, (asset, _)| asset.strong_count() > 0);
         self.mesh_revision = Some(editor.render_revision);
     }
     fn update_gizmo(&mut self, queue: &wgpu::Queue, editor: &Editor, size: [f32; 2]) {
@@ -536,6 +559,9 @@ impl Renderer {
             depth,
             scene,
             ui_scale: 1.,
+            ipr: None,
+            ipr_error: None,
+            ipr_in_flight: Default::default(),
         })
     }
     pub fn resize(&mut self, w: u32, h: u32) {
@@ -546,7 +572,68 @@ impl Renderer {
             self.surface.configure(&self.device, &self.config);
         }
     }
+    pub fn set_ipr(&mut self, enabled: bool) -> Result<(), String> {
+        self.ipr_error = None;
+        if enabled && self.ipr.is_none() {
+            self.ipr = Some(crate::ipr::Ipr::new(&self.device, self.config.format)?);
+        } else if !enabled {
+            self.ipr = None;
+        }
+        Ok(())
+    }
+
+    pub fn advance_ipr(&mut self, editor: &Editor) -> Result<(), String> {
+        if self.ipr.as_ref().is_some_and(|ipr| ipr.needs_tick(editor)) {
+            self.draw(editor)?;
+        }
+        Ok(())
+    }
+
+    pub fn set_ipr_denoise(&mut self, enabled: bool) -> Result<(), String> {
+        let ipr = self.ipr.as_mut().ok_or("IPR is not active")?;
+        ipr.set_denoise(enabled);
+        Ok(())
+    }
+
+    pub fn begin_ipr_export(&self, editor: &Editor) -> Result<crate::ipr::Readback, String> {
+        self.ipr
+            .as_ref()
+            .ok_or("IPR is not active / IPRが停止しています / IPR 未运行")?
+            .begin_export(&self.device, &self.queue, editor)
+    }
+
+    pub fn ipr_export_is_current(&self, editor: &Editor, fence: &crate::ipr::ExportFence) -> bool {
+        self.ipr
+            .as_ref()
+            .is_some_and(|ipr| ipr.export_is_current(editor, fence))
+    }
+
+    pub fn ipr_status(&self) -> crate::ipr::Status {
+        if let Some(ipr) = &self.ipr {
+            return ipr.status();
+        }
+        crate::ipr::Status {
+            error: self.ipr_error.clone(),
+            ..Default::default()
+        }
+    }
+
     pub fn draw(&mut self, editor: &Editor) -> Result<(), String> {
+        use std::sync::atomic::Ordering;
+        if self.ipr.is_some() {
+            self.device
+                .poll(wgpu::PollType::Poll)
+                .map_err(|e| e.to_string())?;
+            if self.ipr_in_flight.load(Ordering::Acquire) {
+                // Do not enqueue another sample. The next draw snapshots the latest edit.
+                return Ok(());
+            }
+            if let Err(error) = self.ipr.as_mut().unwrap().sync(&self.device, editor) {
+                self.ipr_error = Some(error);
+                self.ipr = None;
+            }
+        }
+
         let frame = match self.surface.get_current_texture() {
             Ok(frame) => frame,
             Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
@@ -558,6 +645,23 @@ impl Renderer {
             Err(wgpu::SurfaceError::Timeout) => return Ok(()),
             Err(err) => return Err(err.to_string()),
         };
+        if let Some(ipr) = &mut self.ipr {
+            let view = frame.texture.create_view(&Default::default());
+            let mut encoder = self.device.create_command_encoder(&Default::default());
+            // Present only a completed film after checking that it still matches the editor.
+            ipr.encode_display(&mut encoder, &view, [self.config.width, self.config.height]);
+            self.queue.submit([encoder.finish()]);
+            frame.present();
+            let mut compute = self.device.create_command_encoder(&Default::default());
+            if ipr.encode_sample(&self.queue, &mut compute) {
+                self.ipr_in_flight.store(true, Ordering::Release);
+                self.queue.submit([compute.finish()]);
+                let flight = self.ipr_in_flight.clone();
+                self.queue
+                    .on_submitted_work_done(move || flight.store(false, Ordering::Release));
+            }
+            return Ok(());
+        }
         self.scene.update(
             &self.device,
             &self.queue,
@@ -805,7 +909,7 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
                 };
             let to_center = sub(center, eye);
             let projection = dot(to_center, ray);
-            if object.mesh_id.is_none()
+            if !object.uses_mesh_asset()
                 && (projection + radius < 0.
                     || dot(to_center, to_center) - projection * projection > radius * radius)
             {
@@ -936,7 +1040,7 @@ impl InstanceCache {
             .document
             .objects
             .iter()
-            .filter(|o| o.evaluated_visibility() && o.mesh_id.is_none())
+            .filter(|o| o.evaluated_visibility() && !o.uses_mesh_asset())
         {
             let key = TransformKey::from(object);
             let cached = self.transforms.entry(object.id).or_insert_with(|| {
@@ -1029,7 +1133,7 @@ impl IncrementalInstances {
             let mut offsets = [0; 3];
             for object in &editor.document.objects {
                 update.visited += 1;
-                if !object.evaluated_visibility() || object.mesh_id.is_some() {
+                if !object.evaluated_visibility() || object.uses_mesh_asset() {
                     continue;
                 }
                 let batch = match object.kind.as_str() {
@@ -1060,7 +1164,7 @@ impl IncrementalInstances {
                 if let Some(&(batch, start, count)) = self.slots.get(id) {
                     let desired = editor
                         .indexed_object(*id)
-                        .filter(|(_, o)| o.evaluated_visibility() && o.mesh_id.is_none());
+                        .filter(|(_, o)| o.evaluated_visibility() && !o.uses_mesh_asset());
                     let same = desired.is_some_and(|(index, o)| {
                         let left = start.checked_sub(1).map(|i| self.owners[batch][i]);
                         let right = self.owners[batch].get(start + count).copied();
@@ -1090,7 +1194,7 @@ impl IncrementalInstances {
                     self.base.transforms.remove(id);
                     continue;
                 };
-                if !object.evaluated_visibility() || object.mesh_id.is_some() {
+                if !object.evaluated_visibility() || object.uses_mesh_asset() {
                     continue;
                 }
                 let key = TransformKey::from(object);
@@ -1189,17 +1293,46 @@ fn normalize(a: [f32; 3]) -> [f32; 3] {
     a.map(|v| v / l)
 }
 type Face = [[f32; 3]; 3];
-pub(crate) fn object_geometry<'a>(editor: &'a Editor, object: &Object) -> &'a [Face] {
-    if let Some(id) = &object.mesh_id {
+pub(crate) fn object_geometry<'a>(editor: &'a Editor, object: &'a Object) -> &'a [Face] {
+    if object.uses_mesh_asset() {
         editor
             .document
-            .meshes
-            .get(id)
-            .map(|m| m.triangles.as_slice())
+            .evaluated_mesh(object)
+            .map(|mesh| mesh.triangles.as_slice())
             .unwrap_or(&[])
     } else {
         geometry(&object.kind)
     }
+}
+
+static SUBDIVIDED: [OnceLock<Arc<crate::mesh::Mesh>>; 3] = [const { OnceLock::new() }; 3];
+
+pub(crate) fn is_subdivided_asset(address: usize) -> bool {
+    SUBDIVIDED
+        .iter()
+        .filter_map(OnceLock::get)
+        .any(|mesh| Arc::as_ptr(mesh) as usize == address)
+}
+
+pub(crate) fn subdivided_primitive(kind: &str) -> &'static Arc<crate::mesh::Mesh> {
+    let cache = &SUBDIVIDED[match kind {
+        "sphere" => 1,
+        "plane" => 2,
+        _ => 0,
+    }];
+    cache.get_or_init(|| {
+        Arc::new(crate::mesh::Mesh {
+            triangles: crate::mesh::subdivide_midpoints(geometry(kind)),
+            edge_mask: None,
+            color: [0.58, 0.62, 0.67],
+            source: crate::mesh::Source {
+                origin: String::new(),
+                revision: String::new(),
+                license: String::new(),
+            },
+            prim_path: String::new(),
+        })
+    })
 }
 pub(crate) fn geometry(kind: &str) -> &'static [Face] {
     static CUBE: OnceLock<Vec<Face>> = OnceLock::new();

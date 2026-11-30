@@ -1,8 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod affine;
+mod denoise;
 mod document;
 mod editor;
 mod gizmo;
+mod hdr;
+mod ipr;
 #[cfg(test)]
 mod load_benchmark;
 mod load_io;
@@ -10,6 +13,9 @@ mod load_task;
 mod mesh;
 mod modifier;
 mod persistence;
+mod render_bvh;
+mod render_reference;
+mod render_scene;
 mod renderer;
 mod snap_budget;
 mod snapping;
@@ -429,6 +435,217 @@ fn get_snap_diagnostics(state: tauri::State<State>) -> Result<snapping::SnapDiag
     Ok(snapping::diagnostics(&editor))
 }
 #[tauri::command]
+fn get_render_scene_info(
+    state: tauri::State<State>,
+) -> Result<render_scene::RenderSceneInfo, String> {
+    let editor = state.editor.lock().map_err(|error| error.to_string())?;
+    Ok(render_scene::RenderScene::capture(&editor).into_info())
+}
+
+#[tauri::command]
+async fn sample_render_reference(
+    app: tauri::AppHandle,
+    pixel: [u32; 2],
+) -> Result<[f32; 3], String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let scene = {
+            let state = app.state::<State>();
+            let editor = state.editor.lock().map_err(|error| error.to_string())?;
+            render_scene::RenderScene::capture(&editor)
+        };
+        let color = scene.reference_pixel(pixel)?;
+        let state = app.state::<State>();
+        let editor = state.editor.lock().map_err(|error| error.to_string())?;
+        let current = render_scene::RenderScene::capture(&editor);
+        drop(editor);
+        let changes = current.changes_from(&scene);
+        if !changes.is_empty() {
+            return Err(format!(
+                "RENDER_JOB_STALE {}",
+                serde_json::to_string(&changes).map_err(|e| e.to_string())?
+            ));
+        }
+        Ok(color)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn compare_gpu_render_reference(
+    window: tauri::WebviewWindow,
+    samples: Option<u32>,
+    instanced: Option<bool>,
+    area_metal: Option<bool>,
+    environment_hdr: Option<bool>,
+    indirect: Option<bool>,
+    adaptive_reference_samples: Option<u32>,
+    denoise_reference_samples: Option<u32>,
+) -> Result<render_reference::Comparison, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let samples = samples.unwrap_or(if adaptive_reference_samples.is_some() {
+            64
+        } else {
+            8
+        });
+        pollster::block_on(render_reference::compare(
+            samples,
+            instanced.unwrap_or(false),
+            area_metal.unwrap_or(false),
+            environment_hdr.unwrap_or(false),
+            indirect.unwrap_or(false),
+            adaptive_reference_samples,
+            denoise_reference_samples,
+            |completed| {
+                let _ = window.emit_to(
+                    window.label(),
+                    "render-reference-progress",
+                    (completed, samples),
+                );
+            },
+        ))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn choose_hdr_environment() -> Option<String> {
+    rfd::AsyncFileDialog::new()
+        .add_filter("Radiance HDR", &["hdr", "rgbe"])
+        .pick_file()
+        .await
+        .map(|file| file.path().to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn set_viewport_ipr(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+    enabled: bool,
+) -> Result<ipr::Status, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let renderer = renderer.as_mut().ok_or("Viewport not ready")?;
+    renderer.set_ipr(enabled)?;
+    if state.viewport_visible.load(Ordering::Acquire) {
+        renderer.draw(&editor)?;
+    }
+    Ok(renderer.ipr_status())
+}
+
+#[tauri::command]
+fn set_viewport_denoise(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+    enabled: bool,
+) -> Result<ipr::Status, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let renderer = renderer.as_mut().ok_or("Viewport not ready")?;
+    renderer.set_ipr_denoise(enabled)?;
+    if state.viewport_visible.load(Ordering::Acquire) {
+        renderer.advance_ipr(&editor)?;
+    }
+    Ok(renderer.ipr_status())
+}
+
+#[tauri::command]
+fn poll_viewport_ipr(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+) -> Result<ipr::Status, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let Some(renderer) = renderer.as_mut() else {
+        return Ok(ipr::Status::default());
+    };
+    let status = renderer.ipr_status();
+    if status.active && state.viewport_visible.load(Ordering::Acquire) {
+        renderer.advance_ipr(&editor)?;
+        Ok(renderer.ipr_status())
+    } else {
+        Ok(status)
+    }
+}
+
+#[tauri::command]
+async fn export_viewport_ipr(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, State>,
+) -> Result<Option<ipr::Exported>, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let _operation = persistence::FileOperation::begin(&state.file_busy)?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .add_filter("Radiance HDR", &["hdr"])
+        .set_file_name("render.hdr")
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let path = file.path().to_owned();
+    if !path
+        .extension()
+        .and_then(|value| value.to_str())
+        .is_some_and(|value| value.eq_ignore_ascii_case("hdr"))
+    {
+        return Err(
+            "Choose a .hdr filename / 拡張子.hdrを指定してください / 请指定 .hdr 扩展名".into(),
+        );
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<State>();
+        let readback = {
+            let editor = state.editor.lock().map_err(|e| e.to_string())?;
+            let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+            renderer
+                .as_ref()
+                .ok_or(ipr::STALE_EXPORT)?
+                .begin_ipr_export(&editor)?
+        };
+        let (fence, info, pixels) = readback.resolve()?;
+        let publication_guards = persistence::atomic_write_checked(
+            &path,
+            persistence::MAX_FILE,
+            |writer| {
+                image::codecs::hdr::HdrEncoder::new(writer)
+                    .encode(&pixels, info.width as usize, info.height as usize)
+                    .map_err(|error| error.to_string())
+            },
+            |_| {
+                let editor = state.editor.lock().map_err(|error| error.to_string())?;
+                let renderer = state.renderer.lock().map_err(|error| error.to_string())?;
+                if !renderer
+                    .as_ref()
+                    .is_some_and(|r| r.ipr_export_is_current(&editor, &fence))
+                {
+                    return Err(ipr::STALE_EXPORT.into());
+                }
+                // Hold both guards through the atomic rename so an edit cannot race publication.
+                Ok((editor, renderer))
+            },
+        )?;
+        drop(publication_guards);
+        Ok(Some(info))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 fn get_snapshot(state: tauri::State<State>) -> Snapshot {
     snapshot(&state)
 }
@@ -444,7 +661,28 @@ async fn execute(
     if command.is_transform_gesture() && window.label() != "main" {
         return Err("Only the main viewport can transform objects directly".into());
     }
+    let command = match command {
+        Command::SetRenderConfiguration { mut configuration }
+            if configuration.environment.is_some() =>
+        {
+            {
+                let editor = state.editor.lock().map_err(|error| error.to_string())?;
+                editor.check_render_edit(base_revision)?;
+                configuration.validate(|id| editor.indexed_object(id).is_some())?;
+            }
+            tauri::async_runtime::spawn_blocking(move || {
+                if let Some(environment) = &mut configuration.environment {
+                    environment.load()?;
+                }
+                Ok::<_, String>(Command::SetRenderConfiguration { configuration })
+            })
+            .await
+            .map_err(|error| error.to_string())??
+        }
+        command => command,
+    };
     let validate_edit = |e: &Editor| match &command {
+        Command::SetRenderConfiguration { .. } => e.check_render_edit(base_revision),
         Command::Update { object } => e.check_object_edit(base_revision, Some(object.id)),
         Command::Delete | Command::TransformBegin { .. } => {
             if target_id != e.document.selected {
@@ -1019,6 +1257,14 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_snapshot,
+            get_render_scene_info,
+            sample_render_reference,
+            compare_gpu_render_reference,
+            choose_hdr_environment,
+            set_viewport_ipr,
+            set_viewport_denoise,
+            poll_viewport_ipr,
+            export_viewport_ipr,
             get_snap_diagnostics,
             trim_snap_cache,
             set_snap_cache_budget,

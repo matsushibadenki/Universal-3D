@@ -328,7 +328,9 @@ export function Inspector(p: PanelProps) {
                   {p.t(
                     modifier.channel === "mirror"
                       ? "mirror"
-                      : "modifierVisibility",
+                      : modifier.channel === "subdivision"
+                        ? "modifierSubdivision"
+                        : "modifierVisibility",
                   )}
                 </label>
                 <select
@@ -404,12 +406,17 @@ export function Inspector(p: PanelProps) {
                 disabled={p.disabled}
                 onChange={(e) =>
                   setModifierChannel(
-                    e.target.value === "mirror" ? "mirror" : "visibility",
+                    e.target.value === "subdivision"
+                      ? "subdivision"
+                      : e.target.value === "mirror"
+                        ? "mirror"
+                        : "visibility",
                   )
                 }
               >
                 <option value="mirror">{p.t("mirror")}</option>
                 <option value="visibility">{p.t("modifierVisibility")}</option>
+                <option value="subdivision">{p.t("modifierSubdivision")}</option>
               </select>
               <IconButton
                 icon={Plus}
@@ -421,7 +428,7 @@ export function Inspector(p: PanelProps) {
                     {
                       channel: modifierChannel,
                       enabled: true,
-                      value: modifierChannel === "mirror",
+                      value: modifierChannel !== "visibility",
                     },
                   ])
                 }

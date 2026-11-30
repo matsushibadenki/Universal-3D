@@ -1,12 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Monitor, Scan, RotateCcw, Magnet } from "lucide-react";
+import { Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles } from "lucide-react";
 import { desktop } from "./store";
 import { cancelCurrentLoad } from "./LoadProgress";
 import { IconButton, InfoTip } from "./EditorChrome";
 import type { PanelProps } from "./panels";
 import type { Command } from "./types";
+
+type IprStatus = {
+  active: boolean;
+  denoise: boolean;
+  samples: number;
+  total: number;
+  error: string | null;
+};
+
+type IprExport = {
+  width: number;
+  height: number;
+  min_pixel_samples: number;
+  max_pixel_samples: number;
+};
 
 type Rect = {
   x: number;
@@ -59,6 +74,72 @@ const snapLabels = {
 export function Viewport({ p }: { p: PanelProps }) {
   const canvas = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [ipr, setIpr] = useState<IprStatus | null>(null);
+  const [iprBusy, setIprBusy] = useState(false);
+  const [exportingIpr, setExportingIpr] = useState(false);
+  const [iprExport, setIprExport] = useState<IprExport | null>(null);
+  const [iprExportError, setIprExportError] = useState("");
+  const iprGeneration = useRef(0);
+  useEffect(() => {
+    if (!ready || !desktop || iprBusy) return;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const generation = iprGeneration.current;
+    async function poll() {
+      try {
+        const status = await invoke<IprStatus>("poll_viewport_ipr");
+        if (disposed || generation !== iprGeneration.current) return;
+        setIpr(status);
+        if (status.active) {
+          timer = setTimeout(poll, status.samples < status.total ? 40 : 300);
+        }
+      } catch (failure) {
+        if (!disposed && generation === iprGeneration.current) {
+          setIpr({ active: false, denoise: false, samples: 0, total: 0, error: String(failure) });
+        }
+      }
+    }
+    void poll();
+    return () => { disposed = true; clearTimeout(timer); };
+  }, [ready, iprBusy]);
+
+  async function toggleIpr() {
+    iprGeneration.current++;
+    setIprBusy(true);
+    try {
+      setIpr(await invoke<IprStatus>("set_viewport_ipr", { enabled: !ipr?.active }));
+    } catch (failure) {
+      setIpr({ active: false, denoise: false, samples: 0, total: 0, error: String(failure) });
+    } finally {
+      setIprBusy(false);
+    }
+  }
+  async function toggleDenoise() {
+    if (!ipr?.active || iprBusy) return;
+    iprGeneration.current++;
+    setIprBusy(true);
+    try {
+      setIpr(await invoke<IprStatus>("set_viewport_denoise", { enabled: !ipr.denoise }));
+    } catch (failure) {
+      setIpr((current) => current && { ...current, error: String(failure) });
+    } finally {
+      setIprBusy(false);
+    }
+  }
+
+  async function exportIpr() {
+    setExportingIpr(true);
+    setIprExport(null);
+    setIprExportError("");
+    try {
+      setIprExport(await invoke<IprExport | null>("export_viewport_ipr"));
+    } catch (failure) {
+      setIprExportError(String(failure));
+    } finally {
+      setExportingIpr(false);
+    }
+  }
+
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -455,6 +536,32 @@ export function Viewport({ p }: { p: PanelProps }) {
               : "snapHelp",
           )}
         />
+        <IconButton
+          icon={ipr?.active ? Square : Play}
+          label={p.t(ipr?.active ? "iprStop" : "iprStart")}
+          aria-pressed={ipr?.active ?? false}
+          disabled={!ready || iprBusy || p.s.dragging}
+          onClick={() => void toggleIpr()}
+        />
+        <IconButton
+          icon={Sparkles}
+          label={p.t("iprDenoise")}
+          aria-pressed={ipr?.denoise ?? false}
+          disabled={!ready || !ipr?.active || iprBusy}
+          onClick={() => void toggleDenoise()}
+        />
+        {ipr?.active && <span title={p.t("iprPasses")}>{ipr.samples}/{ipr.total}</span>}
+        <IconButton
+          icon={Save}
+          label={p.t(exportingIpr ? "iprExporting" : "iprExport")}
+          disabled={!ready || !ipr?.active || ipr.samples === 0 || exportingIpr || iprBusy || p.s.dragging}
+          onClick={() => void exportIpr()}
+        />
+        {iprExport && <span role="status" title={`${iprExport.width} × ${iprExport.height} · ${iprExport.min_pixel_samples}–${iprExport.max_pixel_samples} ${p.t("iprSamples")}`}>
+          {p.t("iprExported")}
+        </span>}
+        {iprExportError && <InfoTip label={p.t("iprFailed")} text={iprExportError} />}
+        {ipr?.error && <InfoTip label={p.t("iprFailed")} text={ipr.error} />}
         <span>{p.t(ready ? "embedded" : "notConnected")}</span>
         <InfoTip label={p.t("info")} text={p.t("viewportHelp")} />
       </div>
@@ -489,7 +596,7 @@ export function Viewport({ p }: { p: PanelProps }) {
           }
         }}
         onPointerDown={(e) => {
-          if (!ready || gesture.current || (!e.altKey && e.button !== 0))
+          if (!ready || gesture.current || (!e.altKey && (e.button !== 0 || ipr?.active)))
             return;
           e.preventDefault();
           e.currentTarget.focus();

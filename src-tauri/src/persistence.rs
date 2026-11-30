@@ -221,7 +221,7 @@ fn atomic_write_stream(
     atomic_write_checked(path, limit, write, |_| Ok(()))
 }
 
-fn atomic_write_checked<T>(
+pub(crate) fn atomic_write_checked<T>(
     path: &Path,
     limit: u64,
     write: impl FnOnce(&mut dyn Write) -> Result<(), String>,

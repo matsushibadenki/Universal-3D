@@ -72,6 +72,95 @@ impl Mesh {
     }
 }
 
+/// Split planar triangles at their edge midpoints without changing winding.
+pub fn subdivide_midpoints(faces: &[Face]) -> Vec<Face> {
+    let mut result = Vec::with_capacity(faces.len() * 4);
+    let midpoint =
+        |a: [f32; 3], b: [f32; 3]| std::array::from_fn(|axis| a[axis] * 0.5 + b[axis] * 0.5);
+    for &[a, b, c] in faces {
+        let ab = midpoint(a, b);
+        let bc = midpoint(b, c);
+        let ca = midpoint(c, a);
+        result.extend([[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]);
+    }
+    result
+}
+
+use std::sync::{Arc, Mutex, Weak};
+
+const DERIVED_BYTES_LIMIT: usize = 32 * 1024 * 1024;
+
+struct Derived {
+    source: Weak<Mesh>,
+    result: Weak<Mesh>,
+    bytes: usize,
+}
+
+static DERIVED: Mutex<Vec<Derived>> = Mutex::new(Vec::new());
+
+pub fn derived_subdivision(source: &Arc<Mesh>) -> Result<Arc<Mesh>, String> {
+    let mut cache = DERIVED.lock().map_err(|error| error.to_string())?;
+    cache.retain(|entry| entry.result.strong_count() > 0);
+    let source_key = Arc::downgrade(source);
+    if let Some(result) = cache
+        .iter()
+        .find(|entry| entry.source.ptr_eq(&source_key))
+        .and_then(|entry| entry.result.upgrade())
+    {
+        return Ok(result);
+    }
+    let count = source.triangles.len() * 4;
+    let bytes = count * (std::mem::size_of::<Face>() + usize::from(source.edge_mask.is_some()))
+        + source.source.origin.len()
+        + source.source.revision.len()
+        + source.source.license.len()
+        + source.prim_path.len();
+    if count > MAX_TRIANGLES
+        || bytes > DERIVED_BYTES_LIMIT.saturating_sub(cache.iter().map(|entry| entry.bytes).sum())
+    {
+        return Err(
+            "Subdivision capacity exceeded / 中点分割の容量上限を超えました / 超出中点细分容量上限"
+                .into(),
+        );
+    }
+    let edge_mask = source.edge_mask.as_ref().map(|mask| {
+        let mut output = String::with_capacity(count);
+        for mask in mask.bytes() {
+            let mask = mask - b'0';
+            for child in [mask & 5, mask & 3, mask & 6, 0] {
+                output.push(char::from(b'0' + child));
+            }
+        }
+        output
+    });
+    let result = Arc::new(Mesh {
+        triangles: subdivide_midpoints(&source.triangles),
+        edge_mask,
+        color: source.color,
+        source: source.source.clone(),
+        prim_path: source.prim_path.clone(),
+    });
+    cache.push(Derived {
+        source: source_key,
+        result: Arc::downgrade(&result),
+        bytes,
+    });
+    Ok(result)
+}
+
+pub fn derived_asset_addresses() -> Vec<usize> {
+    DERIVED
+        .lock()
+        .map(|cache| {
+            cache
+                .iter()
+                .filter(|entry| entry.result.strong_count() > 0)
+                .map(|entry| entry.result.as_ptr() as usize)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 // Ear clipping preserves concave polygon boundaries. Degenerate/non-simple polygons fail
 // instead of silently filling an incorrect fan. Hole faces are omitted by the importer.
 #[cfg(test)]

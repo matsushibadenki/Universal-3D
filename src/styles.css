@@ -1694,3 +1694,46 @@ html.gpu-embedded,
 .modifier-stage select {
   max-width: 100%;
 }
+
+.render-settings {
+  width: min(540px, calc(100vw - 32px));
+}
+.render-settings-body {
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.render-tabs, .render-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.render-fields > label {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+.render-settings fieldset fieldset {
+  border: 1px solid var(--color-border);
+  min-width: 0;
+}
+.render-settings input, .render-settings select {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.render-tabs [aria-pressed="true"] {
+  outline: 1px solid currentColor;
+}
+.render-icon-button {
+  display: inline-grid;
+  place-items: center;
+}
+
+.render-hdr-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

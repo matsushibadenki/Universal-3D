@@ -425,6 +425,7 @@ impl AppendPlan {
                 mirror: false,
                 modifiers: Vec::new(),
                 resolved_visibility: None,
+                derived_mesh: None,
             };
             object.validate()?;
             objects.push(object);

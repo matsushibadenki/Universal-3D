@@ -60,11 +60,14 @@ enum GeometryKey {
     Mesh(usize),
 }
 impl GeometryKey {
+    fn is_subdivided(self) -> bool {
+        matches!(self, Self::Mesh(address) if crate::renderer::is_subdivided_asset(address))
+    }
+
     fn in_document(document: &Document, object: &Object) -> Option<Self> {
-        if let Some(id) = &object.mesh_id {
+        if object.uses_mesh_asset() {
             document
-                .meshes
-                .get(id)
+                .evaluated_mesh(object)
                 .map(|mesh| Self::Mesh(Arc::as_ptr(mesh) as usize))
         } else {
             Some(Self::Primitive(match object.kind.as_str() {
@@ -92,10 +95,7 @@ impl Geometry {
     fn build(editor: &Editor, object: &Object) -> Self {
         Self::from_faces(
             object_geometry(editor, object),
-            object
-                .mesh_id
-                .as_ref()
-                .and_then(|id| editor.document.meshes.get(id).cloned()),
+            editor.document.evaluated_mesh(object).cloned(),
             None,
         )
         .expect("Uncancelled vertex construction cannot fail")
@@ -569,6 +569,11 @@ impl PreparedDocument {
         } else {
             document.validate()?;
         }
+        if let Some(environment) = &mut std::sync::Arc::make_mut(&mut document.render).environment {
+            // Keep the document editable when an externally referenced HDR has moved.
+            let _ = environment.load();
+        }
+        document.prepare_derived_meshes(cancel)?;
         document.refresh_modifier_outputs()?;
         check_cancel(cancel)?;
         let mut required = HashSet::new();
@@ -579,7 +584,7 @@ impl PreparedDocument {
             if object.evaluated_visibility() {
                 instances += if object.evaluated_mirror() { 2 } else { 1 };
             }
-            if object.mesh_id.is_none() && !object.evaluated_visibility() {
+            if !object.uses_mesh_asset() && !object.evaluated_visibility() {
                 continue;
             }
             if let Some(key) = GeometryKey::in_document(&document, object) {
@@ -594,16 +599,10 @@ impl PreparedDocument {
             };
             if required.contains(&key) && !seed.contains_key(&key) && missing.insert(key) {
                 triangles = triangles
-                    .checked_add(
-                        object
-                            .mesh_id
-                            .as_ref()
-                            .and_then(|id| document.meshes.get(id))
-                            .map_or_else(
-                                || crate::renderer::geometry(&object.kind).len(),
-                                |m| m.triangles.len(),
-                            ),
-                    )
+                    .checked_add(document.evaluated_mesh(object).map_or_else(
+                        || crate::renderer::geometry(&object.kind).len(),
+                        |m| m.triangles.len(),
+                    ))
                     .ok_or("SNAP_INDEX_BUDGET_EXCEEDED")?;
             }
         }
@@ -611,14 +610,11 @@ impl PreparedDocument {
         let (budget, admission) = budget.admission(reservation.estimated_working_bytes)?;
         let reused_shapes = seed.len();
         let reused_buffer_bytes = seed.values().map(|g| g.buffer_bytes()).sum::<usize>();
-        let ids: BTreeSet<_> = document
-            .objects
-            .iter()
-            .filter_map(|o| o.mesh_id.as_ref())
-            .collect();
         let mut prepared = PreparedVertices::meshes_context(
-            ids.into_iter()
-                .filter_map(|id| document.meshes.get(id))
+            document
+                .objects
+                .iter()
+                .filter_map(|object| document.evaluated_mesh(object))
                 .filter(|asset| {
                     !seed.contains_key(&GeometryKey::Mesh(Arc::as_ptr(asset) as usize))
                 }),
@@ -892,8 +888,7 @@ impl Editor {
             .objects
             .iter()
             .filter(|o| o.evaluated_visibility())
-            .filter_map(|o| o.mesh_id.as_ref())
-            .filter_map(|id| self.document.meshes.get(id))
+            .filter_map(|o| self.document.evaluated_mesh(o))
             .filter(|asset| {
                 let key = GeometryKey::Mesh(Arc::as_ptr(asset) as usize);
                 seen.insert(key)
@@ -945,12 +940,21 @@ impl Editor {
             .meshes
             .values()
             .map(|a| GeometryKey::Mesh(Arc::as_ptr(a) as usize))
+            .chain(
+                crate::mesh::derived_asset_addresses()
+                    .into_iter()
+                    .map(GeometryKey::Mesh),
+            )
             .collect();
-        if prepared.geometries.keys().all(|key| live.contains(key)) {
+        if prepared
+            .geometries
+            .keys()
+            .all(|key| key.is_subdivided() || live.contains(key))
+        {
             cache.last_preparation = Some(prepared.metrics);
         }
         for (key, geometry) in prepared.geometries {
-            if !live.contains(&key) {
+            if !key.is_subdivided() && !live.contains(&key) {
                 continue;
             }
             cache.touch(key);
@@ -1455,9 +1459,15 @@ impl VertexCache {
             .meshes
             .values()
             .map(|a| GeometryKey::Mesh(Arc::as_ptr(a) as usize))
+            .chain(
+                crate::mesh::derived_asset_addresses()
+                    .into_iter()
+                    .map(GeometryKey::Mesh),
+            )
             .collect();
-        self.geometries
-            .retain(|key, _| matches!(key, GeometryKey::Primitive(_)) || live.contains(key));
+        self.geometries.retain(|key, _| {
+            matches!(key, GeometryKey::Primitive(_)) || key.is_subdivided() || live.contains(key)
+        });
         self.revision = Some(editor.render_revision);
         self.epoch = editor.document_epoch;
         self.trim(false);
@@ -1772,6 +1782,101 @@ mod tests {
     use super::*;
     use crate::mesh::{Mesh, Source};
     use std::sync::Arc;
+    #[test]
+    fn imported_subdivision_preserves_source_and_shares_derived_geometry() {
+        use crate::modifier::{Channel, Modifier};
+        let mut editor = mesh_scene(2, 2);
+        let mesh = Arc::get_mut(editor.document.meshes.get_mut("shared").unwrap()).unwrap();
+        mesh.edge_mask = Some("7".repeat(mesh.triangles.len()));
+        let original = editor.document.meshes["shared"].clone();
+        for i in 1..=2 {
+            let mut object = editor.document.objects[i].clone();
+            object.modifiers.push(Modifier {
+                channel: Channel::Subdivision,
+                enabled: true,
+                value: true,
+                source_id: None,
+            });
+            editor.edit_span(i, 1, vec![object], Some(1)).unwrap();
+        }
+        let derived = editor
+            .document
+            .evaluated_mesh(&editor.document.objects[1])
+            .unwrap()
+            .clone();
+        assert_eq!(derived.triangles.len(), original.triangles.len() * 4);
+        assert_eq!(&derived.edge_mask.as_ref().unwrap()[..4], "5360");
+        let oversized = Arc::new(Mesh {
+            edge_mask: None,
+            triangles: vec![original.triangles[0]; crate::mesh::MAX_TRIANGLES / 4 + 1],
+            ..(*original).clone()
+        });
+        assert!(crate::mesh::derived_subdivision(&oversized).is_err());
+        assert!(Arc::ptr_eq(
+            &derived,
+            editor
+                .document
+                .evaluated_mesh(&editor.document.objects[2])
+                .unwrap()
+        ));
+        assert!(Arc::ptr_eq(&original, &editor.document.meshes["shared"]));
+        editor.undo();
+        assert!(editor.document.objects[2].derived_mesh.is_none());
+        editor.redo();
+        assert!(Arc::ptr_eq(
+            &derived,
+            editor.document.objects[2].derived_mesh.as_ref().unwrap()
+        ));
+        let loaded: Document =
+            serde_json::from_slice(&editor.document.file_bytes().unwrap()).unwrap();
+        assert_eq!(loaded.version, 7);
+        assert!(loaded.objects[1].derived_mesh.is_none());
+        let prepared = PreparedDocument::new(loaded).unwrap();
+        let key =
+            GeometryKey::in_document(&prepared.document, &prepared.document.objects[1]).unwrap();
+        assert!(prepared.geometries[&key].surfaces.get().is_some());
+    }
+
+    #[test]
+    fn subdivision_modifier_shares_prepared_geometry_and_roundtrips() {
+        use crate::modifier::{Channel, Modifier};
+        let mut editor = Editor::new();
+        let base = editor.document.objects[0].clone();
+        let mut divided = base.clone();
+        divided.modifiers.push(Modifier {
+            channel: Channel::Subdivision,
+            value: true,
+            enabled: true,
+            source_id: None,
+        });
+        let mut other = divided.clone();
+        other.id += 1;
+        editor
+            .edit_span(0, 1, vec![divided, other], Some(base.id))
+            .unwrap();
+        let first = &editor.document.objects[0];
+        let second = &editor.document.objects[1];
+        assert_eq!(
+            object_geometry(&editor, first).len(),
+            object_geometry(&editor, &base).len() * 4
+        );
+        let key = GeometryKey::in_document(&editor.document, first).unwrap();
+        assert!(key == GeometryKey::in_document(&editor.document, second).unwrap());
+        assert!(key != GeometryKey::in_document(&editor.document, &base).unwrap());
+
+        let loaded: Document =
+            serde_json::from_slice(&editor.document.file_bytes().unwrap()).unwrap();
+        assert_eq!(loaded.version, 6);
+        assert!(loaded.meshes.is_empty());
+        let prepared = PreparedDocument::new(loaded).unwrap();
+        assert!(prepared.geometries[&key].points.len() > 8);
+        assert!(prepared.geometries[&key].surfaces.get().is_some());
+        editor.undo();
+        assert!(!editor.document.objects[0].subdivided());
+        editor.redo();
+        assert!(editor.document.objects[0].subdivided());
+    }
+
     #[test]
     fn imported_vertices_follow_affine_mirror_visibility_and_exclude_the_selected_object() {
         let mut e = Editor::new();
