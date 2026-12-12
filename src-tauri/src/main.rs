@@ -14,6 +14,7 @@ mod mesh;
 mod modifier;
 mod persistence;
 mod render_bvh;
+mod render_history;
 mod render_reference;
 mod render_scene;
 mod renderer;
@@ -481,13 +482,25 @@ async fn compare_gpu_render_reference(
     indirect: Option<bool>,
     adaptive_reference_samples: Option<u32>,
     denoise_reference_samples: Option<u32>,
+    light_groups: Option<bool>,
+    ipr_reference_samples: Option<u32>,
 ) -> Result<render_reference::Comparison, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let samples = samples.unwrap_or(if adaptive_reference_samples.is_some() {
-            64
+        let samples = samples.unwrap_or(
+            if adaptive_reference_samples
+                .or(ipr_reference_samples)
+                .is_some()
+            {
+                64
+            } else {
+                8
+            },
+        );
+        let total = if ipr_reference_samples.is_some() {
+            samples.saturating_mul(4)
         } else {
-            8
-        });
+            samples
+        };
         pollster::block_on(render_reference::compare(
             samples,
             instanced.unwrap_or(false),
@@ -496,11 +509,13 @@ async fn compare_gpu_render_reference(
             indirect.unwrap_or(false),
             adaptive_reference_samples,
             denoise_reference_samples,
+            light_groups.unwrap_or(false),
+            ipr_reference_samples,
             |completed| {
                 let _ = window.emit_to(
                     window.label(),
                     "render-reference-progress",
-                    (completed, samples),
+                    (completed, total),
                 );
             },
         ))
@@ -554,6 +569,69 @@ fn set_viewport_denoise(
         renderer.advance_ipr(&editor)?;
     }
     Ok(renderer.ipr_status())
+}
+
+#[tauri::command]
+fn set_viewport_ipr_region(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+    region: Option<[f32; 4]>,
+) -> Result<ipr::Status, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let renderer = renderer.as_mut().ok_or("Viewport not ready")?;
+    renderer.set_ipr_region(region)?;
+    if state.viewport_visible.load(Ordering::Acquire) {
+        renderer.advance_ipr(&editor)?;
+    }
+    Ok(renderer.ipr_status())
+}
+
+#[tauri::command]
+fn set_viewport_ipr_display(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+    display: ipr::Display,
+) -> Result<ipr::Status, String> {
+    if window.label() != "main" {
+        return Err("IPR is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let renderer = renderer.as_mut().ok_or("Viewport not ready")?;
+    renderer.set_ipr_display(display)?;
+    if state.viewport_visible.load(Ordering::Acquire) {
+        renderer.advance_ipr(&editor)?;
+    }
+    Ok(renderer.ipr_status())
+}
+
+#[tauri::command]
+fn update_render_history(
+    window: tauri::WebviewWindow,
+    state: tauri::State<State>,
+    action: render_history::Action,
+) -> Result<render_history::Status, String> {
+    if window.label() != "main" {
+        return Err("Render View is only available in the main viewport".into());
+    }
+    let editor = state.editor.lock().map_err(|e| e.to_string())?;
+    let mut renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let Some(renderer) = renderer.as_mut() else {
+        return if matches!(action, render_history::Action::Get) {
+            Ok(Default::default())
+        } else {
+            Err("Viewport not ready".into())
+        };
+    };
+    renderer.render_history_action(
+        &editor,
+        action,
+        state.viewport_visible.load(Ordering::Acquire),
+    )
 }
 
 #[tauri::command]
@@ -1263,7 +1341,10 @@ fn main() {
             choose_hdr_environment,
             set_viewport_ipr,
             set_viewport_denoise,
+            set_viewport_ipr_region,
+            set_viewport_ipr_display,
             poll_viewport_ipr,
+            update_render_history,
             export_viewport_ipr,
             get_snap_diagnostics,
             trim_snap_cache,

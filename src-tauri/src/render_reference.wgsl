@@ -24,7 +24,7 @@ struct Instance {
 }
 
 @group(0) @binding(0) var<storage, read> triangles: array<Triangle>;
-@group(0) @binding(1) var<uniform> params: array<vec4<f32>, 76>;
+@group(0) @binding(1) var<uniform> params: array<vec4<f32>, 77>;
 @group(0) @binding(2) var<storage, read_write> output: array<vec4<f32>>;
 @group(0) @binding(3) var<storage, read> nodes: array<Node>;
 @group(0) @binding(4) var<storage, read> instances: array<Instance>;
@@ -32,6 +32,25 @@ struct Instance {
 // RGB Welford M2 and the convergence streak. Alpha=2 freezes the pixel.
 @group(0) @binding(6) var<storage, read_write> statistics: array<vec4<f32>>;
 @group(0) @binding(7) var<storage, read_write> surface_guides: array<vec4<f32>>;
+
+struct AovPixel {
+    albedo: vec4<f32>,
+    groups: array<vec4<f32>, 4>,
+}
+
+@group(0) @binding(8) var<storage, read_write> aovs: array<AovPixel>;
+
+struct Lighting {
+    beauty: vec3<f32>,
+    groups: array<vec3<f32>, 4>,
+}
+
+fn add_light(result: ptr<function, Lighting>, contribution: vec3<f32>, group: u32) {
+    (*result).beauty += contribution;
+    if params[75].w > 0.0 {
+        (*result).groups[group] += contribution;
+    }
+}
 
 fn environment_texel(x: i32, y: i32, width: i32, height: i32) -> vec3<f32> {
     let column = (x + width) % width;
@@ -232,9 +251,9 @@ fn cosine_direction(normal: vec3<f32>, random: vec2<f32>) -> vec3<f32> {
 fn direct(
     surface: Hit, position: vec3<f32>, view: vec3<f32>,
     light_random: vec2<f32>, cosine_random: vec2<f32>, environment_random: vec3<f32>, far: f32,
-) -> vec3<f32> {
+) -> Lighting {
     let origin = position + surface.normal * 1e-5;
-    var rgb = vec3(0.0);
+    var result: Lighting;
     for (var i = 0u; i < u32(params[4].x); i += 1u) {
         let slot = 7u + i * 4u;
         let light = params[slot];
@@ -256,45 +275,48 @@ fn direct(
             if cosine > 0.0 && angular > 0.0 && hit(origin, toward, shadow_limit).distance == shadow_limit {
                 let meters = distance * params[0].w;
                 let weight = light.w * cosine * angular / (3.14159265 * max(meters * meters, 1e-12));
-                rgb += brdf(surface, view, toward) * tint.rgb * weight;
+                add_light(&result, brdf(surface, view, toward) * tint.rgb * weight, u32(params[slot + 3u].w));
             }
         }
     }
     if params[4].y > 0.0 && params[4].w > 0.0 {
         let toward = cosine_direction(surface.normal, cosine_random);
         let size = vec2<u32>(params[4].yz);
-        rgb += environment_contribution(surface, origin, view, toward, environment_pdf(toward, size), far);
+        add_light(&result, environment_contribution(surface, origin, view, toward, environment_pdf(toward, size), far), u32(params[71].w));
         let sampled = environment_direction(size, environment_random);
-        rgb += environment_contribution(surface, origin, view, sampled.xyz, sampled.w, far);
+        add_light(&result, environment_contribution(surface, origin, view, sampled.xyz, sampled.w, far), u32(params[71].w));
     }
-    return rgb;
+    return result;
 }
 
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let width = u32(params[2].w);
     let height = u32(params[3].w);
-    if id.x >= width || id.y >= height { return; }
-    let index = id.y * width + id.x;
+    let region = vec4<u32>(params[76]);
+    if id.x >= region.z || id.y >= region.w { return; }
+    let pixel = id.xy + region.xy;
+    let index = pixel.y * width + pixel.x;
     let adaptive = params[75].y > 0.0;
     let first = params[6].w == 0.0;
     if adaptive && !first && statistics[index].w >= 2.0 {
         return;
     }
-    let x = (2.0 * (f32(id.x) + params[6].x) / f32(width) - 1.0) * params[1].w * f32(width) / f32(height);
-    let y = (1.0 - 2.0 * (f32(id.y) + params[6].y) / f32(height)) * params[1].w;
+    let x = (2.0 * (f32(pixel.x) + params[6].x) / f32(width) - 1.0) * params[1].w * f32(width) / f32(height);
+    let y = (1.0 - 2.0 * (f32(pixel.y) + params[6].y) / f32(height)) * params[1].w;
     let direction = normalize(params[1].xyz + x * params[2].xyz + y * params[3].xyz);
     let far = 1e30;
     let surface = hit(params[0].xyz, direction, far);
     if first && params[75].z > 0.0 {
         surface_guides[index] = vec4(surface.normal, select(-1.0, surface.distance, surface.distance < far));
     }
-    var rgb = vec3(0.0);
+    let record_aovs = params[75].w > 0.0;
+    var result: Lighting;
     if surface.distance >= far {
-        rgb = environment_sample(direction);
+        add_light(&result, environment_sample(direction), u32(params[71].w));
     } else {
         let position = params[0].xyz + surface.distance * direction;
-        rgb = direct(surface, position, -direction, params[5].xy, params[71].yz, params[72].xyz, far);
+        result = direct(surface, position, -direction, params[5].xy, params[71].yz, params[72].xyz, far);
         if params[72].w > 0.0 {
             let bounce = cosine_direction(surface.normal, params[73].xy);
             let origin = position + surface.normal * 1e-5;
@@ -306,28 +328,45 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                     secondary, secondary_position, -bounce,
                     params[73].zw, params[74].xy, vec3(params[74].zw, params[75].x), far,
                 );
-                rgb += 3.14159265 * brdf(surface, -direction, bounce) * incoming;
+                let response = 3.14159265 * brdf(surface, -direction, bounce);
+                result.beauty += response * incoming.beauty;
+                if record_aovs {
+                    for (var group = 0u; group < 4u; group += 1u) {
+                        result.groups[group] += response * incoming.groups[group];
+                    }
+                }
             }
         }
     }
+    if record_aovs {
+        if first {
+            aovs[index].albedo = vec4(select(vec3(0.0), surface.material.rgb, surface.distance < far), 1.0);
+        }
+        for (var group = 0u; group < 4u; group += 1u) {
+            let value = vec4(result.groups[group], 0.0);
+            if first { aovs[index].groups[group] = value; }
+            else { aovs[index].groups[group] += value; }
+        }
+    }
+    let rgb = result.beauty;
     if first {
         output[index] = vec4(rgb, 1.0);
-        if adaptive { statistics[index] = vec4(0.0); }
+        if adaptive || record_aovs { statistics[index] = vec4(0.0); }
         return;
     }
     let previous = output[index];
     let updated = previous + vec4(rgb, 1.0);
     output[index] = updated;
-    if adaptive {
+    if adaptive || record_aovs {
         let count = updated.a;
         let mean = updated.rgb / count;
         let delta = rgb - previous.rgb / previous.a;
         var stats = statistics[index];
         stats = vec4(max(stats.rgb + delta * (rgb - mean), vec3(0.0)), stats.w);
-        if count >= 16.0 && u32(count) % 8u == 0u {
+        if adaptive && count >= 16.0 && u32(count) % 8u == 0u {
             let stderr = sqrt(stats.rgb / ((count - 1.0) * count));
-            let target = vec3(0.002) + 0.04 * abs(mean);
-            stats.w = select(0.0, stats.w + 1.0, all(stderr <= target));
+            let threshold = vec3(0.002) + 0.04 * abs(mean);
+            stats.w = select(0.0, stats.w + 1.0, all(stderr <= threshold));
         }
         statistics[index] = stats;
     }

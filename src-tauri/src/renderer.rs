@@ -51,6 +51,8 @@ pub struct Renderer {
     pub ui_scale: f32,
     ipr: Option<crate::ipr::Ipr>,
     ipr_error: Option<String>,
+    render_history: Option<crate::render_history::History>,
+    history_capture_pending: Arc<std::sync::atomic::AtomicBool>,
     ipr_in_flight: Arc<std::sync::atomic::AtomicBool>,
 }
 struct VertexBuffer {
@@ -561,6 +563,8 @@ impl Renderer {
             ui_scale: 1.,
             ipr: None,
             ipr_error: None,
+            render_history: None,
+            history_capture_pending: Default::default(),
             ipr_in_flight: Default::default(),
         })
     }
@@ -583,6 +587,13 @@ impl Renderer {
     }
 
     pub fn advance_ipr(&mut self, editor: &Editor) -> Result<(), String> {
+        if self
+            .render_history
+            .as_ref()
+            .is_some_and(crate::render_history::History::comparing)
+        {
+            return Ok(());
+        }
         if self.ipr.as_ref().is_some_and(|ipr| ipr.needs_tick(editor)) {
             self.draw(editor)?;
         }
@@ -593,6 +604,20 @@ impl Renderer {
         let ipr = self.ipr.as_mut().ok_or("IPR is not active")?;
         ipr.set_denoise(enabled);
         Ok(())
+    }
+
+    pub fn set_ipr_display(&mut self, display: crate::ipr::Display) -> Result<(), String> {
+        self.ipr
+            .as_mut()
+            .ok_or("IPR is not active")?
+            .set_display(display)
+    }
+
+    pub fn set_ipr_region(&mut self, region: Option<[f32; 4]>) -> Result<(), String> {
+        self.ipr
+            .as_mut()
+            .ok_or("IPR is not active")?
+            .set_region(region)
     }
 
     pub fn begin_ipr_export(&self, editor: &Editor) -> Result<crate::ipr::Readback, String> {
@@ -608,6 +633,77 @@ impl Renderer {
             .is_some_and(|ipr| ipr.export_is_current(editor, fence))
     }
 
+    pub fn render_history_action(
+        &mut self,
+        editor: &Editor,
+        action: crate::render_history::Action,
+        visible: bool,
+    ) -> Result<crate::render_history::Status, String> {
+        use crate::render_history::{Action, History};
+        use std::sync::atomic::Ordering;
+        match action {
+            Action::Get => {}
+            Action::Capture => {
+                if self.render_history.as_ref().is_some_and(History::comparing) {
+                    return Err("Return to live IPR to capture / IPR表示に戻ってから記録してください / 请返回实时 IPR 后再记录".into());
+                }
+                self.device
+                    .poll(wgpu::PollType::Poll)
+                    .map_err(|e| e.to_string())?;
+                if self.history_capture_pending.load(Ordering::Acquire) {
+                    return Err(
+                        "Render View is recording / Render Viewに記録中です / 渲染视图正在记录"
+                            .into(),
+                    );
+                }
+                let ipr = self.ipr.as_ref().ok_or("IPR is not active")?;
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                let source = ipr.encode_history(editor, &mut encoder)?;
+                if self.render_history.is_none() {
+                    self.render_history = Some(History::new(&self.device, self.config.format)?);
+                }
+                self.render_history
+                    .as_mut()
+                    .unwrap()
+                    .record(&self.device, &mut encoder, source)?;
+                self.history_capture_pending.store(true, Ordering::Release);
+                self.queue.submit([encoder.finish()]);
+                let pending = self.history_capture_pending.clone();
+                self.queue
+                    .on_submitted_work_done(move || pending.store(false, Ordering::Release));
+            }
+            Action::Show { left, right } => {
+                self.render_history
+                    .as_mut()
+                    .ok_or("Render View history is empty")?
+                    .show([left, right])?;
+                if visible {
+                    self.draw(editor)?;
+                }
+            }
+            Action::Live => {
+                if let Some(history) = self.render_history.as_mut() {
+                    history.live();
+                }
+                if visible {
+                    self.draw(editor)?;
+                }
+            }
+            Action::Remove { id } => {
+                if let Some(history) = self.render_history.as_mut() {
+                    history.remove(id);
+                }
+                if visible {
+                    self.draw(editor)?;
+                }
+            }
+        }
+        Ok(self
+            .render_history
+            .as_ref()
+            .map_or_else(Default::default, History::status))
+    }
+
     pub fn ipr_status(&self) -> crate::ipr::Status {
         if let Some(ipr) = &self.ipr {
             return ipr.status();
@@ -620,7 +716,11 @@ impl Renderer {
 
     pub fn draw(&mut self, editor: &Editor) -> Result<(), String> {
         use std::sync::atomic::Ordering;
-        if self.ipr.is_some() {
+        let comparing = self
+            .render_history
+            .as_ref()
+            .is_some_and(crate::render_history::History::comparing);
+        if self.ipr.is_some() && !comparing {
             self.device
                 .poll(wgpu::PollType::Poll)
                 .map_err(|e| e.to_string())?;
@@ -645,11 +745,26 @@ impl Renderer {
             Err(wgpu::SurfaceError::Timeout) => return Ok(()),
             Err(err) => return Err(err.to_string()),
         };
+        if comparing {
+            let view = frame.texture.create_view(&Default::default());
+            let mut encoder = self.device.create_command_encoder(&Default::default());
+            if let Some(history) = &self.render_history {
+                history.encode(&mut encoder, &view, [self.config.width, self.config.height]);
+            }
+            self.queue.submit([encoder.finish()]);
+            frame.present();
+            return Ok(());
+        }
         if let Some(ipr) = &mut self.ipr {
             let view = frame.texture.create_view(&Default::default());
             let mut encoder = self.device.create_command_encoder(&Default::default());
             // Present only a completed film after checking that it still matches the editor.
-            ipr.encode_display(&mut encoder, &view, [self.config.width, self.config.height]);
+            ipr.encode_display(
+                &self.queue,
+                &mut encoder,
+                &view,
+                [self.config.width, self.config.height],
+            );
             self.queue.submit([encoder.finish()]);
             frame.present();
             let mut compute = self.device.create_command_encoder(&Default::default());

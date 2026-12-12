@@ -1,16 +1,48 @@
 //! Native viewport progressive renderer. The film remains on the surface device.
 use crate::document::Editor;
 use crate::render_scene::{GpuParams, RenderCamera, RenderScene};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use wgpu::util::DeviceExt;
+
+#[repr(u32)]
+#[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum View {
+    #[default]
+    Beauty = 0,
+    Albedo = 1,
+    Normal = 2,
+    Depth = 3,
+    Samples = 4,
+    Variance = 5,
+    Composite = 6,
+}
+
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Display {
+    pub view: View,
+    pub gains: [f32; 4],
+}
+
+impl Default for Display {
+    fn default() -> Self {
+        Self {
+            view: View::Beauty,
+            gains: [1.; 4],
+        }
+    }
+}
 
 #[derive(Serialize, Default)]
 pub struct Status {
     pub active: bool,
     pub denoise: bool,
+    pub display: Display,
     pub samples: u32,
     pub total: u32,
+    pub size: Option<[u32; 2]>,
+    pub region: Option<[f32; 4]>,
     pub error: Option<String>,
 }
 
@@ -19,10 +51,12 @@ pub struct Ipr {
     present: wgpu::RenderPipeline,
     denoiser: wgpu::ComputePipeline,
     denoise: bool,
+    display: Display,
     film: Option<Film>,
     previous: Option<RenderScene>,
     camera: Option<RenderCamera>,
     revisions: Option<(u64, u64, u64)>,
+    region: Option<[f32; 4]>,
 }
 
 struct Film {
@@ -33,10 +67,14 @@ struct Film {
     compute: wgpu::BindGroup,
     present: wgpu::BindGroup,
     filtered: crate::denoise::FilteredFilm,
+    aovs: wgpu::Buffer,
     present_filtered: wgpu::BindGroup,
     filtered_samples: u32,
     displayed_denoise: bool,
+    displayed: Option<Display>,
+    display_uniform: wgpu::Buffer,
     size: [u32; 2],
+    region: [u32; 4],
     samples: u32,
     presented: u32,
     total: u32,
@@ -86,7 +124,8 @@ impl Readback {
             .map_err(message)?
             .map_err(message)?;
         let mapped = slice.get_mapped_range();
-        let mut pixels = Vec::with_capacity((self.size[0] * self.size[1]) as usize);
+        let [width, height] = self.size;
+        let mut pixels = Vec::with_capacity((width * height) as usize);
         let mut minimum = self.samples;
         let mut maximum = 0;
         for bytes in mapped.chunks_exact(16) {
@@ -113,8 +152,8 @@ impl Readback {
         Ok((
             self.fence,
             Exported {
-                width: self.size[0],
-                height: self.size[1],
+                width,
+                height,
                 samples: self.samples,
                 min_pixel_samples: minimum,
                 max_pixel_samples: maximum,
@@ -122,6 +161,17 @@ impl Readback {
             pixels,
         ))
     }
+}
+
+fn pixel_region(region: Option<[f32; 4]>, [width, height]: [u32; 2]) -> [u32; 4] {
+    let Some([x0, y0, x1, y1]) = region else {
+        return [0, 0, width, height];
+    };
+    let left = ((x0 * width as f32).floor() as u32).min(width - 1);
+    let top = ((y0 * height as f32).floor() as u32).min(height - 1);
+    let right = ((x1 * width as f32).ceil() as u32).clamp(left + 1, width);
+    let bottom = ((y1 * height as f32).ceil() as u32).clamp(top + 1, height);
+    [left, top, right - left, bottom - top]
 }
 
 fn message(error: impl std::fmt::Display) -> String {
@@ -185,10 +235,12 @@ impl Ipr {
             present,
             denoiser,
             denoise: false,
+            display: Display::default(),
             film: None,
             previous: None,
             camera: None,
             revisions: None,
+            region: None,
         })
     }
 
@@ -200,8 +252,11 @@ impl Ipr {
         Status {
             active: true,
             denoise: self.denoise,
+            display: self.display,
             samples,
             total,
+            size: self.film.as_ref().map(|film| film.size),
+            region: self.region,
             error: None,
         }
     }
@@ -210,9 +265,36 @@ impl Ipr {
         self.denoise = enabled;
     }
 
+    pub fn set_display(&mut self, display: Display) -> Result<(), String> {
+        if !display.gains.iter().all(|gain| (0. ..=8.).contains(gain)) {
+            return Err(
+                "Invalid light group gain / ライトグループの強度が不正です / 灯光组强度无效".into(),
+            );
+        }
+        self.display = display;
+        Ok(())
+    }
+
+    pub fn set_region(&mut self, region: Option<[f32; 4]>) -> Result<(), String> {
+        if region.is_some_and(|[x0, y0, x1, y1]| {
+            ![x0, y0, x1, y1].iter().all(|v| (0. ..=1.).contains(v)) || x0 >= x1 || y0 >= y1
+        }) {
+            return Err("Invalid render region / レンダー領域が不正です / 渲染区域无效".into());
+        }
+        if self.region != region {
+            self.region = region;
+            // Invalidate exports immediately, including while an old pass is in flight.
+            self.film = None;
+            self.revisions = None;
+        }
+        Ok(())
+    }
+
     pub fn needs_tick(&self, editor: &Editor) -> bool {
         self.film.as_ref().is_none_or(|film| {
-            film.presented < film.total || film.displayed_denoise != self.denoise
+            film.presented < film.total
+                || film.displayed_denoise != self.denoise
+                || film.displayed != Some(self.display)
         }) || self.revisions
             != Some((
                 editor.document_epoch,
@@ -233,7 +315,8 @@ impl Ipr {
             return Ok(());
         }
         let scene = RenderScene::capture(editor);
-        if self.camera != camera
+        if self.film.is_none()
+            || self.camera != camera
             || self
                 .previous
                 .as_ref()
@@ -256,6 +339,34 @@ impl Ipr {
         Ok(())
     }
 
+    pub fn encode_history<'a>(
+        &'a self,
+        editor: &Editor,
+        encoder: &mut wgpu::CommandEncoder,
+    ) -> Result<crate::render_history::Source<'a>, String> {
+        if self.revisions != Some(revisions(editor))
+            || self.camera != RenderScene::ipr_camera(editor)
+        {
+            return Err(STALE_EXPORT.into());
+        }
+        let film = self.film.as_ref().filter(|film| film.presented > 0).ok_or(
+            "Wait for an IPR sample / IPRサンプルの完了を待ってください / 请等待 IPR 采样完成",
+        )?;
+        // Ordered after all prior samples. Re-filter this exact film even if live denoise is off.
+        if film.filtered_samples != film.samples {
+            film.filtered
+                .encode(encoder, &self.denoiser, [film.region[2], film.region[3]]);
+        }
+        Ok(crate::render_history::Source {
+            raw: &film.buffer,
+            denoised: &film.filtered.output,
+            aovs: &film.aovs,
+            size: film.size,
+            samples: film.samples,
+            gains: self.display.gains,
+        })
+    }
+
     pub fn begin_export(
         &self,
         device: &wgpu::Device,
@@ -270,7 +381,10 @@ impl Ipr {
         let film = self.film.as_ref().filter(|film| film.presented > 0).ok_or(
             "Wait for an IPR sample / IPRサンプルの完了を待ってください / 请等待 IPR 采样完成",
         )?;
-        let size = film.buffer.size();
+        let [x, y, width, height] = film.region;
+        let stride = u64::from(film.size[0]) * 16;
+        let row_bytes = u64::from(width) * 16;
+        let size = row_bytes * u64::from(height);
         let buffer = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("IPR HDR readback"),
             size,
@@ -279,13 +393,26 @@ impl Ipr {
         });
         let mut encoder = device.create_command_encoder(&Default::default());
         // Queue ordering includes any sample already submitted, and excludes subsequent samples.
-        encoder.copy_buffer_to_buffer(&film.buffer, 0, &buffer, 0, size);
+        let start = u64::from(y) * stride + u64::from(x) * 16;
+        if row_bytes == stride {
+            encoder.copy_buffer_to_buffer(&film.buffer, start, &buffer, 0, size);
+        } else {
+            for row in 0..u64::from(height) {
+                encoder.copy_buffer_to_buffer(
+                    &film.buffer,
+                    start + row * stride,
+                    &buffer,
+                    row * row_bytes,
+                    row_bytes,
+                );
+            }
+        }
         let submission = queue.submit([encoder.finish()]);
         Ok(Readback {
             device: device.clone(),
             buffer,
             submission,
-            size: film.size,
+            size: [width, height],
             samples: film.samples,
             fence: ExportFence {
                 film: film.identity.clone(),
@@ -321,7 +448,7 @@ impl Ipr {
             let mut pass = encoder.begin_compute_pass(&Default::default());
             pass.set_pipeline(&self.compute);
             pass.set_bind_group(0, &film.compute, &[]);
-            pass.dispatch_workgroups(film.size[0].div_ceil(8), film.size[1].div_ceil(8), 1);
+            pass.dispatch_workgroups(film.region[2].div_ceil(8), film.region[3].div_ceil(8), 1);
         }
         film.samples += 1;
         true
@@ -329,6 +456,7 @@ impl Ipr {
 
     pub fn encode_display(
         &mut self,
+        queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         target: &wgpu::TextureView,
         target_size: [u32; 2],
@@ -338,8 +466,18 @@ impl Ipr {
         };
         film.presented = film.samples;
         film.displayed_denoise = self.denoise;
-        if self.denoise && film.samples > 0 && film.filtered_samples != film.samples {
-            film.filtered.encode(encoder, &self.denoiser, film.size);
+        if film.displayed != Some(self.display) {
+            let uniform = [
+                self.display.gains,
+                [self.display.view as u32 as f32, film.total as f32, 0., 0.],
+            ];
+            queue.write_buffer(&film.display_uniform, 0, bytemuck::cast_slice(&uniform));
+            film.displayed = Some(self.display);
+        }
+        let filtered = self.denoise && self.display.view == View::Beauty;
+        if filtered && film.samples > 0 && film.filtered_samples != film.samples {
+            film.filtered
+                .encode(encoder, &self.denoiser, [film.region[2], film.region[3]]);
             film.filtered_samples = film.samples;
         }
         let scale = (target_size[0] as f32 / film.size[0] as f32)
@@ -371,7 +509,7 @@ impl Ipr {
             1.,
         );
         pass.set_pipeline(&self.present);
-        let image = if self.denoise {
+        let image = if filtered {
             &film.present_filtered
         } else {
             &film.present
@@ -415,7 +553,10 @@ impl Film {
             bytemuck::cast_slice(&acceleration.instances),
             storage,
         );
+        let region = pixel_region(pipeline.region, size);
+        params[76] = region.map(|value| value as f32);
         params[75][2] = 1.;
+        params[75][3] = 1.;
         let uniform = upload(
             "IPR parameters",
             bytemuck::cast_slice(&params),
@@ -429,7 +570,7 @@ impl Film {
         });
         let stats = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("IPR variance"),
-            size: if params[75][1] > 0. { film.size() } else { 16 },
+            size: film.size(),
             usage: storage,
             mapped_at_creation: false,
         });
@@ -437,6 +578,18 @@ impl Film {
             label: Some("IPR normal and depth"),
             size: film.size(),
             usage: storage,
+            mapped_at_creation: false,
+        });
+        let aovs = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("IPR albedo and light groups"),
+            size: film.size() * 5,
+            usage: storage,
+            mapped_at_creation: false,
+        });
+        let display_uniform = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("IPR display controls"),
+            size: 32,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let environment = upload("IPR HDR", bytemuck::cast_slice(environment), storage);
@@ -466,17 +619,25 @@ impl Film {
                 &environment,
                 &stats,
                 &guides,
+                &aovs,
             ],
         );
         let present = bind(
             pipeline.present.get_bind_group_layout(0),
-            &[&film, &uniform],
+            &[&film, &uniform, &guides, &stats, &aovs, &display_uniform],
         );
         let filtered =
             crate::denoise::FilteredFilm::new(device, &pipeline.denoiser, &film, &guides, &uniform);
         let present_filtered = bind(
             pipeline.present.get_bind_group_layout(0),
-            &[&filtered.output, &uniform],
+            &[
+                &filtered.output,
+                &uniform,
+                &guides,
+                &stats,
+                &aovs,
+                &display_uniform,
+            ],
         );
         if let Some(error) = pollster::block_on(device.pop_error_scope()) {
             return Err(error.to_string());
@@ -489,10 +650,14 @@ impl Film {
             compute,
             present,
             filtered,
+            aovs,
             present_filtered,
             filtered_samples: 0,
             displayed_denoise: false,
+            displayed: None,
+            display_uniform,
             size,
+            region,
             samples: 0,
             presented: 0,
             total,

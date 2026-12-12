@@ -1,18 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles } from "lucide-react";
+import { Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles, Crop, X, Camera, History } from "lucide-react";
+import { HistoryControls, type HistoryAction, type RenderHistory } from "./RenderHistoryControls";
 import { desktop } from "./store";
 import { cancelCurrentLoad } from "./LoadProgress";
 import { IconButton, InfoTip } from "./EditorChrome";
 import type { PanelProps } from "./panels";
 import type { Command } from "./types";
 
+const iprViews = {
+  beauty: "iprBeauty",
+  albedo: "iprAlbedo",
+  normal: "iprNormal",
+  depth: "iprDepth",
+  samples: "iprSamples",
+  variance: "iprVariance",
+  composite: "iprComposite",
+} as const;
+type IprDisplay = { view: keyof typeof iprViews; gains: [number, number, number, number] };
+const defaultDisplay: IprDisplay = { view: "beauty", gains: [1, 1, 1, 1] };
+
+type RenderRegion = [number, number, number, number];
+
+function sameIprStatus(previous: IprStatus | null, next: IprStatus) {
+  return previous && previous.active === next.active && previous.denoise === next.denoise
+    && previous.samples === next.samples && previous.total === next.total && previous.error === next.error
+    && previous.display?.view === next.display?.view && previous.display?.gains.join() === next.display?.gains.join()
+    && previous.size?.join() === next.size?.join() && previous.region?.join() === next.region?.join();
+}
+
 type IprStatus = {
   active: boolean;
   denoise: boolean;
+  display?: IprDisplay;
   samples: number;
   total: number;
+  size?: [number, number] | null;
+  region?: RenderRegion | null;
   error: string | null;
 };
 
@@ -71,6 +96,76 @@ const snapLabels = {
   face: "faceSnap",
 } as const;
 
+function RegionPicker({ size, label, cancel, commit }: {
+  size: [number, number];
+  label: string;
+  cancel: () => void;
+  commit: (region: RenderRegion) => void;
+}) {
+  const overlay = useRef<HTMLDivElement>(null);
+  const start = useRef<{ pointer: number; point: [number, number] } | null>(null);
+  const [outline, setOutline] = useState<RenderRegion | null>(null);
+  useEffect(() => { overlay.current?.focus(); }, []);
+
+  function area(element: HTMLDivElement) {
+    const bounds = element.getBoundingClientRect();
+    const scale = Math.min(bounds.width / size[0], bounds.height / size[1]);
+    const w = size[0] * scale;
+    const h = size[1] * scale;
+    return { x: (bounds.width - w) / 2, y: (bounds.height - h) / 2, w, h, bounds };
+  }
+
+  function rectangle(element: HTMLDivElement, clientX: number, clientY: number) {
+    const a = area(element);
+    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+    const x = clamp(clientX - a.bounds.left, a.x, a.x + a.w);
+    const y = clamp(clientY - a.bounds.top, a.y, a.y + a.h);
+    const [left, top] = start.current!.point;
+    const rect: RenderRegion = [Math.min(left, x), Math.min(top, y), Math.max(left, x), Math.max(top, y)];
+    return { rect, a };
+  }
+
+  return <div ref={overlay} className="ipr-region-picker" tabIndex={0} aria-label={label}
+    onKeyDown={(event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        cancel();
+      }
+    }}
+    onPointerDown={(event) => {
+      event.stopPropagation();
+      if (event.button !== 0 || start.current) return;
+      const { bounds, x, y, w, h } = area(event.currentTarget);
+      const point: [number, number] = [event.clientX - bounds.left, event.clientY - bounds.top];
+      if (w === 0 || h === 0 || point[0] < x || point[0] > x + w || point[1] < y || point[1] > y + h) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      start.current = { pointer: event.pointerId, point };
+    }}
+    onPointerMove={(event) => {
+      if (start.current?.pointer === event.pointerId) {
+        event.stopPropagation();
+        setOutline(rectangle(event.currentTarget, event.clientX, event.clientY).rect);
+      }
+    }}
+    onPointerUp={(event) => {
+      if (start.current?.pointer !== event.pointerId) return;
+      event.stopPropagation();
+      const { rect: [x0, y0, x1, y1], a } = rectangle(event.currentTarget, event.clientX, event.clientY);
+      start.current = null;
+      setOutline(null);
+      if (x1 - x0 < 4 || y1 - y0 < 4 || a.w === 0 || a.h === 0) return;
+      const unit = (v: number) => Math.max(0, Math.min(1, v));
+      commit([unit((x0 - a.x) / a.w), unit((y0 - a.y) / a.h), unit((x1 - a.x) / a.w), unit((y1 - a.y) / a.h)]);
+    }}
+    onLostPointerCapture={() => { start.current = null; setOutline(null); }}
+  >
+    {outline && <span className="ipr-region-outline" style={{
+      left: outline[0], top: outline[1], width: outline[2] - outline[0], height: outline[3] - outline[1],
+    }} />}
+  </div>;
+}
+
 export function Viewport({ p }: { p: PanelProps }) {
   const canvas = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -79,9 +174,50 @@ export function Viewport({ p }: { p: PanelProps }) {
   const [exportingIpr, setExportingIpr] = useState(false);
   const [iprExport, setIprExport] = useState<IprExport | null>(null);
   const [iprExportError, setIprExportError] = useState("");
+  const [selectingRegion, setSelectingRegion] = useState(false);
+  const [history, setHistory] = useState<RenderHistory | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const comparing = !!history?.comparison;
+  useEffect(() => {
+    if (!ready || !desktop) return;
+    let active = true;
+    void invoke<RenderHistory>("update_render_history", { action: { type: "get" } })
+      .then((next) => { if (active) setHistory(next); })
+      .catch((failure) => { if (active) setHistoryError(String(failure)); });
+    return () => { active = false; };
+  }, [ready]);
+
+  async function actHistory(action: HistoryAction) {
+    if (historyBusy) return;
+    setSelectingRegion(false);
+    setHistoryBusy(true);
+    setHistoryError("");
+    try {
+      setHistory(await invoke<RenderHistory>("update_render_history", { action }));
+    } catch (failure) {
+      setHistoryError(String(failure));
+    } finally {
+      setHistoryBusy(false);
+    }
+  }
+
+  function toggleHistory() {
+    if (comparing) {
+      void actHistory({ type: "live" });
+      return;
+    }
+    const latest = history?.entries[0];
+    if (latest) void actHistory({
+      type: "show",
+      left: { id: latest.id, variant: "raw" },
+      right: { id: latest.id, variant: "denoised" },
+    });
+  }
+
   const iprGeneration = useRef(0);
   useEffect(() => {
-    if (!ready || !desktop || iprBusy) return;
+    if (!ready || !desktop || iprBusy || comparing) return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const generation = iprGeneration.current;
@@ -89,7 +225,7 @@ export function Viewport({ p }: { p: PanelProps }) {
       try {
         const status = await invoke<IprStatus>("poll_viewport_ipr");
         if (disposed || generation !== iprGeneration.current) return;
-        setIpr(status);
+        setIpr((previous) => sameIprStatus(previous, status) ? previous : status);
         if (status.active) {
           timer = setTimeout(poll, status.samples < status.total ? 40 : 300);
         }
@@ -101,9 +237,10 @@ export function Viewport({ p }: { p: PanelProps }) {
     }
     void poll();
     return () => { disposed = true; clearTimeout(timer); };
-  }, [ready, iprBusy]);
+  }, [ready, iprBusy, comparing]);
 
   async function toggleIpr() {
+    setSelectingRegion(false);
     iprGeneration.current++;
     setIprBusy(true);
     try {
@@ -120,6 +257,32 @@ export function Viewport({ p }: { p: PanelProps }) {
     setIprBusy(true);
     try {
       setIpr(await invoke<IprStatus>("set_viewport_denoise", { enabled: !ipr.denoise }));
+    } catch (failure) {
+      setIpr((current) => current && { ...current, error: String(failure) });
+    } finally {
+      setIprBusy(false);
+    }
+  }
+
+  async function setRegion(region: RenderRegion | null) {
+    setSelectingRegion(false);
+    iprGeneration.current++;
+    setIprBusy(true);
+    try {
+      setIpr(await invoke<IprStatus>("set_viewport_ipr_region", { region }));
+    } catch (failure) {
+      setIpr((current) => current && { ...current, error: String(failure) });
+    } finally {
+      setIprBusy(false);
+    }
+  }
+
+  async function updateIprDisplay(display: IprDisplay) {
+    if (!ipr?.active || iprBusy) return;
+    iprGeneration.current++;
+    setIprBusy(true);
+    try {
+      setIpr(await invoke<IprStatus>("set_viewport_ipr_display", { display }));
     } catch (failure) {
       setIpr((current) => current && { ...current, error: String(failure) });
     } finally {
@@ -417,7 +580,7 @@ export function Viewport({ p }: { p: PanelProps }) {
   useEffect(() => {
     const node = canvas.current!;
     const wheel = (e: WheelEvent) => {
-      if (!ready) return;
+      if (!ready || comparing) return;
       e.preventDefault();
       if (activeToken.current) return;
       node.focus();
@@ -433,10 +596,11 @@ export function Viewport({ p }: { p: PanelProps }) {
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
-  }, [ready]);
+  }, [ready, comparing]);
   useEffect(() => {
     requestLayout.current();
   });
+  const display = ipr?.display ?? defaultDisplay;
   return (
     <>
       <div className="viewport-toolbar">
@@ -540,21 +704,45 @@ export function Viewport({ p }: { p: PanelProps }) {
           icon={ipr?.active ? Square : Play}
           label={p.t(ipr?.active ? "iprStop" : "iprStart")}
           aria-pressed={ipr?.active ?? false}
-          disabled={!ready || iprBusy || p.s.dragging}
+          disabled={comparing || !ready || iprBusy || p.s.dragging}
           onClick={() => void toggleIpr()}
         />
         <IconButton
           icon={Sparkles}
           label={p.t("iprDenoise")}
           aria-pressed={ipr?.denoise ?? false}
-          disabled={!ready || !ipr?.active || iprBusy}
+          disabled={comparing || !ready || !ipr?.active || iprBusy}
           onClick={() => void toggleDenoise()}
         />
+        <IconButton
+          icon={Crop}
+          label={p.t("iprRegion")}
+          aria-pressed={selectingRegion}
+          disabled={comparing || !ready || !ipr?.active || !ipr.size || iprBusy}
+          onClick={() => setSelectingRegion((selecting) => !selecting)}
+        />
+        {ipr?.region && <IconButton
+          icon={X}
+          label={p.t("iprRegionClear")}
+          disabled={comparing || iprBusy}
+          onClick={() => void setRegion(null)}
+        />}
+        {ipr?.active && (
+          <select className="transform-setting" aria-label={p.t("iprChannel")} title={p.t("iprChannel")}
+            value={display.view} disabled={comparing || iprBusy} onChange={(event) => {
+              const view = event.currentTarget.value as IprDisplay["view"];
+              void updateIprDisplay({ ...display, view });
+            }}>
+            {(Object.keys(iprViews) as IprDisplay["view"][]).map((view) => (
+              <option key={view} value={view}>{p.t(iprViews[view])}</option>
+            ))}
+          </select>
+        )}
         {ipr?.active && <span title={p.t("iprPasses")}>{ipr.samples}/{ipr.total}</span>}
         <IconButton
           icon={Save}
           label={p.t(exportingIpr ? "iprExporting" : "iprExport")}
-          disabled={!ready || !ipr?.active || ipr.samples === 0 || exportingIpr || iprBusy || p.s.dragging}
+          disabled={comparing || !ready || !ipr?.active || ipr.samples === 0 || exportingIpr || iprBusy || p.s.dragging}
           onClick={() => void exportIpr()}
         />
         {iprExport && <span role="status" title={`${iprExport.width} × ${iprExport.height} · ${iprExport.min_pixel_samples}–${iprExport.max_pixel_samples} ${p.t("iprSamples")}`}>
@@ -562,9 +750,43 @@ export function Viewport({ p }: { p: PanelProps }) {
         </span>}
         {iprExportError && <InfoTip label={p.t("iprFailed")} text={iprExportError} />}
         {ipr?.error && <InfoTip label={p.t("iprFailed")} text={ipr.error} />}
+        <IconButton icon={Camera} label={p.t("historyCapture")}
+          disabled={comparing || !ready || historyBusy || !ipr?.active || ipr.samples === 0}
+          onClick={() => void actHistory({ type: "capture" })} />
+        <IconButton icon={History} label={p.t(comparing ? "historyLive" : "historyCompare")}
+          aria-pressed={comparing} disabled={!ready || historyBusy || !history?.entries.length}
+          onClick={toggleHistory} />
+        {!!history?.entries.length && <span title={p.t("historySnapshot")}>{history.entries.length}</span>}
+        {historyError && <InfoTip label={p.t("historyCompare")} text={historyError} />}
         <span>{p.t(ready ? "embedded" : "notConnected")}</span>
         <InfoTip label={p.t("info")} text={p.t("viewportHelp")} />
       </div>
+      {history?.comparison && <HistoryControls history={history} busy={historyBusy} t={p.t} act={(action) => void actHistory(action)} />}
+      {!comparing && ipr?.active && display.view === "composite" && (
+        <div className="ipr-light-groups" role="group" aria-label={p.t("iprComposite")}>
+          {display.gains.map((gain, group) => (
+            <label key={group} title={`${p.t("lightGroup")} ${group + 1}`}>
+              <span>G{group + 1}</span>
+              <input key={gain} type="number" min={0} max={8} step={0.1}
+                defaultValue={gain} disabled={iprBusy} aria-label={`${p.t("lightGroup")} ${group + 1}`}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.currentTarget.blur();
+                }}
+                onBlur={(event) => {
+                  const value = event.currentTarget.valueAsNumber;
+                  if (!Number.isFinite(value) || value < 0 || value > 8) {
+                    event.currentTarget.value = String(gain);
+                    return;
+                  }
+                  if (value === gain) return;
+                  const gains: IprDisplay["gains"] = [...display.gains];
+                  gains[group] = value;
+                  void updateIprDisplay({ ...display, gains });
+                }} />
+            </label>
+          ))}
+        </div>
+      )}
       <div
         className={`gpu-canvas ${ready ? "ready" : ""} ${dragging ? "dragging" : ""}`}
         ref={canvas}
@@ -583,7 +805,7 @@ export function Viewport({ p }: { p: PanelProps }) {
             cancelGesture();
             return;
           }
-          if (activeToken.current) return;
+          if (comparing || activeToken.current) return;
           if (
             e.key.toLowerCase() === "f" &&
             !e.altKey &&
@@ -596,7 +818,7 @@ export function Viewport({ p }: { p: PanelProps }) {
           }
         }}
         onPointerDown={(e) => {
-          if (!ready || gesture.current || (!e.altKey && (e.button !== 0 || ipr?.active)))
+          if (!ready || comparing || gesture.current || (!e.altKey && (e.button !== 0 || ipr?.active)))
             return;
           e.preventDefault();
           e.currentTarget.focus();
@@ -696,6 +918,10 @@ export function Viewport({ p }: { p: PanelProps }) {
         }}
         onPointerCancel={cancelGesture}
       >
+        {selectingRegion && ipr?.active && ipr.size && (
+          <RegionPicker size={ipr.size} label={p.t("iprRegionDrag")}
+            cancel={() => setSelectingRegion(false)} commit={(region) => void setRegion(region)} />
+        )}
         {!ready && (
           <div className="native-message">
             <Monitor size={42} strokeWidth={1} />

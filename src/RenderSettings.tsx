@@ -10,6 +10,7 @@ type Light = {
   position: Vec3;
   color: Vec3;
   power_watts: number;
+  group?: number;
   area?: { width: number; height: number; normal: Vec3 };
 };
 type Camera = { position: Vec3; target: Vec3; vertical_fov_degrees: number };
@@ -18,7 +19,12 @@ type Configuration = {
   lights: Record<string, Light>;
   cameras: Record<string, Camera>;
   assignments: Record<string, number>;
-  environment?: { path: string; intensity: number; rotation_degrees: number };
+  environment?: {
+    path: string;
+    intensity: number;
+    rotation_degrees: number;
+    group?: number;
+  };
   settings: {
     width: number;
     height: number;
@@ -40,6 +46,7 @@ const labels = {
     materials: "Materials",
     lights: "Lights",
     lightType: "Light type",
+    lightGroup: "Light group",
     pointLight: "Point",
     areaLight: "Rectangle",
     emissionDirection: "Emission direction",
@@ -76,6 +83,7 @@ const labels = {
     materials: "材質",
     lights: "光源",
     lightType: "光源の種類",
+    lightGroup: "ライトグループ",
     pointLight: "点光源",
     areaLight: "矩形",
     emissionDirection: "発光方向",
@@ -112,6 +120,7 @@ const labels = {
     materials: "材质",
     lights: "光源",
     lightType: "光源类型",
+    lightGroup: "灯光组",
     pointLight: "点光源",
     areaLight: "矩形",
     emissionDirection: "发光方向",
@@ -146,6 +155,32 @@ const defaults: { [K in Bucket]: Configuration[K][string] } = {
   lights: { position: [0, 2, 3], color: [1, 1, 1], power_watts: 100 },
   cameras: { position: [0, 0, 4], target: [0, 0, 0], vertical_fov_degrees: 45 },
 };
+
+function GroupSelect({
+  label,
+  value,
+  change,
+}: {
+  label: string;
+  value: number;
+  change: (id: number) => void;
+}) {
+  return (
+    <label>
+      {label}
+      <select
+        value={value}
+        onChange={(event) => change(Number(event.currentTarget.value))}
+      >
+        {[0, 1, 2, 3].map((id) => (
+          <option key={id} value={id}>
+            G{id + 1}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 function Numeric({
   name,
@@ -285,6 +320,7 @@ export function RenderSettings({
             path,
             intensity: next.environment?.intensity ?? 1,
             rotation_degrees: next.environment?.rotation_degrees ?? 0,
+            group: next.environment?.group ?? 0,
           };
         });
     } catch (failure) {
@@ -444,6 +480,15 @@ export function RenderSettings({
                 </div>
                 {draft.environment && (
                   <div className="render-fields">
+                    <GroupSelect
+                      label={t.lightGroup}
+                      value={draft.environment.group ?? 0}
+                      change={(group) =>
+                        update((next) => {
+                          if (next.environment) next.environment.group = group;
+                        })
+                      }
+                    />
                     <Numeric
                       name={t.intensity}
                       value={draft.environment.intensity}
@@ -513,6 +558,15 @@ export function RenderSettings({
                   )}
                   {tab === "lights" && (
                     <>
+                      <GroupSelect
+                        label={t.lightGroup}
+                        value={draft.lights[id].group ?? 0}
+                        change={(group) =>
+                          update((next) => {
+                            next.lights[id].group = group;
+                          })
+                        }
+                      />
                       <label>
                         {t.lightType}
                         <select

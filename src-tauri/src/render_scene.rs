@@ -15,6 +15,8 @@ pub struct Light {
     pub position: [f32; 3],
     pub color: [f32; 3],
     pub power_watts: f32,
+    #[serde(default)]
+    pub group: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub area: Option<Rectangle>,
 }
@@ -136,6 +138,7 @@ impl RenderConfiguration {
                     && point(l.position)
                     && l.color.into_iter().all(unit)
                     && (0. ..=1e9).contains(&l.power_watts)
+                    && l.group < 4
                     && l.area.as_ref().is_none_or(Rectangle::validate)
             })
             && self.cameras.iter().all(|(&id, c)| {
@@ -161,7 +164,7 @@ pub struct RenderSceneInfo {
     pub configuration: Arc<RenderConfiguration>,
 }
 
-pub(crate) type GpuParams = [[f32; 4]; 76];
+pub(crate) type GpuParams = [[f32; 4]; 77];
 
 enum Geometry {
     Primitive(&'static [crate::mesh::Face]),
@@ -325,6 +328,7 @@ impl RenderScene {
         area_metal: bool,
         environment_hdr: bool,
         indirect: bool,
+        light_groups: bool,
     ) -> Result<Self, String> {
         let mut document: crate::document::Document =
             serde_json::from_str(include_str!("../../docs/fixtures/render-reference.u3d"))
@@ -368,8 +372,27 @@ impl RenderScene {
                 path: "environment-reference.hdr".into(),
                 intensity: 1.,
                 rotation_degrees: 35.,
+                group: if light_groups { 2 } else { 0 },
                 image: Some(Arc::new(image)),
             });
+        }
+        if light_groups {
+            let config = Arc::make_mut(&mut document.render);
+            for (id, position, color, group) in [
+                (10, [-1., 1.5, 3.], [1., 0.3, 0.2], 0),
+                (11, [1., 1., 2.5], [0.2, 0.45, 1.], 1),
+            ] {
+                config.lights.insert(
+                    id,
+                    Light {
+                        position,
+                        color,
+                        group,
+                        power_watts: 30.,
+                        area: None,
+                    },
+                );
+            }
         }
         if indirect {
             let mut floor = document.objects[0].clone();
@@ -470,7 +493,7 @@ impl RenderScene {
                 )
             }))?;
         let scene_end = acceleration.scene_end;
-        let mut params = [[0.; 4]; 76];
+        let mut params = [[0.; 4]; 77];
         params[0] = pack(camera.position, settings.meters_per_unit);
         params[1] = pack(
             forward,
@@ -478,6 +501,7 @@ impl RenderScene {
         );
         params[2] = pack(right, width as f32);
         params[3] = pack(up, height as f32);
+        params[76] = [0., 0., width as f32, height as f32];
         params[4][0] = config.lights.len() as f32;
         params[6][2] = scene_end as f32;
         params[72][3] = if self.indirect { 1. } else { 0. };
@@ -486,10 +510,11 @@ impl RenderScene {
             let slot = 7 + index * 4;
             params[slot] = pack(light.position, light.power_watts);
             params[slot + 1] = pack(light.color, if light.area.is_some() { 1. } else { 0. });
+            params[slot + 3][3] = light.group as f32;
             if let Some(area) = &light.area {
                 let (u, v) = area.axes();
                 params[slot + 2] = pack(u, 0.);
-                params[slot + 3] = pack(v, 0.);
+                params[slot + 3] = pack(v, light.group as f32);
             }
         }
         if let Some(environment) = &config.environment {
@@ -498,6 +523,7 @@ impl RenderScene {
             params[4][2] = image.height as f32;
             params[4][3] = environment.intensity;
             params[71][0] = environment.rotation_degrees / 360.;
+            params[71][3] = environment.group as f32;
         }
         if viewport_limit.is_some() && config.lights.is_empty() && config.environment.is_none() {
             params[4][0] = 1.;

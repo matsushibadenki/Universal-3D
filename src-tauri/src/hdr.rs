@@ -14,6 +14,8 @@ pub struct Environment {
     pub path: PathBuf,
     pub intensity: f32,
     pub rotation_degrees: f32,
+    #[serde(default)]
+    pub group: u8,
     #[serde(skip)]
     pub image: Option<Arc<HdrImage>>,
 }
@@ -23,6 +25,7 @@ impl PartialEq for Environment {
         self.path == other.path
             && self.intensity == other.intensity
             && self.rotation_degrees == other.rotation_degrees
+            && self.group == other.group
             && match (&self.image, &other.image) {
                 (Some(a), Some(b)) => Arc::ptr_eq(a, b),
                 (None, None) => true,
@@ -37,6 +40,7 @@ impl Environment {
             && self.path.as_os_str().len() <= 8192
             && (0. ..=100.).contains(&self.intensity)
             && (-360. ..=360.).contains(&self.rotation_degrees)
+            && self.group < 4
     }
 
     pub fn load(&mut self) -> Result<(), String> {

@@ -1737,3 +1737,55 @@ html.gpu-embedded,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.ipr-region-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ipr-region-outline {
+  position: absolute;
+  border: 1px solid var(--color-accent);
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+
+.ipr-light-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 3px 6px;
+  background: var(--color-panel);
+}
+.ipr-light-groups label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ipr-light-groups input {
+  width: 56px;
+}
+
+.render-history-slots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px;
+  padding: 3px 6px;
+  background: var(--color-panel);
+}
+.render-history-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.render-history-slot select {
+  max-width: 100%;
+}
+.render-history-gains {
+  font-size: 10px;
+}

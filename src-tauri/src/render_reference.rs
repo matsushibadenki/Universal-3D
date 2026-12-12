@@ -21,6 +21,19 @@ pub struct Comparison {
     pub adaptive: Option<AdaptiveComparison>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub denoise: Option<DenoiseComparison>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light_groups: Option<LightGroupComparison>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ipr_benchmark: Option<IprBenchmark>,
+}
+
+#[derive(Serialize)]
+pub struct LightGroupComparison {
+    pub beauty_center: [f32; 3],
+    pub recomposed_center: [f32; 3],
+    pub group_mean_rgb: [[f64; 3]; 4],
+    pub max_absolute_error: f32,
+    pub rgb_rmse: f64,
 }
 
 #[derive(Serialize)]
@@ -52,6 +65,39 @@ pub struct ModeReport {
     pub rgb_rmse: f64,
 }
 
+#[derive(Serialize)]
+pub struct IprBenchmark {
+    pub cpu_reference_samples: u32,
+    pub backend: String,
+    pub instanced: bool,
+    pub area_metal: bool,
+    pub environment_hdr: bool,
+    pub gpu_buffers: IprGpuBuffers,
+    pub modes: Vec<IprMode>,
+}
+
+#[derive(Serialize)]
+pub struct IprGpuBuffers {
+    pub scene_and_settings_bytes: u64,
+    pub beauty_bytes: u64,
+    pub statistics_bytes: u64,
+    pub guides_bytes: u64,
+    pub aovs_bytes: u64,
+    pub denoised_bytes: u64,
+    pub total_bytes: u64,
+    pub readback_bytes: u64,
+}
+
+#[derive(Serialize)]
+pub struct IprMode {
+    pub adaptive: bool,
+    pub denoised: bool,
+    #[serde(flatten)]
+    pub measurement: ModeReport,
+}
+
+type Denoiser = (wgpu::ComputePipeline, crate::denoise::FilteredFilm);
+
 pub async fn compare(
     samples: u32,
     instanced: bool,
@@ -60,9 +106,19 @@ pub async fn compare(
     indirect: bool,
     adaptive_reference_samples: Option<u32>,
     denoise_reference_samples: Option<u32>,
+    light_groups: bool,
+    ipr_reference_samples: Option<u32>,
     progress: impl Fn(u32),
 ) -> Result<Comparison, String> {
-    let cpu_reference = adaptive_reference_samples.or(denoise_reference_samples);
+    let benchmark = ipr_reference_samples.is_some();
+    if benchmark && (adaptive_reference_samples.is_some() || denoise_reference_samples.is_some()) {
+        return Err("Use iprReferenceSamples on its own for the four-mode benchmark".into());
+    }
+    let cpu_reference = ipr_reference_samples
+        .or(adaptive_reference_samples)
+        .or(denoise_reference_samples);
+    let use_guides = benchmark || denoise_reference_samples.is_some();
+    let use_aovs = benchmark || light_groups;
     let max_samples = if cpu_reference.is_some() { 256 } else { 64 };
     if !(1..=max_samples).contains(&samples)
         || cpu_reference.is_some_and(|count| count <= samples || count > 512)
@@ -70,13 +126,16 @@ pub async fn compare(
     {
         return Err("Invalid fixed or comparison reference sample counts".into());
     }
-    let scene = RenderScene::fixed_scene(instanced, area_metal, environment_hdr, indirect)?;
+    let scene = RenderScene::fixed_scene(
+        instanced,
+        area_metal,
+        environment_hdr,
+        indirect,
+        light_groups,
+    )?;
     let (acceleration, mut params, [width, height]) = scene.gpu_reference_inputs()?;
-    params[75][2] = if denoise_reference_samples.is_some() {
-        1.
-    } else {
-        0.
-    };
+    params[75][2] = if use_guides { 1. } else { 0. };
+    params[75][3] = if use_aovs { 1. } else { 0. };
     let pixels = (width * height) as usize;
     let byte_count = (pixels * std::mem::size_of::<[f32; 4]>()) as u64;
     let instance = wgpu::Instance::default();
@@ -136,15 +195,17 @@ pub async fn compare(
     let statistics = allocate("Adaptive reference statistics", wgpu::BufferUsages::STORAGE);
     let guides = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("Reference normal and depth"),
-        size: if denoise_reference_samples.is_some() {
-            byte_count
-        } else {
-            16
-        },
+        size: if use_guides { byte_count } else { 16 },
         usage: wgpu::BufferUsages::STORAGE,
         mapped_at_creation: false,
     });
-    let filter = denoise_reference_samples.map(|_| {
+    let aovs = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("Reference albedo and light groups"),
+        size: if use_aovs { byte_count * 5 } else { 80 },
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let filter = use_guides.then(|| {
         let pipeline = crate::denoise::pipeline(&device);
         let film =
             crate::denoise::FilteredFilm::new(&device, &pipeline, &output, &guides, &settings);
@@ -207,6 +268,10 @@ pub async fn compare(
                 binding: 7,
                 resource: guides.as_entire_binding(),
             },
+            wgpu::BindGroupEntry {
+                binding: 8,
+                resource: aovs.as_entire_binding(),
+            },
         ],
     });
     if let Some(error) = device.pop_error_scope().await {
@@ -223,34 +288,65 @@ pub async fn compare(
         size: [width, height],
     };
     if cpu_reference.is_some() {
-        gpu.run(params, 1, false, &|_| {})?;
-        if adaptive_reference_samples.is_some() {
-            gpu.run(params, 1, true, &|_| {})?;
+        gpu.run(params, 1, false, None, &|_| {})?;
+        if benchmark || adaptive_reference_samples.is_some() {
+            gpu.run(params, 1, true, None, &|_| {})?;
         }
         if let Some((pipeline, film)) = &filter {
             gpu.denoise(pipeline, film)?;
         }
     }
     device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let fixed = if cpu_reference.is_some() {
-        gpu.run(params, samples, false, &|_| {})
+    let fixed = if cpu_reference.is_none() || benchmark {
+        gpu.run(params, samples, false, None, &progress)
     } else {
-        gpu.run(params, samples, false, &progress)
+        gpu.run(params, samples, false, None, &|_| {})
     };
     // Filter the captured fixed film before an optional adaptive run overwrites the GPU film.
-    let denoised = if let (Ok(_), Some((pipeline, film))) = (&fixed, &filter) {
+    let denoised = if let (false, Ok(_), Some((pipeline, film))) = (benchmark, &fixed, &filter) {
         gpu.denoise(pipeline, film).map(Some)
     } else {
         Ok(None)
     };
-    let adaptive = if adaptive_reference_samples.is_some() {
-        gpu.run(params, samples, true, &|_| {}).map(Some)
+    let groups = if light_groups && fixed.is_ok() {
+        let staging = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("Reference light groups readback"),
+            size: aovs.size(),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        gpu.read_into(&aovs, &staging).map(Some)
     } else {
         Ok(None)
     };
+    let adaptive = if adaptive_reference_samples.is_some() {
+        gpu.run(params, samples, true, None, &|_| {}).map(Some)
+    } else {
+        Ok(None)
+    };
+    let remaining_modes = (|| -> Result<Vec<Frame>, String> {
+        let mut modes = Vec::new();
+        if benchmark && fixed.is_ok() {
+            for (offset, (adaptive, denoised)) in [(false, true), (true, false), (true, true)]
+                .into_iter()
+                .enumerate()
+            {
+                let start = (offset as u32 + 1) * samples;
+                modes.push(gpu.run(
+                    params,
+                    samples,
+                    adaptive,
+                    filter.as_ref().filter(|_| denoised),
+                    &|completed| progress(start + completed),
+                )?);
+            }
+        }
+        Ok(modes)
+    })();
     if let Some(error) = device.pop_error_scope().await {
         return Err(error.to_string());
     }
+    let remaining_modes = remaining_modes?;
     let fixed = fixed?;
     let adaptive = adaptive?;
     let denoised = denoised?;
@@ -285,6 +381,56 @@ pub async fn compare(
             })
         })
         .transpose()?;
+    let light_groups = groups?
+        .map(|layers| compare_light_groups(&fixed.pixels, &layers, center))
+        .transpose()?;
+    let ipr_benchmark = if let (true, Some((_, film))) = (benchmark, &filter) {
+        let scene_and_settings_bytes = [&geometry, &nodes, &instances, &environment, &settings]
+            .into_iter()
+            .map(wgpu::Buffer::size)
+            .sum::<u64>();
+        let gpu_buffers = IprGpuBuffers {
+            scene_and_settings_bytes,
+            beauty_bytes: output.size(),
+            statistics_bytes: statistics.size(),
+            guides_bytes: guides.size(),
+            aovs_bytes: aovs.size(),
+            denoised_bytes: film.output.size(),
+            total_bytes: scene_and_settings_bytes
+                + output.size()
+                + statistics.size()
+                + guides.size()
+                + aovs.size()
+                + film.output.size(),
+            readback_bytes: readback.size()
+                + if light_groups.is_some() {
+                    aovs.size()
+                } else {
+                    0
+                },
+        };
+        let modes = std::iter::once(&fixed)
+            .chain(&remaining_modes)
+            .map(|frame| {
+                Ok(IprMode {
+                    adaptive: frame.adaptive,
+                    denoised: frame.filtered.is_some(),
+                    measurement: frame.report(&reference)?,
+                })
+            })
+            .collect::<Result<_, String>>()?;
+        Some(IprBenchmark {
+            cpu_reference_samples: cpu_samples,
+            backend: format!("{:?}", adapter.get_info().backend),
+            instanced,
+            area_metal,
+            environment_hdr,
+            gpu_buffers,
+            modes,
+        })
+    } else {
+        None
+    };
     Ok(Comparison {
         size: [width, height],
         adapter: adapter.get_info().name,
@@ -298,6 +444,8 @@ pub async fn compare(
         max_absolute_error: fixed_report.max_absolute_error,
         rgb_rmse: fixed_report.rgb_rmse,
         denoise,
+        light_groups,
+        ipr_benchmark,
         adaptive: adaptive
             .map(|frame| -> Result<_, String> {
                 Ok(AdaptiveComparison {
@@ -323,6 +471,7 @@ struct ReferenceGpu<'a> {
 
 struct Frame {
     pixels: Vec<[f32; 4]>,
+    filtered: Option<Vec<[f32; 4]>>,
     render: Duration,
     budget: u32,
     adaptive: bool,
@@ -334,10 +483,12 @@ impl ReferenceGpu<'_> {
         mut params: crate::render_scene::GpuParams,
         samples: u32,
         adaptive: bool,
+        filter: Option<&Denoiser>,
         progress: &impl Fn(u32),
     ) -> Result<Frame, String> {
         params[75][1] = if adaptive { 1. } else { 0. };
         let started = Instant::now();
+        let mut callback_time = Duration::ZERO;
         for index in 0..samples {
             configure_sample(&mut params, index);
             self.queue
@@ -349,13 +500,22 @@ impl ReferenceGpu<'_> {
                 pass.set_bind_group(0, self.bindings, &[]);
                 pass.dispatch_workgroups(self.size[0].div_ceil(8), self.size[1].div_ceil(8), 1);
             }
+            if let Some((pipeline, film)) = filter {
+                film.encode(&mut encoder, pipeline, self.size);
+            }
             self.wait(self.queue.submit([encoder.finish()]))?;
+            let after_gpu = Instant::now();
             progress(index + 1);
+            callback_time += after_gpu.elapsed();
         }
-        let render = started.elapsed();
+        let render = started.elapsed() - callback_time;
         let pixels = self.read(self.output)?;
+        let filtered = filter
+            .map(|(_, film)| self.read(&film.output))
+            .transpose()?;
         Ok(Frame {
             pixels,
+            filtered,
             render,
             budget: samples,
             adaptive,
@@ -374,6 +534,7 @@ impl ReferenceGpu<'_> {
         let render = started.elapsed();
         Ok(Frame {
             pixels: self.read(&film.output)?,
+            filtered: None,
             render,
             budget: 1,
             adaptive: false,
@@ -381,10 +542,18 @@ impl ReferenceGpu<'_> {
     }
 
     fn read(&self, source: &wgpu::Buffer) -> Result<Vec<[f32; 4]>, String> {
+        self.read_into(source, self.readback)
+    }
+
+    fn read_into(
+        &self,
+        source: &wgpu::Buffer,
+        readback: &wgpu::Buffer,
+    ) -> Result<Vec<[f32; 4]>, String> {
         let mut encoder = self.device.create_command_encoder(&Default::default());
-        encoder.copy_buffer_to_buffer(source, 0, self.readback, 0, source.size());
+        encoder.copy_buffer_to_buffer(source, 0, readback, 0, source.size());
         let submission = self.queue.submit([encoder.finish()]);
-        let slice = self.readback.slice(..);
+        let slice = readback.slice(..);
         let (tx, rx) = std::sync::mpsc::channel();
         slice.map_async(wgpu::MapMode::Read, move |result| {
             let _ = tx.send(result);
@@ -403,7 +572,7 @@ impl ReferenceGpu<'_> {
             })
             .collect();
         drop(bytes);
-        self.readback.unmap();
+        readback.unmap();
         Ok(pixels)
     }
 
@@ -418,6 +587,53 @@ impl ReferenceGpu<'_> {
     }
 }
 
+fn compare_light_groups(
+    beauty: &[[f32; 4]],
+    layers: &[[f32; 4]],
+    center: usize,
+) -> Result<LightGroupComparison, String> {
+    if layers.len() != beauty.len() * 5 || beauty.is_empty() {
+        return Err("Invalid light group readback size".into());
+    }
+    let mut group_mean_rgb = [[0f64; 3]; 4];
+    let mut recomposed_center = [0.; 3];
+    let mut maximum = 0f32;
+    let mut squared = 0f64;
+    for (index, (&pixel, aov)) in beauty.iter().zip(layers.chunks_exact(5)).enumerate() {
+        let mut combined = [0.; 3];
+        for (group, layer) in aov[1..].iter().enumerate() {
+            for channel in 0..3 {
+                if !layer[channel].is_finite() {
+                    return Err("Non-finite light group result".into());
+                }
+                group_mean_rgb[group][channel] += f64::from(layer[channel] / pixel[3]);
+                combined[channel] += layer[channel];
+            }
+        }
+        let recomposed = combined.map(|sum| sum / pixel[3]);
+        for (original, recomposed) in mean(pixel).into_iter().zip(recomposed) {
+            let error = (original - recomposed).abs();
+            maximum = maximum.max(error);
+            squared += f64::from(error).powi(2);
+        }
+        if index == center {
+            recomposed_center = recomposed;
+        }
+    }
+    for group in &mut group_mean_rgb {
+        for channel in group {
+            *channel /= beauty.len() as f64;
+        }
+    }
+    Ok(LightGroupComparison {
+        beauty_center: mean(beauty[center]),
+        recomposed_center,
+        group_mean_rgb,
+        max_absolute_error: maximum,
+        rgb_rmse: (squared / (beauty.len() * 3) as f64).sqrt(),
+    })
+}
+
 fn mean(rgba: [f32; 4]) -> [f32; 3] {
     [rgba[0], rgba[1], rgba[2]].map(|channel| channel / rgba[3])
 }
@@ -429,7 +645,8 @@ impl Frame {
         let mut traced_samples = 0u64;
         let mut min_pixel_samples = self.budget;
         let mut max_pixel_samples = 0;
-        for (&rgba, &cpu) in self.pixels.iter().zip(reference) {
+        let colors = self.filtered.as_ref().unwrap_or(&self.pixels);
+        for ((&rgba, &color), &cpu) in self.pixels.iter().zip(colors).zip(reference) {
             let count = rgba[3];
             if !(1. ..=self.budget as f32).contains(&count)
                 || count.fract() != 0.
@@ -440,7 +657,7 @@ impl Frame {
             traced_samples += count as u64;
             min_pixel_samples = min_pixel_samples.min(count as u32);
             max_pixel_samples = max_pixel_samples.max(count as u32);
-            for (a, b) in cpu.into_iter().zip(mean(rgba)) {
+            for (a, b) in cpu.into_iter().zip(mean(color)) {
                 if !a.is_finite() || !b.is_finite() {
                     return Err("Reference render produced non-finite color".into());
                 }

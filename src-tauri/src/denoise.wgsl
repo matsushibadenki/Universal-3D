@@ -1,7 +1,7 @@
 // A joint bilateral filter over the normalized, scene-linear film.
 @group(0) @binding(0) var<storage, read> raw_film: array<vec4<f32>>;
 @group(0) @binding(1) var<storage, read> surface_guides: array<vec4<f32>>;
-@group(0) @binding(2) var<uniform> params: array<vec4<f32>, 76>;
+@group(0) @binding(2) var<uniform> params: array<vec4<f32>, 77>;
 @group(0) @binding(3) var<storage, read_write> filtered_film: array<vec4<f32>>;
 
 fn color(index: u32) -> vec3<f32> {
@@ -12,16 +12,18 @@ fn color(index: u32) -> vec3<f32> {
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let size = vec2<u32>(u32(params[2].w), u32(params[3].w));
-    if any(id.xy >= size) { return; }
-    let center_index = id.y * size.x + id.x;
+    let region = vec4<u32>(params[76]);
+    if any(id.xy >= region.zw) { return; }
+    let pixel = id.xy + region.xy;
+    let center_index = pixel.y * size.x + pixel.x;
     let center = color(center_index);
     let guide = surface_guides[center_index];
     var sum = vec3(0.0);
     var weights = 0.0;
     for (var dy = -2; dy <= 2; dy += 1) {
         for (var dx = -2; dx <= 2; dx += 1) {
-            let position = vec2<i32>(id.xy) + vec2(dx, dy);
-            if any(position < vec2(0)) || any(position >= vec2<i32>(size)) { continue; }
+            let position = vec2<i32>(pixel) + vec2(dx, dy);
+            if any(position < vec2<i32>(region.xy)) || any(position >= vec2<i32>(region.xy + region.zw)) { continue; }
             let index = u32(position.y) * size.x + u32(position.x);
             let neighbor = surface_guides[index];
             if (guide.w < 0.0) != (neighbor.w < 0.0) { continue; }

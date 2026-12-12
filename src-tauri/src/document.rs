@@ -94,7 +94,15 @@ impl Document {
         DocumentFile {
             render: (*self.render != RenderConfiguration::default())
                 .then_some(self.render.as_ref()),
-            version: if !self.render.settings.adaptive_sampling {
+            version: if self.render.lights.values().any(|light| light.group != 0)
+                || self
+                    .render
+                    .environment
+                    .as_ref()
+                    .is_some_and(|image| image.group != 0)
+            {
+                12
+            } else if !self.render.settings.adaptive_sampling {
                 11
             } else if self.render.environment.is_some() {
                 10
@@ -160,7 +168,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=11) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=12) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000
@@ -989,7 +997,7 @@ mod tests {
     #[test]
     fn no_op_invalid_edit_and_history_limit_preserve_contract() {
         let mut e = Editor::new();
-        for step in 1..=115 {
+        for step in 1..=125 {
             let mut next = e.document.clone();
             next.objects[0].position[0] = step as f32;
             e.commit(next).unwrap();
@@ -1019,7 +1027,7 @@ mod tests {
             o.id = id;
             e.document.objects.push(o);
         }
-        for step in 1..=110 {
+        for step in 1..=120 {
             let mut next = e.document.clone();
             next.objects[5000].position[0] = step as f32;
             e.commit(next).unwrap();
