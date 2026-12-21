@@ -5,7 +5,8 @@
     "panel-*",
     "tool-render-settings",
     "tool-usd-import",
-    "tool-recovery"
+    "tool-recovery",
+    "tool-preferences"
   ],
   "permissions": [
     "core:default"

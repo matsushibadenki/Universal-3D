@@ -41,6 +41,8 @@ pub enum Command {
         cancel: bool,
     },
     Navigate {
+        #[serde(default)]
+        view: crate::viewport::ViewKind,
         mode: Navigation,
         dx: f32,
         dy: f32,
@@ -51,6 +53,8 @@ pub enum Command {
         aspect: f32,
     },
     ViewportPick {
+        #[serde(default)]
+        view: crate::viewport::ViewKind,
         x: f32,
         y: f32,
         aspect: f32,
@@ -61,6 +65,9 @@ pub enum Command {
     SetMaterialGraph {
         material: u32,
         graph: Option<crate::render_scene::MaterialGraph>,
+    },
+    EditOutliner {
+        edit: crate::outliner::Edit,
     },
     SetFrame {
         frame: u32,
@@ -238,11 +245,12 @@ impl Editor {
                 self.camera_target = [0.; 3];
             }
             Command::FrameSelection { aspect } => crate::renderer::frame_selection(self, aspect)?,
-            Command::ViewportPick { x, y, aspect } => {
-                let selected = crate::renderer::pick(self, x, y, aspect)?;
+            Command::ViewportPick { view, x, y, aspect } => {
+                let selected = crate::renderer::pick_in_view(self, view, x, y, aspect)?;
                 self.select(selected);
             }
             Command::Navigate {
+                view,
                 mode,
                 dx,
                 dy,
@@ -255,7 +263,11 @@ impl Editor {
                 {
                     return Err("Invalid camera gesture".into());
                 }
+                if view == crate::viewport::ViewKind::Camera {
+                    return Ok(());
+                }
                 match mode {
+                    Navigation::Orbit if view != crate::viewport::ViewKind::Perspective => {}
                     Navigation::Orbit => {
                         self.yaw = (self.yaw - dx * 0.008).rem_euclid(std::f32::consts::TAU);
                         self.pitch = (self.pitch + dy * 0.008).clamp(-1.4, 1.4);
@@ -265,7 +277,7 @@ impl Editor {
                             .clamp(0.05, 50000.)
                     }
                     Navigation::Pan => {
-                        let (_, right, up, _) = crate::renderer::camera_basis(self);
+                        let (right, up) = crate::renderer::navigation_axes(self, view);
                         let units = 2. * self.distance / (1.8 * height);
                         for i in 0..3 {
                             self.camera_target[i] = (self.camera_target[i]
@@ -335,6 +347,7 @@ impl Editor {
                 }
                 self.set_render_configuration(configuration)?;
             }
+            Command::EditOutliner { edit } => self.edit_outliner(edit)?,
             Command::SetFrame { frame } => self.frame = frame.clamp(1, 120),
             Command::Undo => self.undo(),
             Command::Redo => self.redo(),
@@ -504,6 +517,7 @@ mod navigation_tests {
         let original = editor.document.clone();
         editor
             .execute(Command::Navigate {
+                view: Default::default(),
                 mode: Navigation::Pan,
                 dx: 100.,
                 dy: 20.,
@@ -515,6 +529,7 @@ mod navigation_tests {
         let old_distance = editor.distance;
         editor
             .execute(Command::Navigate {
+                view: Default::default(),
                 mode: Navigation::Orbit,
                 dx: 10.,
                 dy: 12.,
@@ -524,6 +539,7 @@ mod navigation_tests {
         assert_eq!(editor.camera_target, target);
         editor
             .execute(Command::Navigate {
+                view: Default::default(),
                 mode: Navigation::Dolly,
                 dx: 0.,
                 dy: -20.,
@@ -539,6 +555,7 @@ mod navigation_tests {
         );
         assert!(editor
             .execute(Command::Navigate {
+                view: Default::default(),
                 mode: Navigation::Pan,
                 dx: f32::NAN,
                 dy: 0.,

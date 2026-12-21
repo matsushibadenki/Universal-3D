@@ -1,4 +1,5 @@
 use crate::document::{Editor, Object, RenderChange};
+use crate::viewport::{ViewKind, ViewLayout};
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::sync::{Arc, OnceLock};
@@ -28,18 +29,21 @@ struct GpuScene {
     triangles: wgpu::RenderPipeline,
     lines: wgpu::RenderPipeline,
     gizmo_pipeline: wgpu::RenderPipeline,
-    gizmo_vertices: wgpu::Buffer,
-    gizmo_count: u32,
-    camera: wgpu::Buffer,
-    camera_bind: wgpu::BindGroup,
-    previous_camera: Option<Matrix>,
-    grid: wgpu::Buffer,
+    views: [GpuView; 4],
+    grids: [wgpu::Buffer; 3],
     batches: [Batch; 3],
     instance_cache: IncrementalInstances,
     meshes: HashMap<u64, (std::sync::Arc<crate::mesh::Mesh>, Batch)>,
     mesh_revision: Option<u64>,
     subdivided_vertices: [Option<wgpu::Buffer>; 3],
     derived_vertices: HashMap<usize, (std::sync::Weak<crate::mesh::Mesh>, wgpu::Buffer)>,
+}
+struct GpuView {
+    camera: wgpu::Buffer,
+    camera_bind: wgpu::BindGroup,
+    previous_camera: Option<Matrix>,
+    gizmo_vertices: wgpu::Buffer,
+    gizmo_count: u32,
 }
 pub struct Renderer {
     surface: wgpu::Surface<'static>,
@@ -48,6 +52,7 @@ pub struct Renderer {
     config: wgpu::SurfaceConfiguration,
     depth: wgpu::TextureView,
     scene: GpuScene,
+    views: ViewLayout,
     pub ui_scale: f32,
     ipr: Option<crate::ipr::Ipr>,
     ipr_error: Option<String>,
@@ -141,12 +146,6 @@ impl GpuScene {
             label: Some("Instanced scene"),
             source: wgpu::ShaderSource::Wgsl(include_str!("scene.wgsl").into()),
         });
-        let camera = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("Camera matrix"),
-            size: 64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
         let bind_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: None,
             entries: &[wgpu::BindGroupLayoutEntry {
@@ -158,14 +157,6 @@ impl GpuScene {
                     min_binding_size: wgpu::BufferSize::new(64),
                 },
                 count: None,
-            }],
-        });
-        let camera_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: None,
-            layout: &bind_layout,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: camera.as_entire_binding(),
             }],
         });
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -229,12 +220,6 @@ impl GpuScene {
             "vs_gizmo",
             std::slice::from_ref(&vertex_layout),
         );
-        let gizmo_vertices = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("Transform handles"),
-            size: (2048 * std::mem::size_of::<Vertex>()) as u64,
-            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
         let triangles = make(
             wgpu::PrimitiveTopology::TriangleList,
             "vs_mesh",
@@ -285,16 +270,62 @@ impl GpuScene {
                 instance_count: 0,
             }
         });
+        let views = std::array::from_fn(|_| {
+            let camera = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("Camera matrix"),
+                size: 64,
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            });
+            let camera_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: None,
+                layout: &bind_layout,
+                entries: &[wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: camera.as_entire_binding(),
+                }],
+            });
+            let gizmo_vertices = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("Transform handles"),
+                size: (2048 * std::mem::size_of::<Vertex>()) as u64,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            });
+            GpuView {
+                camera,
+                camera_bind,
+                previous_camera: None,
+                gizmo_vertices,
+                gizmo_count: 0,
+            }
+        });
+        let grids = [
+            static_buffer(&grid),
+            static_buffer(
+                &grid
+                    .iter()
+                    .map(|vertex| Vertex {
+                        position: [vertex.position[0], vertex.position[2], vertex.position[1]],
+                        ..*vertex
+                    })
+                    .collect::<Vec<_>>(),
+            ),
+            static_buffer(
+                &grid
+                    .iter()
+                    .map(|vertex| Vertex {
+                        position: [vertex.position[1], vertex.position[2], vertex.position[0]],
+                        ..*vertex
+                    })
+                    .collect::<Vec<_>>(),
+            ),
+        ];
         Self {
             triangles,
             lines,
             gizmo_pipeline,
-            gizmo_vertices,
-            gizmo_count: 0,
-            camera,
-            camera_bind,
-            previous_camera: None,
-            grid: static_buffer(&grid),
+            views,
+            grids,
             batches,
             instance_cache: IncrementalInstances::default(),
             meshes: HashMap::new(),
@@ -303,12 +334,13 @@ impl GpuScene {
             derived_vertices: HashMap::new(),
         }
     }
+    #[cfg(test)]
     fn update(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, editor: &Editor, aspect: f32) {
-        let camera = camera_matrix(editor, aspect);
-        if self.previous_camera != Some(camera) {
-            queue.write_buffer(&self.camera, 0, bytemuck::bytes_of(&camera));
-            self.previous_camera = Some(camera);
-        }
+        self.views[0].upload_camera(queue, camera_matrix(editor, aspect));
+        self.update_geometry(device, queue, editor);
+    }
+
+    fn update_geometry(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, editor: &Editor) {
         self.update_meshes(device, queue, editor);
         let update = self.instance_cache.update(editor);
         for (index, batch) in self.batches.iter_mut().enumerate() {
@@ -374,7 +406,7 @@ impl GpuScene {
         for id in ids {
             let object = editor.indexed_object(id).map(|(_, o)| o);
             let asset = object
-                .filter(|o| o.evaluated_visibility())
+                .filter(|o| editor.document.object_visible(o))
                 .and_then(|o| editor.document.evaluated_mesh(o));
             let (Some(object), Some(asset)) = (object, asset) else {
                 self.meshes.remove(&id);
@@ -444,18 +476,12 @@ impl GpuScene {
             .retain(|_, (asset, _)| asset.strong_count() > 0);
         self.mesh_revision = Some(editor.render_revision);
     }
-    fn update_gizmo(&mut self, queue: &wgpu::Queue, editor: &Editor, size: [f32; 2]) {
-        let vertices = gizmo_geometry(editor, size);
-        self.gizmo_count = vertices.len() as u32;
-        if !vertices.is_empty() {
-            queue.write_buffer(&self.gizmo_vertices, 0, bytemuck::cast_slice(&vertices));
-        }
-    }
     fn encode(
         &self,
         encoder: &mut wgpu::CommandEncoder,
         view: &wgpu::TextureView,
         depth: &wgpu::TextureView,
+        panes: &[(ViewKind, [u32; 4])],
     ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Instanced viewport"),
@@ -484,27 +510,56 @@ impl GpuScene {
             timestamp_writes: None,
             occlusion_query_set: None,
         });
-        pass.set_bind_group(0, &self.camera_bind, &[]);
-        pass.set_pipeline(&self.lines);
-        pass.set_vertex_buffer(0, self.grid.slice(..));
-        pass.draw(0..164, 0..1);
-        pass.set_pipeline(&self.triangles);
-        for batch in self
-            .batches
-            .iter()
-            .chain(self.meshes.values().map(|(_, batch)| batch))
-        {
-            if batch.instance_count == 0 {
-                continue;
+        for (slot, (kind, [x, y, width, height])) in panes.iter().copied().enumerate() {
+            let view = &self.views[slot];
+            pass.set_viewport(x as f32, y as f32, width as f32, height as f32, 0., 1.);
+            pass.set_scissor_rect(x, y, width, height);
+            pass.set_bind_group(0, &view.camera_bind, &[]);
+            pass.set_pipeline(&self.lines);
+            pass.set_vertex_buffer(
+                0,
+                self.grids[match kind {
+                    ViewKind::Front => 1,
+                    ViewKind::Side => 2,
+                    _ => 0,
+                }]
+                .slice(..),
+            );
+            pass.draw(0..164, 0..1);
+            pass.set_pipeline(&self.triangles);
+            for batch in self
+                .batches
+                .iter()
+                .chain(self.meshes.values().map(|(_, batch)| batch))
+            {
+                if batch.instance_count == 0 {
+                    continue;
+                }
+                pass.set_vertex_buffer(0, batch.vertices.slice(..));
+                pass.set_vertex_buffer(1, batch.instances.buffer.slice(..));
+                pass.draw(0..batch.vertex_count, 0..batch.instance_count);
             }
-            pass.set_vertex_buffer(0, batch.vertices.slice(..));
-            pass.set_vertex_buffer(1, batch.instances.buffer.slice(..));
-            pass.draw(0..batch.vertex_count, 0..batch.instance_count);
+            if view.gizmo_count > 0 {
+                pass.set_pipeline(&self.gizmo_pipeline);
+                pass.set_vertex_buffer(0, view.gizmo_vertices.slice(..));
+                pass.draw(0..view.gizmo_count, 0..1);
+            }
         }
-        if self.gizmo_count > 0 {
-            pass.set_pipeline(&self.gizmo_pipeline);
-            pass.set_vertex_buffer(0, self.gizmo_vertices.slice(..));
-            pass.draw(0..self.gizmo_count, 0..1);
+    }
+}
+impl GpuView {
+    fn upload_camera(&mut self, queue: &wgpu::Queue, matrix: Matrix) {
+        if self.previous_camera != Some(matrix) {
+            queue.write_buffer(&self.camera, 0, bytemuck::bytes_of(&matrix));
+            self.previous_camera = Some(matrix);
+        }
+    }
+
+    fn update_gizmo(&mut self, queue: &wgpu::Queue, editor: &Editor, size: [f32; 2]) {
+        let vertices = gizmo_geometry(editor, size);
+        self.gizmo_count = vertices.len() as u32;
+        if !vertices.is_empty() {
+            queue.write_buffer(&self.gizmo_vertices, 0, bytemuck::cast_slice(&vertices));
         }
     }
 }
@@ -560,6 +615,7 @@ impl Renderer {
             config,
             depth,
             scene,
+            views: ViewLayout::default(),
             ui_scale: 1.,
             ipr: None,
             ipr_error: None,
@@ -576,7 +632,17 @@ impl Renderer {
             self.surface.configure(&self.device, &self.config);
         }
     }
+    pub fn set_views(&mut self, views: ViewLayout) {
+        self.views = views;
+        if !views.supports_ipr() {
+            self.ipr = None;
+        }
+    }
+
     pub fn set_ipr(&mut self, enabled: bool) -> Result<(), String> {
+        if enabled && !self.views.supports_ipr() {
+            return Err("IPR requires a single perspective or camera view / IPRは透視またはカメラの1画面で利用できます / IPR 需要单个透视或相机视图".into());
+        }
         self.ipr_error = None;
         if enabled && self.ipr.is_none() {
             self.ipr = Some(crate::ipr::Ipr::new(&self.device, self.config.format)?);
@@ -777,23 +843,31 @@ impl Renderer {
             }
             return Ok(());
         }
-        self.scene.update(
-            &self.device,
-            &self.queue,
-            editor,
-            self.config.width as f32 / self.config.height as f32,
-        );
-        self.scene.update_gizmo(
-            &self.queue,
-            editor,
-            [
-                self.config.width as f32 / self.ui_scale,
-                self.config.height as f32 / self.ui_scale,
-            ],
-        );
+        let panes: Vec<_> = self
+            .views
+            .panes(self.config.width, self.config.height)
+            .collect();
+        self.scene
+            .update_geometry(&self.device, &self.queue, editor);
+        for (slot, (kind, [_, _, width, height])) in panes.iter().copied().enumerate() {
+            let view = &mut self.scene.views[slot];
+            view.upload_camera(
+                &self.queue,
+                Projection::for_view(editor, kind).matrix(width as f32 / height as f32),
+            );
+            if kind == ViewKind::Perspective {
+                view.update_gizmo(
+                    &self.queue,
+                    editor,
+                    [width as f32 / self.ui_scale, height as f32 / self.ui_scale],
+                );
+            } else {
+                view.gizmo_count = 0;
+            }
+        }
         let view = frame.texture.create_view(&Default::default());
         let mut encoder = self.device.create_command_encoder(&Default::default());
-        self.scene.encode(&mut encoder, &view, &self.depth);
+        self.scene.encode(&mut encoder, &view, &self.depth, &panes);
         self.queue.submit([encoder.finish()]);
         frame.present();
         Ok(())
@@ -977,6 +1051,15 @@ pub fn frame_selection(editor: &mut Editor, aspect: f32) -> Result<(), String> {
     Ok(())
 }
 pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>, String> {
+    pick_in_view(editor, ViewKind::Perspective, x, y, aspect)
+}
+pub fn pick_in_view(
+    editor: &Editor,
+    view: ViewKind,
+    x: f32,
+    y: f32,
+    aspect: f32,
+) -> Result<Option<u64>, String> {
     if ![x, y, aspect].iter().all(|v| v.is_finite())
         || x.abs() > 1.
         || y.abs() > 1.
@@ -984,10 +1067,8 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
     {
         return Err("Invalid pick coordinates".into());
     }
-    let (eye, right, up, forward) = camera_basis(editor);
-    let ray = normalize(std::array::from_fn(|i| {
-        forward[i] + right[i] * x * aspect / 1.8 + up[i] * y / 1.8
-    }));
+    let projection = Projection::for_view(editor, view);
+    let (eye, ray) = projection.ray(x, y, aspect);
     let mut closest = f32::INFINITY;
     let mut hit = None;
     // On click only. Geometry stays cached in Rust; broad-phase spatial acceleration is a later step.
@@ -995,7 +1076,7 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
         .document
         .objects
         .iter()
-        .filter(|o| o.evaluated_visibility())
+        .filter(|o| editor.document.object_visible(o))
     {
         for mirrored in [false, true]
             .into_iter()
@@ -1023,10 +1104,10 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
                     _ => 0.867,
                 };
             let to_center = sub(center, eye);
-            let projection = dot(to_center, ray);
+            let along_ray = dot(to_center, ray);
+            let perpendicular = cross(to_center, ray);
             if !object.uses_mesh_asset()
-                && (projection + radius < 0.
-                    || dot(to_center, to_center) - projection * projection > radius * radius)
+                && (along_ray + radius < 0. || dot(perpendicular, perpendicular) > radius * radius)
             {
                 continue;
             }
@@ -1052,11 +1133,8 @@ pub fn pick(editor: &Editor, x: f32, y: f32, aspect: f32) -> Result<Option<u64>,
                     continue;
                 }
                 let t = dot(ac, q) * inv;
-                let depth = t * dot(ray, forward);
-                if depth >= (editor.distance * 0.1).min(0.1)
-                    && depth <= (editor.distance * 4.).max(100.)
-                    && t < closest
-                {
+                let depth = t * dot(ray, projection.forward);
+                if depth >= projection.near && depth <= projection.far && t < closest {
                     closest = t;
                     hit = Some(object.id);
                 }
@@ -1101,27 +1179,132 @@ pub fn camera_basis(editor: &Editor) -> ([f32; 3], [f32; 3], [f32; 3], [f32; 3])
     let up = cross(right, forward);
     (eye, right, up, forward)
 }
+#[cfg(test)]
 fn camera_matrix(editor: &Editor, aspect: f32) -> Matrix {
-    let (eye, right, up, forward) = camera_basis(editor);
-    let far = (editor.distance * 4.).max(100.);
-    let near = (editor.distance * 0.1).min(0.1);
-    let z_scale = far / (far - near);
-    let mut m = [[0.; 4]; 4];
-    for (axis, column) in m.iter_mut().take(3).enumerate() {
-        *column = [
-            right[axis] * 1.8 / aspect,
-            up[axis] * 1.8,
-            forward[axis] * z_scale,
-            forward[axis],
-        ];
+    Projection::for_view(editor, ViewKind::Perspective).matrix(aspect)
+}
+
+pub fn navigation_axes(editor: &Editor, view: ViewKind) -> ([f32; 3], [f32; 3]) {
+    let projection = Projection::for_view(editor, view);
+    (projection.right, projection.up)
+}
+
+struct Projection {
+    eye: [f32; 3],
+    right: [f32; 3],
+    up: [f32; 3],
+    forward: [f32; 3],
+    near: f32,
+    far: f32,
+    half_height: f32,
+    orthographic: bool,
+}
+
+impl Projection {
+    fn for_view(editor: &Editor, view: ViewKind) -> Self {
+        if view == ViewKind::Camera {
+            let config = &editor.document.render;
+            if let Some(camera) = config
+                .settings
+                .camera_id
+                .and_then(|id| config.cameras.get(&id))
+            {
+                let direction = sub(camera.target, camera.position);
+                let distance = dot(direction, direction).sqrt();
+                let forward = normalize(direction);
+                let up_axis = if forward[1].abs() > 0.999 {
+                    [0., 0., 1.]
+                } else {
+                    [0., 1., 0.]
+                };
+                let right = normalize(cross(forward, up_axis));
+                return Self {
+                    eye: camera.position,
+                    right,
+                    up: cross(right, forward),
+                    forward,
+                    near: (distance * 0.1).min(0.1),
+                    far: (distance * 4.).max(100.),
+                    half_height: (camera.vertical_fov_degrees.to_radians() * 0.5).tan(),
+                    orthographic: false,
+                };
+            }
+        }
+        let axes = match view {
+            ViewKind::Top => Some(([1., 0., 0.], [0., 0., -1.], [0., -1., 0.])),
+            ViewKind::Front => Some(([1., 0., 0.], [0., 1., 0.], [0., 0., -1.])),
+            ViewKind::Side => Some(([0., 0., -1.], [0., 1., 0.], [-1., 0., 0.])),
+            _ => None,
+        };
+        if let Some((right, up, forward)) = axes {
+            let depth = (editor.distance * 4.).max(1000.);
+            return Self {
+                eye: std::array::from_fn(|i| editor.camera_target[i] - forward[i] * depth),
+                right,
+                up,
+                forward,
+                near: 0.,
+                far: 2. * depth,
+                half_height: editor.distance / 1.8,
+                orthographic: true,
+            };
+        }
+        let (eye, right, up, forward) = camera_basis(editor);
+        Self {
+            eye,
+            right,
+            up,
+            forward,
+            near: (editor.distance * 0.1).min(0.1),
+            far: (editor.distance * 4.).max(100.),
+            half_height: 1. / 1.8,
+            orthographic: false,
+        }
     }
-    m[3] = [
-        -dot(eye, right) * 1.8 / aspect,
-        -dot(eye, up) * 1.8,
-        -dot(eye, forward) * z_scale - near * z_scale,
-        -dot(eye, forward),
-    ];
-    m
+
+    fn ray(&self, x: f32, y: f32, aspect: f32) -> ([f32; 3], [f32; 3]) {
+        let offset: [f32; 3] = std::array::from_fn(|i| {
+            self.half_height * (self.right[i] * x * aspect + self.up[i] * y)
+        });
+        if self.orthographic {
+            (
+                std::array::from_fn(|i| self.eye[i] + offset[i]),
+                self.forward,
+            )
+        } else {
+            (
+                self.eye,
+                normalize(std::array::from_fn(|i| self.forward[i] + offset[i])),
+            )
+        }
+    }
+
+    fn matrix(&self, aspect: f32) -> Matrix {
+        let x = 1. / (self.half_height * aspect);
+        let y = 1. / self.half_height;
+        let z = if self.orthographic { 1. } else { self.far } / (self.far - self.near);
+        let mut matrix = [[0.; 4]; 4];
+        for (i, column) in matrix.iter_mut().take(3).enumerate() {
+            *column = [
+                self.right[i] * x,
+                self.up[i] * y,
+                self.forward[i] * z,
+                if self.orthographic {
+                    0.
+                } else {
+                    self.forward[i]
+                },
+            ];
+        }
+        let depth = dot(self.eye, self.forward);
+        matrix[3] = [
+            -dot(self.eye, self.right) * x,
+            -dot(self.eye, self.up) * y,
+            (-depth - self.near) * z,
+            if self.orthographic { 1. } else { -depth },
+        ];
+        matrix
+    }
 }
 #[derive(Clone, Copy, PartialEq)]
 struct TransformKey {
@@ -1155,7 +1338,7 @@ impl InstanceCache {
             .document
             .objects
             .iter()
-            .filter(|o| o.evaluated_visibility() && !o.uses_mesh_asset())
+            .filter(|o| editor.document.object_visible(o) && !o.uses_mesh_asset())
         {
             let key = TransformKey::from(object);
             let cached = self.transforms.entry(object.id).or_insert_with(|| {
@@ -1248,7 +1431,7 @@ impl IncrementalInstances {
             let mut offsets = [0; 3];
             for object in &editor.document.objects {
                 update.visited += 1;
-                if !object.evaluated_visibility() || object.uses_mesh_asset() {
+                if !editor.document.object_visible(object) || object.uses_mesh_asset() {
                     continue;
                 }
                 let batch = match object.kind.as_str() {
@@ -1279,7 +1462,7 @@ impl IncrementalInstances {
                 if let Some(&(batch, start, count)) = self.slots.get(id) {
                     let desired = editor
                         .indexed_object(*id)
-                        .filter(|(_, o)| o.evaluated_visibility() && !o.uses_mesh_asset());
+                        .filter(|(_, o)| editor.document.object_visible(o) && !o.uses_mesh_asset());
                     let same = desired.is_some_and(|(index, o)| {
                         let left = start.checked_sub(1).map(|i| self.owners[batch][i]);
                         let right = self.owners[batch].get(start + count).copied();
@@ -1309,7 +1492,7 @@ impl IncrementalInstances {
                     self.base.transforms.remove(id);
                     continue;
                 };
-                if !object.evaluated_visibility() || object.uses_mesh_asset() {
+                if !editor.document.object_visible(object) || object.uses_mesh_asset() {
                     continue;
                 }
                 let key = TransformKey::from(object);
@@ -1523,6 +1706,44 @@ mod tests {
             assert!((a - b).abs() < 0.0001, "{a} != {b}");
         }
     }
+    #[test]
+    fn viewport_pick_rays_match_each_view_projection() {
+        let mut editor = Editor::new();
+        let render = Arc::make_mut(&mut editor.document.render);
+        render.settings.camera_id = Some(1);
+        render.cameras.insert(
+            1,
+            crate::render_scene::RenderCamera {
+                position: [2., 1., 5.],
+                target: [0.; 3],
+                vertical_fov_degrees: 28.,
+            },
+        );
+        for view in [
+            ViewKind::Perspective,
+            ViewKind::Top,
+            ViewKind::Front,
+            ViewKind::Side,
+            ViewKind::Camera,
+        ] {
+            let projection = Projection::for_view(&editor, view);
+            let aspect = 1.5;
+            let (origin, ray) = projection.ray(0.6, -0.35, aspect);
+            let world = std::array::from_fn(|i| if i == 3 { 1. } else { origin[i] + 6. * ray[i] });
+            let clip = transform(projection.matrix(aspect), world);
+            assert!((clip[0] / clip[3] - 0.6).abs() < 0.0001, "{view:?}");
+            assert!((clip[1] / clip[3] + 0.35).abs() < 0.0001, "{view:?}");
+            assert_eq!(
+                pick_in_view(&editor, view, 0., 0., aspect).unwrap(),
+                Some(1)
+            );
+        }
+        assert_eq!(
+            Projection::for_view(&editor, ViewKind::Camera).eye,
+            [2., 1., 5.]
+        );
+    }
+
     #[test]
     fn model_preserves_compound_rotation_negative_scale_and_world_mirror() {
         let mut o = Editor::new().document.objects[0].clone();
@@ -2041,6 +2262,7 @@ mod tests {
                 &mut encoder,
                 &target.create_view(&Default::default()),
                 &depth_view(&device, 512, 512),
+                &[(ViewKind::Perspective, [0, 0, 512, 512])],
             );
             encoder.copy_texture_to_buffer(
                 target.as_image_copy(),
@@ -2204,19 +2426,61 @@ mod tests {
                             Some(([size as f32 * 0.4; 2], Some([size as f32 * 0.6; 2])));
                         e.transform_drag = Some(drag);
                     }
-                    scene.update_gizmo(&queue, &e, [size as f32; 2]);
-                    assert!(scene.gizmo_count >= 6 && scene.gizmo_count <= 2048);
+                    scene.views[0].update_gizmo(&queue, &e, [size as f32; 2]);
+                    assert!(scene.views[0].gizmo_count >= 6 && scene.views[0].gizmo_count <= 2048);
                     let mut encoder = device.create_command_encoder(&Default::default());
                     scene.encode(
                         &mut encoder,
                         &target.create_view(&Default::default()),
                         &depth,
+                        &[(ViewKind::Perspective, [0, 0, size, size])],
                     );
                     queue.submit([encoder.finish()]);
                     device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
                     e.transform_drag = None;
                 }
             }
+            let layout = ViewLayout {
+                four: true,
+                views: [
+                    ViewKind::Top,
+                    ViewKind::Perspective,
+                    ViewKind::Front,
+                    ViewKind::Side,
+                ],
+                split: [0.38, 0.61],
+            };
+            let panes: Vec<_> = layout.panes(257, 259).collect();
+            for (slot, (view, [_, _, width, height])) in panes.iter().copied().enumerate() {
+                scene.views[slot].upload_camera(
+                    &queue,
+                    Projection::for_view(&e, view).matrix(width as f32 / height as f32),
+                );
+                scene.views[slot].gizmo_count = 0;
+            }
+            let quad = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("Four viewport smoke test"),
+                size: wgpu::Extent3d {
+                    width: 257,
+                    height: 259,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                view_formats: &[],
+            });
+            let mut encoder = device.create_command_encoder(&Default::default());
+            scene.encode(
+                &mut encoder,
+                &quad.create_view(&Default::default()),
+                &depth_view(&device, 257, 259),
+                &panes,
+            );
+            queue.submit([encoder.finish()]);
+            device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
             for step in 0..18 {
                 let mut object = e.document.objects[step % e.document.objects.len()].clone();
                 object.mirror = !object.evaluated_mirror();

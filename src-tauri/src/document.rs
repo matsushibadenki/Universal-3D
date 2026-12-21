@@ -1,6 +1,6 @@
 use crate::render_scene::RenderConfiguration;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Object {
@@ -30,6 +30,10 @@ pub struct Document {
     pub render: Arc<RenderConfiguration>,
     pub objects: Vec<Object>,
     pub selected: Option<u64>,
+    #[serde(default, skip_serializing_if = "outliner_empty")]
+    pub outliner: Arc<Vec<crate::outliner::Entry>>,
+    #[serde(skip)]
+    pub(crate) folder_hidden: Arc<HashSet<u64>>,
     #[serde(default, skip_serializing)]
     pub meshes: std::collections::BTreeMap<String, std::sync::Arc<crate::mesh::Mesh>>,
 }
@@ -54,10 +58,16 @@ impl Default for Document {
                 derived_mesh: None,
             }],
             selected: Some(1),
+            outliner: Default::default(),
+            folder_hidden: Default::default(),
             meshes: Default::default(),
         }
     }
 }
+fn outliner_empty(entries: &Arc<Vec<crate::outliner::Entry>>) -> bool {
+    entries.is_empty()
+}
+
 #[derive(Serialize)]
 pub struct DocumentFile<'a> {
     version: u32,
@@ -65,9 +75,29 @@ pub struct DocumentFile<'a> {
     render: Option<&'a RenderConfiguration>,
     objects: &'a [Object],
     selected: Option<u64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    outliner: &'a Vec<crate::outliner::Entry>,
     meshes: &'a std::collections::BTreeMap<String, std::sync::Arc<crate::mesh::Mesh>>,
 }
 impl Document {
+    pub fn object_visible(&self, object: &Object) -> bool {
+        object.evaluated_visibility() && !self.folder_hidden.contains(&object.id)
+    }
+
+    pub(crate) fn refresh_outliner_visibility(&mut self) -> Vec<u64> {
+        let hidden = crate::outliner::hidden_objects(&self.outliner);
+        if *self.folder_hidden == hidden {
+            return Vec::new();
+        }
+        let changed = self
+            .folder_hidden
+            .symmetric_difference(&hidden)
+            .copied()
+            .collect();
+        self.folder_hidden = Arc::new(hidden);
+        changed
+    }
+
     pub fn refresh_modifier_outputs(&mut self) -> Result<Vec<u64>, String> {
         let mut changed = Vec::new();
         if !self
@@ -94,7 +124,11 @@ impl Document {
         DocumentFile {
             render: (*self.render != RenderConfiguration::default())
                 .then_some(self.render.as_ref()),
-            version: if !self.render.material_graphs.is_empty()
+            version: if self.outliner.iter().any(|entry| entry.hidden) {
+                15
+            } else if !self.outliner.is_empty() {
+                14
+            } else if !self.render.material_graphs.is_empty()
                 || self
                     .render
                     .materials
@@ -146,6 +180,7 @@ impl Document {
             },
             objects: &self.objects,
             selected: self.selected,
+            outliner: &self.outliner,
             meshes: &self.meshes,
         }
     }
@@ -176,7 +211,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=13) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=15) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000
@@ -221,6 +256,7 @@ impl Document {
         if self.objects.iter().any(Object::has_modifier_source) {
             crate::modifier::resolve(self.objects.iter())?;
         }
+        crate::outliner::validate(&self.outliner, |id| ids.contains(&id))?;
         self.render.validate(|id| ids.contains(&id))?;
         if self.selected.is_some_and(|id| !ids.contains(&id)) {
             return Err("Invalid selection".into());
@@ -368,6 +404,7 @@ pub struct HistoryEntry {
     before_selected: Option<u64>,
     after_selected: Option<u64>,
     render: Option<[Arc<RenderConfiguration>; 2]>,
+    outliner: Option<[Arc<Vec<crate::outliner::Entry>>; 2]>,
 }
 impl HistoryEntry {
     #[cfg(test)]
@@ -392,6 +429,8 @@ impl HistoryEntry {
             after_selected: after.selected,
             render: (before.render != after.render)
                 .then(|| [before.render.clone(), after.render.clone()]),
+            outliner: (before.outliner != after.outliner)
+                .then(|| [before.outliner.clone(), after.outliner.clone()]),
         }
     }
     fn apply(&self, document: &mut Document, forward: bool) {
@@ -439,9 +478,11 @@ pub struct Editor {
     object_edit_revisions: HashMap<u64, u64>,
     edit_reset_revision: u64,
     render_edit_revision: u64,
+    outliner_edit_revision: u64,
     modifier_dependents: crate::modifier::Dependents,
     pub pending: Vec<DocumentPatch>,
     pub pending_reset: bool,
+    pub pending_outliner: bool,
     pub render_revision: u64,
     pub render_changes: VecDeque<(u64, RenderChange)>,
     indices: HashMap<u64, usize>,
@@ -539,6 +580,7 @@ impl Editor {
             self.modifier_dependents.insert(object);
         }
         let _ = self.document.refresh_modifier_outputs();
+        self.document.refresh_outliner_visibility();
         self.changed(RenderChange::Reset);
     }
     pub fn select(&mut self, selected: Option<u64>) {
@@ -548,7 +590,56 @@ impl Editor {
             self.changed(RenderChange::Objects(ids));
         }
     }
+    pub fn check_outliner_edit(&self, base: Option<u64>) -> Result<(), String> {
+        self.check_object_edit(
+            base.filter(|&revision| revision >= self.outliner_edit_revision),
+            None,
+        )
+    }
+
+    pub fn edit_outliner(&mut self, edit: crate::outliner::Edit) -> Result<(), String> {
+        let mut next = (*self.document.outliner).clone();
+        crate::outliner::apply(&mut next, &self.document.objects, edit)?;
+        crate::outliner::validate(&next, |id| self.indices.contains_key(&id))?;
+        if next == *self.document.outliner {
+            return Ok(());
+        }
+        let entry = HistoryEntry {
+            start: 0,
+            before: vec![],
+            after: vec![],
+            before_selected: self.document.selected,
+            after_selected: self.document.selected,
+            render: None,
+            outliner: Some([self.document.outliner.clone(), Arc::new(next)]),
+        };
+        self.apply_entry(&entry, true);
+        self.record(entry);
+        Ok(())
+    }
+
     fn apply_entry(&mut self, entry: &HistoryEntry, forward: bool) {
+        let mut hidden_changes = Vec::new();
+        if let Some(outliner) = &entry.outliner {
+            self.document.outliner = outliner[usize::from(forward)].clone();
+            hidden_changes = self.document.refresh_outliner_visibility();
+            self.pending_outliner = true;
+            self.outliner_edit_revision = self.revision + 1;
+            if entry.before.is_empty() && entry.after.is_empty() && entry.render.is_none() {
+                if !hidden_changes.is_empty() {
+                    self.changed(RenderChange::Objects(hidden_changes));
+                }
+                return;
+            }
+        }
+        if !entry
+            .before
+            .iter()
+            .map(|object| object.id)
+            .eq(entry.after.iter().map(|object| object.id))
+        {
+            self.outliner_edit_revision = self.revision + 1;
+        }
         if entry.render.is_some() {
             self.render_edit_revision = self.revision + 1;
             if entry.before.is_empty() && entry.after.is_empty() {
@@ -572,6 +663,7 @@ impl Editor {
             )
             .chain(selected.filter(|_| self.document.selected != selected))
             .collect();
+        ids.extend(hidden_changes);
         let shifted = before.len() != after.len();
         for object in before {
             self.modifier_dependents.remove(object);
@@ -684,6 +776,26 @@ impl Editor {
             }
             render = Some([self.document.render.clone(), Arc::new(next)]);
         }
+        let outliner = if !self.document.outliner.is_empty() {
+            let removed: std::collections::HashSet<_> = before
+                .iter()
+                .filter(|object| !ids.contains(&object.id))
+                .map(|object| object.id)
+                .collect();
+            if !removed.is_empty() && self.document.outliner.iter().any(|entry| {
+                matches!(entry.item, crate::outliner::Item::Object { id } if removed.contains(&id))
+            }) {
+                let mut next = (*self.document.outliner).clone();
+                next.retain(|entry| {
+                    !matches!(entry.item, crate::outliner::Item::Object { id } if removed.contains(&id))
+                });
+                Some([self.document.outliner.clone(), Arc::new(next)])
+            } else {
+                None
+            }
+        } else {
+            None
+        };
         let entry = HistoryEntry {
             start,
             before: self.document.objects[start..start + remove].to_vec(),
@@ -691,6 +803,7 @@ impl Editor {
             before_selected: self.document.selected,
             after_selected: selected,
             render,
+            outliner,
         };
         self.apply_entry(&entry, true);
         self.pending.push(DocumentPatch {
@@ -744,6 +857,7 @@ impl Editor {
                 before_selected: self.document.selected,
                 after_selected: self.document.selected,
                 render: None,
+                outliner: None,
             };
             self.record(entry);
         } else {
@@ -766,6 +880,7 @@ impl Editor {
             before_selected: self.document.selected,
             after_selected: self.document.selected,
             render: Some([self.document.render.clone(), Arc::new(configuration)]),
+            outliner: None,
         };
         self.apply_entry(&entry, true);
         self.record(entry);
@@ -791,6 +906,7 @@ impl Editor {
                 remove: entry.before.len(),
                 objects: entry.after.clone(),
             });
+            self.pending_outliner |= entry.outliner.is_some();
             self.document = next;
             self.invalidate_document();
             self.record(entry);
@@ -803,11 +919,13 @@ impl Editor {
             // Selection is UI state and can change between history operations.
             entry.after_selected = self.document.selected;
             self.apply_entry(&entry, false);
-            self.pending.push(DocumentPatch {
-                start: entry.start,
-                remove: entry.after.len(),
-                objects: entry.before.clone(),
-            });
+            if !entry.after.is_empty() || !entry.before.is_empty() {
+                self.pending.push(DocumentPatch {
+                    start: entry.start,
+                    remove: entry.after.len(),
+                    objects: entry.before.clone(),
+                });
+            }
             self.redo.push(entry);
             self.dirty = true;
         }
@@ -817,11 +935,13 @@ impl Editor {
             self.content_revision += 1;
             entry.before_selected = self.document.selected;
             self.apply_entry(&entry, true);
-            self.pending.push(DocumentPatch {
-                start: entry.start,
-                remove: entry.before.len(),
-                objects: entry.after.clone(),
-            });
+            if !entry.after.is_empty() || !entry.before.is_empty() {
+                self.pending.push(DocumentPatch {
+                    start: entry.start,
+                    remove: entry.before.len(),
+                    objects: entry.after.clone(),
+                });
+            }
             self.undo.push(entry);
             self.dirty = true;
         }

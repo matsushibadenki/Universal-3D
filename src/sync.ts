@@ -28,13 +28,17 @@ export function applyChange(
         return;
       objects.splice(patch.start, patch.remove, ...patch.objects);
     }
-    document = { ...current.document, objects, selected: change.selected };
+    document = {
+      ...current.document, objects, selected: change.selected,
+      ...(change.outliner !== undefined ? { outliner: change.outliner } : {}),
+    };
   }
   const {
     base_revision: _base,
     patches: _patches,
     reset: _reset,
     selected: _selected,
+    outliner: _outliner,
     ...metadata
   } = change;
   return { ...metadata, document };

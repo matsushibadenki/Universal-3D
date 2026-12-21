@@ -1,5 +1,84 @@
 //! Layout messages contain CSS bounds only. Scene and frame data never cross IPC.
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ViewKind {
+    #[default]
+    Perspective,
+    Top,
+    Front,
+    Side,
+    Camera,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+pub struct ViewPreferences {
+    pub four: bool,
+    pub quad: [ViewKind; 4],
+    pub single: ViewKind,
+    pub split: [f32; 2],
+}
+
+impl ViewPreferences {
+    pub fn valid(&self) -> bool {
+        valid_split(self.split)
+    }
+}
+
+fn valid_split(split: [f32; 2]) -> bool {
+    split.iter().all(|ratio| (0.15..=0.85).contains(ratio))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+pub struct ViewLayout {
+    pub four: bool,
+    pub views: [ViewKind; 4],
+    #[serde(default = "default_split")]
+    pub split: [f32; 2],
+}
+
+fn default_split() -> [f32; 2] {
+    [0.5; 2]
+}
+
+impl Default for ViewLayout {
+    fn default() -> Self {
+        Self {
+            four: false,
+            views: [ViewKind::Perspective; 4],
+            split: default_split(),
+        }
+    }
+}
+
+impl ViewLayout {
+    pub fn supports_ipr(self) -> bool {
+        !self.four && matches!(self.views[0], ViewKind::Perspective | ViewKind::Camera)
+    }
+
+    pub fn panes(self, width: u32, height: u32) -> impl Iterator<Item = (ViewKind, [u32; 4])> {
+        let rectangles = if self.four && width >= 2 && height >= 2 {
+            let split_at = |size: u32, ratio: f32| {
+                ((size as f32 * ratio.clamp(0.15, 0.85)) as u32).clamp(1, size - 1)
+            };
+            let left = split_at(width, self.split[0]);
+            let top = split_at(height, self.split[1]);
+            [
+                [0, 0, left, top],
+                [left, 0, width - left, top],
+                [0, top, left, height - top],
+                [left, top, width - left, height - top],
+            ]
+        } else {
+            [[0, 0, width, height], [0; 4], [0; 4], [0; 4]]
+        };
+        self.views
+            .into_iter()
+            .zip(rectangles)
+            .filter(|(_, rect)| rect[2] > 0 && rect[3] > 0)
+    }
+}
 
 #[derive(Clone, Copy, Deserialize)]
 pub struct ViewportRect {
@@ -11,6 +90,8 @@ pub struct ViewportRect {
     #[serde(rename = "viewportHeight")]
     pub viewport_height: f64,
     pub visible: bool,
+    #[serde(default)]
+    pub views: ViewLayout,
 }
 #[derive(Debug, PartialEq)]
 struct Layout {
@@ -38,6 +119,7 @@ impl ViewportRect {
             || scale <= 0.
             || self.width < 0.
             || self.height < 0.
+            || !valid_split(self.views.split)
         {
             return Err("Invalid viewport bounds".into());
         }
@@ -184,6 +266,7 @@ mod macos {
             CATransaction::commit();
             if let Some(renderer) = state.renderer.lock().map_err(|e| e.to_string())?.as_mut() {
                 renderer.ui_scale = rect.dpr as f32;
+                renderer.set_views(rect.views);
                 renderer.resize(layout.pixels[0], layout.pixels[1]);
             }
             state.viewport_visible.store(true, Ordering::Release);
@@ -213,8 +296,35 @@ mod tests {
             dpr: 2.,
             viewport_height: 800.,
             visible: true,
+            views: ViewLayout::default(),
         }
     }
+    #[test]
+    fn quad_view_covers_odd_surface_dimensions_without_overlap() {
+        let panes: Vec<_> = ViewLayout {
+            four: true,
+            views: [
+                ViewKind::Top,
+                ViewKind::Perspective,
+                ViewKind::Front,
+                ViewKind::Side,
+            ],
+            split: [0.3, 0.7],
+        }
+        .panes(101, 91)
+        .map(|(_, rect)| rect)
+        .collect();
+        assert_eq!(
+            panes,
+            [
+                [0, 0, 30, 63],
+                [30, 0, 71, 63],
+                [0, 63, 30, 28],
+                [30, 63, 71, 28]
+            ]
+        );
+    }
+
     #[test]
     fn dpi_zoom_and_clipping_preserve_full_projection_size() {
         let layout = rect().layout([1000., 800.], 2.).unwrap().unwrap();

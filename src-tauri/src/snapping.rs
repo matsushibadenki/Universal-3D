@@ -575,16 +575,17 @@ impl PreparedDocument {
         }
         document.prepare_derived_meshes(cancel)?;
         document.refresh_modifier_outputs()?;
+        document.refresh_outliner_visibility();
         check_cancel(cancel)?;
         let mut required = HashSet::new();
         let mut triangles = 0usize;
         let mut instances = 0usize;
         for object in &document.objects {
             check_cancel(cancel)?;
-            if object.evaluated_visibility() {
+            if document.object_visible(object) {
                 instances += if object.evaluated_mirror() { 2 } else { 1 };
             }
-            if !object.uses_mesh_asset() && !object.evaluated_visibility() {
+            if !object.uses_mesh_asset() && !document.object_visible(object) {
                 continue;
             }
             if let Some(key) = GeometryKey::in_document(&document, object) {
@@ -643,7 +644,7 @@ impl PreparedDocument {
                     )?;
                 }
             }
-            if !object.evaluated_visibility() {
+            if !document.object_visible(object) {
                 continue;
             }
             let Some(revision) = InstanceRevision::in_document(&document, object) else {
@@ -887,7 +888,7 @@ impl Editor {
         self.document
             .objects
             .iter()
-            .filter(|o| o.evaluated_visibility())
+            .filter(|o| self.document.object_visible(o))
             .filter_map(|o| self.document.evaluated_mesh(o))
             .filter(|asset| {
                 let key = GeometryKey::Mesh(Arc::as_ptr(asset) as usize);
@@ -1289,7 +1290,7 @@ impl VertexCache {
             self.epoch = editor.document_epoch;
         }
         let (_, object) = editor.indexed_object(editor.document.selected?)?;
-        if !object.evaluated_visibility() {
+        if !editor.document.object_visible(object) {
             return None;
         }
         let revision = InstanceRevision::new(editor, object)?;
@@ -1346,7 +1347,7 @@ impl VertexCache {
         let mut leaves = Vec::new();
         for object in &editor.document.objects {
             self.work.objects_visited += 1;
-            if !object.evaluated_visibility() {
+            if !editor.document.object_visible(object) {
                 continue;
             }
             let Some(revision) = InstanceRevision::new(editor, object) else {
@@ -1371,7 +1372,7 @@ impl VertexCache {
     fn update(&mut self, editor: &Editor, id: u64, object: Option<&Object>) {
         self.work.objects_visited += 1;
         let desired = object
-            .filter(|o| o.evaluated_visibility())
+            .filter(|o| editor.document.object_visible(o))
             .and_then(|o| InstanceRevision::new(editor, o).map(|revision| (o, revision)));
         for mirrored in [false, true] {
             let key = (id, mirrored);

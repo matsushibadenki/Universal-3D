@@ -12,7 +12,9 @@ mod load_io;
 mod load_task;
 mod mesh;
 mod modifier;
+mod outliner;
 mod persistence;
+mod preferences;
 mod render_bvh;
 mod render_history;
 mod render_reference;
@@ -324,6 +326,7 @@ struct Metadata {
     filename: String,
     floating: Vec<String>,
     viewport: bool,
+    render_camera: bool,
     frame: u32,
     camera: [f32; 3],
     tool: gizmo::Tool,
@@ -341,6 +344,8 @@ struct Change {
     base_revision: u64,
     patches: Vec<DocumentPatch>,
     reset: Option<Document>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    outliner: Option<std::sync::Arc<Vec<outliner::Entry>>>,
     selected: Option<u64>,
     #[serde(flatten)]
     metadata: Metadata,
@@ -360,6 +365,7 @@ fn metadata(e: &Editor, viewport: bool) -> Metadata {
             .unwrap_or_else(|| "Untitled.u3d".into()),
         floating: e.floating.clone(),
         viewport,
+        render_camera: e.document.render.settings.camera_id.is_some(),
         frame: e.frame,
         camera: [e.yaw, e.pitch, e.distance],
         tool: e.tool,
@@ -371,7 +377,7 @@ fn snapshot(s: &State) -> Snapshot {
     let mut e = s.editor.lock().unwrap();
     // A snapshot can race between a mutation and its broadcast. Fence captured
     // patches so subscribers never apply them twice to this newer document.
-    if !e.pending.is_empty() {
+    if !e.pending.is_empty() || e.pending_outliner {
         e.revision += 1;
         e.pending.clear();
         e.pending_reset = true;
@@ -395,11 +401,13 @@ fn notify(app: &tauri::AppHandle, s: &State, reset: bool) -> Result<(), String> 
             base_revision,
             patches: if reset { vec![] } else { e.pending.clone() },
             reset: reset.then(|| e.document.clone()),
+            outliner: (!reset && e.pending_outliner).then(|| e.document.outliner.clone()),
             selected: e.document.selected,
             metadata: metadata(&e, s.renderer.lock().unwrap().is_some()),
         };
         e.pending.clear();
         e.pending_reset = false;
+        e.pending_outliner = false;
         app.emit("editor-changed", &change)
             .map_err(|e| e.to_string())?;
     }
@@ -875,6 +883,7 @@ async fn execute(
         Command::SetRenderConfiguration { .. } | Command::SetMaterialGraph { .. } => {
             e.check_render_edit(base_revision)
         }
+        Command::EditOutliner { .. } => e.check_outliner_edit(base_revision),
         Command::Update { object } => e.check_object_edit(base_revision, Some(object.id)),
         Command::Delete | Command::TransformBegin { .. } => {
             if target_id != e.document.selected {
@@ -1159,6 +1168,7 @@ async fn open_tool_window(
         "render-settings" => (680., 620.),
         "usd-import" => (620., 400.),
         "recovery" => (620., 520.),
+        "preferences" => (560., 380.),
         _ => return Err("Unknown tool window".into()),
     };
     let label = format!("tool-{panel}");
@@ -1192,7 +1202,7 @@ async fn open_tool_window(
 fn close_tool_window(window: tauri::WebviewWindow) -> Result<(), String> {
     if !matches!(
         window.label(),
-        "tool-render-settings" | "tool-usd-import" | "tool-recovery"
+        "tool-render-settings" | "tool-usd-import" | "tool-recovery" | "tool-preferences"
     ) {
         return Err("This command is only available in tool windows".into());
     }
@@ -1486,6 +1496,10 @@ fn main() {
             viewport_visible: AtomicBool::new(true),
         })
         .setup(|app| {
+            let settings_path = app.path().app_config_dir()?.join("preferences.json");
+            let settings = preferences::Preferences::load(&settings_path);
+            app.set_theme(settings.appearance.theme());
+            app.manage(Mutex::new(settings));
             let recovery_root = app.path().app_data_dir()?.join("recovery");
             start_recovery_scan(app.handle().clone(), recovery_root);
             start_recovery_worker(app.handle().clone());
@@ -1501,6 +1515,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_snapshot,
+            preferences::get_preferences,
+            preferences::set_preference,
             get_render_scene_info,
             get_material_nodes,
             sample_render_reference,
@@ -1666,6 +1682,7 @@ mod sync_tests {
             base_revision: 0,
             patches: editor.pending.clone(),
             reset: None,
+            outliner: None,
             selected: editor.document.selected,
             metadata: metadata(&editor, false),
         };

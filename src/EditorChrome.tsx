@@ -104,7 +104,7 @@ export function Menu({
   label,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);

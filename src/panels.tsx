@@ -1,10 +1,6 @@
 import { useEffect, useId, useState, useRef, type ReactNode } from "react";
 import {
   Box,
-  Circle,
-  Square,
-  Eye,
-  EyeOff,
   ExternalLink,
   PanelLeftClose,
   SlidersHorizontal,
@@ -12,7 +8,6 @@ import {
   Film,
   GitFork,
   Trash2,
-  Search,
   ChevronRight,
   ChevronUp,
   ChevronDown,
@@ -25,6 +20,7 @@ import { IconButton, InfoTip } from "./EditorChrome";
 import { HardwareSlider } from "./HardwareSlider";
 import { desktop } from "./store";
 import type { Snapshot, SceneObject, Command, Modifier } from "./types";
+import { Outliner } from "./Outliner";
 import { MaterialNodesPanel } from "./MaterialNodesPanel";
 import type { Key, Language } from "./i18n";
 export type PanelProps = {
@@ -34,11 +30,6 @@ export type PanelProps = {
   call: (n: string, a?: Record<string, unknown>) => Promise<void>;
   disabled: boolean;
   standalone?: boolean;
-};
-const icons: Record<string, typeof Box> = {
-  cube: Box,
-  sphere: Circle,
-  plane: Square,
 };
 export function Panel({
   id,
@@ -82,65 +73,9 @@ export function Panel({
   );
 }
 export function Scene(p: PanelProps) {
-  const [query, setQuery] = useState("");
-  const objects = p.s.document.objects.filter((o) =>
-    o.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
-  );
   return (
     <Panel id="scene" title={p.t("scene")} icon={Layers} p={p}>
-      <label className="scene-search">
-        <Search size={14} />
-        <input
-          type="search"
-          placeholder={p.t("search")}
-          aria-label={p.t("search")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </label>
-      <div className="scene-list">
-        {objects.map((o) => {
-          const Icon = icons[o.kind] ?? Box;
-          return (
-            <div
-              key={o.id}
-              className={`scene-row ${o.id === p.s.document.selected ? "selected" : ""}`}
-            >
-              <button
-                disabled={p.disabled}
-                aria-pressed={o.id === p.s.document.selected}
-                onClick={() => void p.execute({ type: "select", id: o.id })}
-              >
-                <ChevronRight size={11} className="row-branch" />
-                <Icon size={15} />
-                <span>{o.name}</span>
-              </button>
-              <button
-                className="icon-button"
-                disabled={p.disabled}
-                title={p.t("visible")}
-                aria-label={`${p.t("visible")}: ${o.name}`}
-                onClick={() =>
-                  void p.execute({
-                    type: "update",
-                    object: { ...o, visible: !o.visible },
-                  })
-                }
-              >
-                {o.visible ? <Eye size={15} /> : <EyeOff size={15} />}
-              </button>
-            </div>
-          );
-        })}
-        {!objects.length && (
-          <p className="muted inset">
-            {p.t(query ? "noResults" : "noObjects")}
-          </p>
-        )}
-      </div>
-      <div className="panel-foot">
-        {objects.length} / {p.s.document.objects.length} {p.t("objects")}
-      </div>
+      <Outliner p={p} />
     </Panel>
   );
 }

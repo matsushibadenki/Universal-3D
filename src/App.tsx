@@ -3,6 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   Grip,
+  ChevronDown,
+  Settings,
   Box,
   Circle,
   Square,
@@ -25,7 +27,7 @@ import {
   Minimize2,
 } from "lucide-react";
 import { useEditor, desktop } from "./store";
-import { dictionaries, type Language, type Key } from "./i18n";
+import { dictionaries, type Key } from "./i18n";
 import { Scene, Inspector, Timeline, type PanelProps, type TimelineTab } from "./panels";
 import { IconButton, InfoTip, Menu } from "./EditorChrome";
 import { Viewport } from "./Viewport";
@@ -34,6 +36,8 @@ import { RecoveryControl } from "./RecoveryControl";
 import { RenderSettings } from "./RenderSettings";
 import { UsdImport } from "./UsdImport";
 import { HardwareSlider } from "./HardwareSlider";
+import { usePreferences } from "./preferences";
+import { PreferencesWindow } from "./PreferencesWindow";
 type DockEdge = "left" | "right" | "top" | "bottom";
 type DockPlacement = { edge: DockEdge; size: number };
 type DockLayout = Record<string, DockPlacement>;
@@ -44,15 +48,19 @@ function DockSplit({
   children,
   label,
   save,
+  expanded = false,
 }: {
   placement: DockPlacement;
   panel: ReactNode;
   children: ReactNode;
   label: string;
-  save: (placement: DockPlacement) => void;
+  save: (placement: DockPlacement) => Promise<void>;
+  expanded?: boolean;
 }) {
-  const drag = useRef<{ origin: number; size: number } | null>(null);
+  const drag = useRef<{ pointer: number; origin: number; size: number } | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
+  const saveSequence = useRef(0);
   const { edge, size } = placement;
   const horizontal = edge === "left" || edge === "right";
   const first = edge === "left" || edge === "top";
@@ -62,11 +70,27 @@ function DockSplit({
     horizontal ? event.clientX : event.clientY;
   const next = (position: number, start: { origin: number; size: number }) =>
     clamp(start.size + (first ? 1 : -1) * (position - start.origin));
+  const actualSize = (divider: HTMLElement) => {
+    const bounds = divider.parentElement?.firstElementChild?.getBoundingClientRect();
+    return bounds ? (horizontal ? bounds.width : bounds.height) : (pending ?? size);
+  };
+  const commit = async (value: number) => {
+    const sequence = ++saveSequence.current;
+    setPending(value);
+    try {
+      await save({ edge, size: value });
+    } finally {
+      if (sequence === saveSequence.current) setPending(null);
+    }
+  };
+  const visibleSize = preview ?? pending ?? size;
+  // Keep enough of the remaining pane visible while letting the node canvas grow.
+  const limit = expanded ? "max(42%, calc(100% - 205px))" : "42%";
   return (
     <div className={`dock-split dock-split-${edge}`}>
       <div
         className="dock-pane"
-        style={{ flexBasis: `min(${preview ?? size}px, 42%)` }}
+        style={{ flexBasis: `min(${visibleSize}px, ${limit})` }}
       >
         {panel}
       </div>
@@ -77,31 +101,36 @@ function DockSplit({
         aria-orientation={horizontal ? "vertical" : "horizontal"}
         aria-valuemin={72}
         aria-valuemax={600}
-        aria-valuenow={preview ?? size}
+        aria-valuenow={visibleSize}
         tabIndex={0}
         onPointerDown={(event) => {
-          if (event.button !== 0) return;
+          if (event.button !== 0 || drag.current) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          const actual =
-            event.currentTarget.parentElement?.firstElementChild?.getBoundingClientRect();
           drag.current = {
+            pointer: event.pointerId,
             origin: coordinate(event),
-            size: actual ? (horizontal ? actual.width : actual.height) : size,
+            size: actualSize(event.currentTarget),
           };
         }}
         onPointerMove={(event) => {
-          if (drag.current) setPreview(next(coordinate(event), drag.current));
+          if (drag.current?.pointer === event.pointerId) {
+            setPreview(next(coordinate(event), drag.current));
+          }
         }}
         onPointerUp={(event) => {
-          if (!drag.current) return;
-          const updated = next(coordinate(event), drag.current);
+          const start = drag.current;
+          if (!start || start.pointer !== event.pointerId) return;
           drag.current = null;
+          if (coordinate(event) !== start.origin) {
+            void commit(next(coordinate(event), start));
+          }
           setPreview(null);
-          save({ edge, size: updated });
         }}
-        onLostPointerCapture={() => {
-          drag.current = null;
-          setPreview(null);
+        onLostPointerCapture={(event) => {
+          if (drag.current?.pointer === event.pointerId) {
+            drag.current = null;
+            setPreview(null);
+          }
         }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
@@ -114,10 +143,8 @@ function DockSplit({
           const index = keys.indexOf(event.key);
           if (index < 0) return;
           event.preventDefault();
-          save({
-            edge,
-            size: clamp(size + (index === 0 ? -12 : 12) * (first ? 1 : -1)),
-          });
+          const delta = (index === 0 ? -12 : 12) * (first ? 1 : -1);
+          void commit(clamp(actualSize(event.currentTarget) + delta));
         }}
       />
       <div className="dock-remainder">{children}</div>
@@ -182,10 +209,8 @@ function Camera({ p }: { p: PanelProps }) {
 }
 export default function App() {
   const { snapshot: s, error, busy, execute, call } = useEditor();
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem("u3d-language");
-    return saved === "en" || saved === "zh" ? saved : "ja";
-  });
+  const preferences = usePreferences();
+  const { language } = preferences;
   const [shelf, setShelf] = useState<"polygon" | "view">("polygon");
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
@@ -203,6 +228,8 @@ export default function App() {
   const query = new URLSearchParams(location.search);
   const standalone = query.get("panel");
   const tool = query.get("tool");
+  const openPreferences = () =>
+    void call("open_tool_window", { panel: "preferences", title: t("preferences") });
   const openRenderSettings = () =>
     void call("open_tool_window", { panel: "render-settings", title: t("renderSettings") });
   const timelineProps = {
@@ -221,6 +248,7 @@ export default function App() {
     moved: boolean;
   } | null>(null);
   const dockQueue = useRef(Promise.resolve());
+  const dockResizeQueue = useRef(Promise.resolve());
   const dockMovePending = useRef(false);
   const sendDock = (phase: "move" | "drop" | "cancel") => {
     if (phase === "move" && dockMovePending.current) return;
@@ -283,10 +311,6 @@ export default function App() {
   const shown = (panel: string) =>
     !focused && !hidden.includes(panel) && !s.floating.includes(panel);
   useEffect(() => {
-    document.documentElement.lang = language;
-    localStorage.setItem("u3d-language", language);
-  }, [language]);
-  useEffect(() => {
     if (tool) return;
     const f = (e: KeyboardEvent) => {
       if (
@@ -337,17 +361,6 @@ export default function App() {
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
   }, [busy, execute, call, standalone, tool]);
-  const lang = (
-    <select
-      aria-label="Language"
-      value={language}
-      onChange={(e) => setLanguage(e.target.value as Language)}
-    >
-      <option value="en">English</option>
-      <option value="ja">日本語</option>
-      <option value="zh">简体中文</option>
-    </select>
-  );
   const primitives = [
     { icon: Box, kind: "cube", label: "cubeLabel" },
     { icon: Circle, kind: "sphere", label: "sphereLabel" },
@@ -391,7 +404,9 @@ export default function App() {
     const close = () => void call("close_tool_window");
     return (
       <main className="tool-window">
-        {tool === "render-settings" ? (
+        {tool === "preferences" ? (
+          <PreferencesWindow {...preferences} t={t} close={close} />
+        ) : tool === "render-settings" ? (
           <RenderSettings language={language} objects={s.document.objects} close={close} />
         ) : tool === "usd-import" ? (
           <UsdImport t={t} close={close} />
@@ -448,7 +463,7 @@ export default function App() {
           >
             <Grip size={16} />
           </button>
-          {lang}
+          <IconButton icon={Settings} label={t("preferences")} disabled={!desktop} onClick={openPreferences} />
         </div>
         {standalone === "scene" ? (
           <Scene {...p} standalone />
@@ -472,7 +487,14 @@ export default function App() {
         </div>
       )}
       <header className="app-header">
-        <strong className="brand">Universal 3D</strong>
+        <div className="app-brand-menu">
+          <Menu label={<><strong className="brand">Universal 3D</strong><ChevronDown size={12} aria-hidden="true" /></>}>
+            <button disabled={!desktop} onClick={openPreferences}>
+              <Settings size={15} aria-hidden="true" />
+              {t("preferences")}
+            </button>
+          </Menu>
+        </div>
         <nav aria-label={t("modeling")}>
           <Menu label={t("file")}>
             <button disabled={p.disabled} onClick={() => void call("open_tool_window", { panel: "usd-import", title: t("usdImport") })}>
@@ -600,7 +622,6 @@ export default function App() {
           {s.filename}
         </span>
         <div className="workspace-controls">
-          {lang}
           <label>
             <span>{t("workspace")}</span>
             <select
@@ -753,22 +774,30 @@ export default function App() {
             ] as [string, DockPlacement, ReactNode][]
           ).reduce<ReactNode>(
             (center, [panel, fallback, content]) => {
-              const placement = dockLayout[panel] ?? fallback;
               const graphVisible = panel === "timeline" && timelineTab === "materials";
+              const placement = dockLayout[panel] ?? (graphVisible ? { ...fallback, size: 280 } : fallback);
               return shown(panel) ? (
                 <DockSplit
                   key={panel}
-                  placement={graphVisible ? { ...placement, size: Math.max(placement.size, 280) } : placement}
+                  placement={placement}
+                  expanded={graphVisible}
                   panel={content}
                   label={t("resizeSplit")}
                   save={(placement) => {
-                    if (desktop)
-                      void call("set_dock_placement", { panel, placement });
-                    else
-                      setDockLayout((layout) => ({
-                        ...layout,
-                        [panel]: placement,
-                      }));
+                    if (!desktop) {
+                      setDockLayout((layout) => ({ ...layout, [panel]: placement }));
+                      return Promise.resolve();
+                    }
+                    const commit = dockResizeQueue.current.then(async () => {
+                      await call("set_dock_placement", { panel, placement });
+                      try {
+                        setDockLayout(await invoke<DockLayout>("get_dock_layout"));
+                      } catch (failure) {
+                        console.error(failure);
+                      }
+                    });
+                    dockResizeQueue.current = commit;
+                    return commit;
                   }}
                 >
                   {center}

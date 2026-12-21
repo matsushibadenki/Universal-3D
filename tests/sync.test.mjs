@@ -163,3 +163,18 @@ test("vertex mode and two-axis scale cancellation remain authoritative across pa
   assert.equal(cancelled.can_redo, true);
   assert.equal(cancelled.transform_settings.move_snap, "vertex");
 });
+
+test("outliner metadata can change or clear without copying scene objects", () => {
+  const outliner = [
+    { item: { kind: "folder", id: 1 }, parent: null, name: "Models" },
+    { item: { kind: "object", id: 1 }, parent: 1 },
+  ];
+  const organized = applyChange(preview, event(1, [], { outliner }));
+  assert.equal(organized.document.outliner, outliner);
+  assert.equal(organized.document.objects, preview.document.objects);
+  const frame = applyChange(organized, event(2, [], { frame: 10 }));
+  assert.equal(frame.document.outliner, outliner);
+  const cleared = applyChange(frame, event(3, [], { outliner: [] }));
+  assert.deepEqual(cleared.document.outliner, []);
+  assert.equal(cleared.document.objects, preview.document.objects);
+});

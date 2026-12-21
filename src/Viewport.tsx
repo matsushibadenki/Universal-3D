@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Cpu, Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles, Crop, X, Camera, History } from "lucide-react";
+import { Grid2X2, Cpu, Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles, Crop, X, Camera, History } from "lucide-react";
 import { HistoryControls, type HistoryAction, type RenderHistory } from "./RenderHistoryControls";
 import { desktop } from "./store";
 import { cancelCurrentLoad } from "./LoadProgress";
 import { IconButton, InfoTip } from "./EditorChrome";
 import type { PanelProps } from "./panels";
 import type { Command } from "./types";
+import { clampSplit, defaultSplit, useViewportPreferences, viewportLabels, type ViewKind, type ViewKinds, type ViewSplit } from "./viewportPreferences";
 
 const iprViews = {
   beauty: "iprBeauty",
@@ -48,6 +49,27 @@ type IprExport = {
   max_pixel_samples: number;
 };
 
+type ViewLayout = { four: boolean; views: ViewKinds; split: ViewSplit };
+type DividerDrag = { pointer: number; axis: 0 | 1; handle: HTMLDivElement; offset: number };
+
+function paneBounds(bounds: DOMRect, layout: ViewLayout, slot: number) {
+  if (!layout.four) return bounds;
+  const left = bounds.width * layout.split[0];
+  const top = bounds.height * layout.split[1];
+  return {
+    left: bounds.left + (slot % 2 ? left : 0),
+    top: bounds.top + (slot >= 2 ? top : 0),
+    width: slot % 2 ? bounds.width - left : left,
+    height: slot >= 2 ? bounds.height - top : top,
+  };
+}
+
+function paneAt(bounds: DOMRect, layout: ViewLayout, x: number, y: number) {
+  if (!layout.four) return 0;
+  return Number(x - bounds.left >= bounds.width * layout.split[0])
+    + 2 * Number(y - bounds.top >= bounds.height * layout.split[1]);
+}
+
 type Rect = {
   x: number;
   y: number;
@@ -56,6 +78,7 @@ type Rect = {
   dpr: number;
   viewportHeight: number;
   visible: boolean;
+  views?: ViewLayout;
 };
 // One native layout request in flight; scrolling/resizing keeps only the newest bounds.
 let pendingLayout: {
@@ -179,6 +202,29 @@ export function Viewport({ p }: { p: PanelProps }) {
   const [history, setHistory] = useState<RenderHistory | null>(null);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyError, setHistoryError] = useState("");
+  const {
+    preferences: { four, quad, single, split },
+    change: changeViewport,
+    saveError: viewportPreferenceError,
+  } = useViewportPreferences();
+  const [splitPreview, setSplitPreview] = useState<ViewSplit | null>(null);
+  const dividerDrag = useRef<DividerDrag | null>(null);
+  const [activePane, setActivePane] = useState(1);
+  const [presentedLayout, setPresentedLayout] = useState("");
+  const resolveView = (kind: ViewKind): ViewKind =>
+    kind === "camera" && !p.s.render_camera ? "perspective" : kind;
+  const layout: ViewLayout = {
+    four,
+    split: four ? splitPreview ?? split : defaultSplit,
+    views: four
+      ? [resolveView(quad[0]), resolveView(quad[1]), resolveView(quad[2]), resolveView(quad[3])]
+      : [resolveView(single), "perspective", "perspective", "perspective"],
+  };
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+  const layoutKey = JSON.stringify(layout);
+  const layoutChanging = ready && presentedLayout !== layoutKey;
+  const supportsIpr = !four && (layout.views[0] === "perspective" || layout.views[0] === "camera");
   const comparing = !!history?.comparison;
   useEffect(() => {
     if (!ready || !desktop) return;
@@ -332,6 +378,9 @@ export function Viewport({ p }: { p: PanelProps }) {
     token?: string;
     left: number;
     top: number;
+    width: number;
+    height: number;
+    view: ViewKind;
     travel: number;
     mode?: "orbit" | "pan" | "dolly";
   } | null>(null);
@@ -380,7 +429,7 @@ export function Viewport({ p }: { p: PanelProps }) {
       command.type === "navigate" &&
       last?.type === "navigate" &&
       last.mode === command.mode &&
-      last.height === command.height
+      last.height === command.height && last.view === command.view
     ) {
       last.dx = Number(last.dx) + Number(command.dx);
       last.dy = Number(last.dy) + Number(command.dy);
@@ -436,8 +485,11 @@ export function Viewport({ p }: { p: PanelProps }) {
   cancelRef.current = cancelGesture;
   function frameSelection() {
     const bounds = canvas.current?.getBoundingClientRect();
-    if (bounds && bounds.height > 0)
-      send({ type: "frame_selection", aspect: bounds.width / bounds.height });
+    if (!bounds || bounds.height <= 0 || layoutChanging) return;
+    const slot = four ? activePane : 0;
+    if (layout.views[slot] === "camera") return;
+    const pane = paneBounds(bounds, layout, slot);
+    send({ type: "frame_selection", aspect: pane.width / pane.height });
   }
   useEffect(() => {
     mounted.current = true;
@@ -511,15 +563,17 @@ export function Viewport({ p }: { p: PanelProps }) {
         dpr: devicePixelRatio,
         viewportHeight: innerHeight,
         visible: !document.hidden && r.width > 0 && r.height > 0,
+        views: layoutRef.current,
       };
       const signature = JSON.stringify(rect);
       if (signature === last) return;
-      if (last && activeToken.current) cancelRef.current();
+      if (last && (activeToken.current || gesture.current)) cancelRef.current();
       last = signature;
       void sendLayout(rect)
         .then(() => {
           if (disposed) return;
           document.documentElement.classList.add("gpu-embedded");
+          setPresentedLayout(JSON.stringify(rect.views));
           setReady(true);
           setError("");
         })
@@ -582,34 +636,138 @@ export function Viewport({ p }: { p: PanelProps }) {
   useEffect(() => {
     const node = canvas.current!;
     const wheel = (e: WheelEvent) => {
-      if (!ready || comparing) return;
+      if (!ready || comparing || layoutChanging ||
+        (e.target as HTMLElement).closest(".viewport-view-select")) return;
       e.preventDefault();
       if (activeToken.current) return;
+      const bounds = node.getBoundingClientRect();
+      const slot = paneAt(bounds, layout, e.clientX, e.clientY);
+      const view = layout.views[slot];
+      if (view === "camera" && !ipr?.active) return;
       node.focus();
-      const unit =
-        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? node.clientHeight : 1;
+      if (four) setActivePane(slot);
+      const height = paneBounds(bounds, layout, slot).height;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1;
       send({
         type: "navigate",
         mode: "dolly",
         dx: 0,
         dy: Math.max(-200, Math.min(200, e.deltaY * unit)) * 0.25,
-        height: node.clientHeight,
+        height,
+        view: ipr?.active ? "perspective" : view,
       });
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
-  }, [ready, comparing]);
+  }, [ready, comparing, layoutKey, layoutChanging, ipr?.active]);
   useEffect(() => {
     requestLayout.current();
   });
+  function finishDivider() {
+    const drag = dividerDrag.current;
+    dividerDrag.current = null;
+    if (drag?.handle.hasPointerCapture(drag.pointer)) drag.handle.releasePointerCapture(drag.pointer);
+    setSplitPreview(null);
+  }
+
+  function dividerValue(axis: 0 | 1, clientX: number, clientY: number, offset: number) {
+    const bounds = canvas.current?.getBoundingClientRect();
+    const size = axis === 0 ? bounds?.width : bounds?.height;
+    if (!bounds || !size) return layout.split[axis];
+    return clampSplit((axis === 0 ? clientX - bounds.left - offset : clientY - bounds.top - offset) / size);
+  }
+
+  function resizeDivider(axis: 0 | 1, value: number, commit: boolean) {
+    const next: ViewSplit = [...split];
+    next[axis] = clampSplit(value);
+    if (commit) {
+      changeViewport({ split: next });
+    } else setSplitPreview(next);
+  }
+
+  function divider(axis: 0 | 1) {
+    const vertical = axis === 0;
+    return (
+      <div
+        className={`viewport-divider viewport-divider-${vertical ? "vertical" : "horizontal"}`}
+        role="separator"
+        aria-label={p.t(vertical ? "viewportColumnSplit" : "viewportRowSplit")}
+        aria-orientation={vertical ? "vertical" : "horizontal"}
+        aria-valuemin={15}
+        aria-valuemax={85}
+        aria-valuenow={Math.round(layout.split[axis] * 100)}
+        tabIndex={0}
+        style={vertical ? { left: `${layout.split[0] * 100}%` } : { top: `${layout.split[1] * 100}%` }}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          if (event.button !== 0 || !event.isPrimary || dividerDrag.current || gesture.current) return;
+          const bounds = canvas.current?.getBoundingClientRect();
+          if (!bounds) return;
+          const offset = vertical
+            ? event.clientX - bounds.left - bounds.width * layout.split[0]
+            : event.clientY - bounds.top - bounds.height * layout.split[1];
+          dividerDrag.current = { pointer: event.pointerId, axis, handle: event.currentTarget, offset };
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          event.stopPropagation();
+          const drag = dividerDrag.current;
+          if (drag?.pointer === event.pointerId && drag.axis === axis) {
+            resizeDivider(axis, dividerValue(axis, event.clientX, event.clientY, drag.offset), false);
+          }
+        }}
+        onPointerUp={(event) => {
+          event.stopPropagation();
+          const drag = dividerDrag.current;
+          if (drag?.pointer !== event.pointerId) return;
+          const value = dividerValue(axis, event.clientX, event.clientY, drag.offset);
+          if (Math.abs(value - split[axis]) > 0.0001) resizeDivider(axis, value, true);
+          finishDivider();
+        }}
+        onPointerCancel={(event) => {
+          event.stopPropagation();
+          if (dividerDrag.current?.pointer === event.pointerId) finishDivider();
+        }}
+        onLostPointerCapture={(event) => {
+          event.stopPropagation();
+          if (dividerDrag.current?.pointer === event.pointerId) finishDivider();
+        }}
+        onBlur={() => { if (dividerDrag.current?.axis === axis) finishDivider(); }}
+        onKeyDown={(event) => {
+          const backward = vertical ? "ArrowLeft" : "ArrowUp";
+          const forward = vertical ? "ArrowRight" : "ArrowDown";
+          if (event.key === "Escape" && dividerDrag.current) finishDivider();
+          else if (event.key === backward || event.key === forward) {
+            if (!dividerDrag.current) {
+              resizeDivider(axis, split[axis] + (event.key === backward ? -0.025 : 0.025), true);
+            }
+          } else return;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+      />
+    );
+  }
+
   const display = ipr?.display ?? defaultDisplay;
   return (
     <>
       <div className="viewport-toolbar">
         <IconButton
+          icon={Grid2X2}
+          label={p.t(four ? "viewportSingle" : "viewportFour")}
+          aria-pressed={four}
+          disabled={comparing || !!ipr?.active || iprBusy || layoutChanging || dragging || !!splitPreview || p.s.dragging}
+          onClick={() => {
+            changeViewport(four ? { four: false, single: quad[activePane] } : { four: true });
+          }}
+        />
+        <IconButton
           icon={Scan}
           label={`${p.t("frameSelected")} (F)`}
-          disabled={!ready || p.s.document.selected === null}
+          disabled={!ready || layoutChanging || p.s.document.selected === null || layout.views[four ? activePane : 0] === "camera"}
           onClick={frameSelection}
         />
         <IconButton
@@ -706,7 +864,7 @@ export function Viewport({ p }: { p: PanelProps }) {
           icon={ipr?.active ? Square : Play}
           label={p.t(ipr?.active ? "iprStop" : "iprStart")}
           aria-pressed={ipr?.active ?? false}
-          disabled={comparing || !ready || iprBusy || p.s.dragging}
+          disabled={comparing || !ready || (!supportsIpr && !ipr?.active) || layoutChanging || iprBusy || p.s.dragging}
           onClick={() => void toggleIpr()}
         />
         <IconButton
@@ -773,6 +931,7 @@ export function Viewport({ p }: { p: PanelProps }) {
         {!!history?.entries.length && <span title={p.t("historySnapshot")}>{history.entries.length}</span>}
         {historyError && <InfoTip label={p.t("historyCompare")} text={historyError} />}
         <span>{p.t(ready ? "embedded" : "notConnected")}</span>
+        {viewportPreferenceError && <InfoTip label={p.t("viewportError")} text={viewportPreferenceError} />}
         <InfoTip label={p.t("info")} text={p.t("viewportHelp")} />
       </div>
       {history?.comparison && <HistoryControls history={history} busy={historyBusy} t={p.t} act={(action) => void actHistory(action)} />}
@@ -832,23 +991,29 @@ export function Viewport({ p }: { p: PanelProps }) {
           }
         }}
         onPointerDown={(e) => {
-          if (!ready || comparing || gesture.current || (!e.altKey && (e.button !== 0 || ipr?.active)))
-            return;
+          if ((e.target as HTMLElement).closest(".viewport-view-select") ||
+              !ready || comparing || layoutChanging || gesture.current ||
+              (!e.altKey && (e.button !== 0 || ipr?.active))) return;
+          const canvasBounds = e.currentTarget.getBoundingClientRect();
+          const slot = paneAt(canvasBounds, layout, e.clientX, e.clientY);
+          const view = ipr?.active ? "perspective" : layout.views[slot];
+          if (view === "camera" && e.altKey) return;
+          const bounds = paneBounds(canvasBounds, layout, slot);
+          if (four) setActivePane(slot);
           e.preventDefault();
           e.currentTarget.focus();
           e.currentTarget.setPointerCapture(e.pointerId);
           const mode = e.altKey
             ? e.button === 0
-              ? "orbit"
+              ? view === "perspective" ? "orbit" : "pan"
               : e.button === 1
                 ? "pan"
                 : e.button === 2
                   ? "dolly"
                   : undefined
             : undefined;
-          const bounds = e.currentTarget.getBoundingClientRect();
           const token =
-            !mode && p.s.tool !== "select" ? crypto.randomUUID() : undefined;
+            !mode && view === "perspective" && p.s.tool !== "select" ? crypto.randomUUID() : undefined;
           if (token) {
             activeToken.current = token;
             send({
@@ -870,6 +1035,9 @@ export function Viewport({ p }: { p: PanelProps }) {
             token,
             left: bounds.left,
             top: bounds.top,
+            width: bounds.width,
+            height: bounds.height,
+            view,
             travel: 0,
             mode,
           };
@@ -897,7 +1065,8 @@ export function Viewport({ p }: { p: PanelProps }) {
               mode: g.mode,
               dx,
               dy,
-              height: e.currentTarget.clientHeight,
+              height: g.height,
+              view: g.view,
             });
         }}
         onPointerUp={(e) => {
@@ -915,12 +1084,12 @@ export function Viewport({ p }: { p: PanelProps }) {
             send({ type: "transform_end", token: g.token, cancel: false });
           }
           if (!g.token && !g.mode && g.travel < 4) {
-            const r = e.currentTarget.getBoundingClientRect();
             send({
               type: "viewport_pick",
-              x: ((e.clientX - r.left) / r.width) * 2 - 1,
-              y: 1 - ((e.clientY - r.top) / r.height) * 2,
-              aspect: r.width / r.height,
+              x: ((e.clientX - g.left) / g.width) * 2 - 1,
+              y: 1 - ((e.clientY - g.top) / g.height) * 2,
+              aspect: g.width / g.height,
+              view: g.view,
             });
           }
           gesture.current = null;
@@ -932,6 +1101,40 @@ export function Viewport({ p }: { p: PanelProps }) {
         }}
         onPointerCancel={cancelGesture}
       >
+        {!ipr?.active && !comparing && (
+          <div className={`viewport-panes${four ? " viewport-panes-four" : ""}`}
+            style={four ? {
+              gridTemplateColumns: `minmax(0, ${layout.split[0]}fr) minmax(0, ${1 - layout.split[0]}fr)`,
+              gridTemplateRows: `minmax(0, ${layout.split[1]}fr) minmax(0, ${1 - layout.split[1]}fr)`,
+            } : undefined}>
+            {layout.views.slice(0, four ? 4 : 1).map((kind, slot) => (
+              <div className="viewport-pane" key={slot} data-active={four && slot === activePane}>
+                <select
+                  className="viewport-view-select"
+                  aria-label={`${p.t("viewportView")} ${slot + 1}`}
+                  value={kind}
+                  disabled={dragging || p.s.dragging || layoutChanging || iprBusy}
+                  onChange={(event) => {
+                    const next = event.currentTarget.value as ViewKind;
+                    if (four) {
+                      setActivePane(slot);
+                      const updated: ViewKinds = [...quad];
+                      updated[slot] = next;
+                      changeViewport({ quad: updated });
+                    } else changeViewport({ single: next });
+                  }}
+                >
+                  {(Object.keys(viewportLabels) as ViewKind[]).map((mode) => (
+                    <option value={mode} key={mode} disabled={mode === "camera" && !p.s.render_camera}>
+                      {p.t(viewportLabels[mode])}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+        )}
+        {four && !ipr?.active && !comparing && <>{divider(0)}{divider(1)}</>}
         {selectingRegion && ipr?.active && ipr.size && (
           <RegionPicker size={ipr.size} label={p.t("iprRegionDrag")}
             cancel={() => setSelectingRegion(false)} commit={(region) => void setRegion(region)} />

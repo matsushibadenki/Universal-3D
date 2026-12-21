@@ -312,7 +312,7 @@ impl RenderScene {
             .document
             .objects
             .iter()
-            .filter(|object| object.evaluated_visibility())
+            .filter(|object| editor.document.object_visible(object))
         {
             for index in 0..=usize::from(object.evaluated_mirror()) {
                 let geometry = editor.document.evaluated_mesh(object).map_or_else(

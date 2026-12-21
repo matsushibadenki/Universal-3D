@@ -12,6 +12,13 @@ export type SceneObject = {
   mirror: boolean;
   modifiers?: Modifier[];
 };
+export type OutlinerItem = { kind: "object" | "folder"; id: number };
+export type OutlinerEntry = {
+  item: OutlinerItem;
+  parent: number | null;
+  name?: string;
+  hidden?: boolean;
+};
 export type Snapshot = {
   revision: number;
   render_configuration_revision: number;
@@ -19,6 +26,7 @@ export type Snapshot = {
     version: number;
     objects: SceneObject[];
     selected: number | null;
+    outliner?: OutlinerEntry[];
   };
   can_undo: boolean;
   can_redo: boolean;
@@ -26,6 +34,7 @@ export type Snapshot = {
   filename: string;
   floating: string[];
   viewport: boolean;
+  render_camera: boolean;
   frame: number;
   camera: number[];
   tool: "select" | "move" | "rotate" | "scale";
@@ -68,6 +77,7 @@ export const preview: Snapshot = {
   filename: "Untitled.u3d",
   floating: [],
   viewport: false,
+  render_camera: false,
   frame: 1,
   camera: [0.7, 0.45, 7],
   tool: "select",
@@ -88,5 +98,6 @@ export type EditorChange = Omit<Snapshot, "document"> & {
   base_revision: number;
   patches: { start: number; remove: number; objects: SceneObject[] }[];
   reset: Snapshot["document"] | null;
+  outliner?: OutlinerEntry[];
   selected: number | null;
 };
