@@ -42,6 +42,8 @@ struct State {
     viewport_visible: AtomicBool,
     usd_busy: AtomicBool,
     file_busy: AtomicBool,
+    cpu_busy: AtomicBool,
+    cpu_cancel: AtomicBool,
     recovery: Mutex<persistence::RecoveryService>,
     load_tasks: load_task::Tasks,
 }
@@ -478,6 +480,12 @@ async fn compare_gpu_render_reference(
     samples: Option<u32>,
     instanced: Option<bool>,
     area_metal: Option<bool>,
+    glass: Option<bool>,
+    frost: Option<f32>,
+    caustics: Option<bool>,
+    environment_only: Option<bool>,
+    clear_coat: Option<bool>,
+    layered: Option<bool>,
     environment_hdr: Option<bool>,
     indirect: Option<bool>,
     adaptive_reference_samples: Option<u32>,
@@ -501,11 +509,23 @@ async fn compare_gpu_render_reference(
         } else {
             samples
         };
+        let environment_only = environment_only.unwrap_or(false);
+        if environment_only && environment_hdr == Some(false) {
+            return Err("environmentOnly requires HDR lighting".into());
+        }
+        let caustics = caustics.or(environment_only.then_some(true));
+        let frost = frost.or(caustics.map(|_| 0.));
         pollster::block_on(render_reference::compare(
             samples,
             instanced.unwrap_or(false),
             area_metal.unwrap_or(false),
-            environment_hdr.unwrap_or(false),
+            glass.unwrap_or(false) || frost.is_some(),
+            frost,
+            caustics,
+            environment_only,
+            clear_coat.unwrap_or(false),
+            layered.unwrap_or(false),
+            environment_hdr.unwrap_or(glass.unwrap_or(false) || frost.is_some()),
             indirect.unwrap_or(false),
             adaptive_reference_samples,
             denoise_reference_samples,
@@ -654,6 +674,72 @@ fn poll_viewport_ipr(
     } else {
         Ok(status)
     }
+}
+
+#[tauri::command]
+fn cancel_cpu_render(state: tauri::State<State>) {
+    state.cpu_cancel.store(true, Ordering::Release);
+}
+
+#[tauri::command]
+async fn render_cpu_hdr(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, State>,
+) -> Result<Option<ipr::Exported>, String> {
+    let _job = persistence::FileOperation::begin(&state.cpu_busy)?;
+    state.cpu_cancel.store(false, Ordering::Release);
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .add_filter("Radiance HDR", &["hdr"])
+        .set_file_name("cpu-render.hdr")
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let path = file.path().to_owned();
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("hdr"))
+    {
+        return Err("Choose .hdr / .hdrを指定してください / 请选择 .hdr".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<State>();
+        let (scene, stamp, camera) = {
+            let editor = state.editor.lock().map_err(|e| e.to_string())?;
+            editor.ensure_not_dragging()?;
+            (
+                render_scene::RenderScene::capture(&editor),
+                editor.stamp(),
+                render_scene::RenderScene::ipr_camera(&editor),
+            )
+        };
+        let (info, pixels) = scene.render_cpu(camera.clone(), &state.cpu_cancel)?;
+        let _file = persistence::FileOperation::begin(&state.file_busy)?;
+        let guard = persistence::atomic_write_checked(
+            &path,
+            persistence::MAX_FILE,
+            |writer| {
+                image::codecs::hdr::HdrEncoder::new(writer)
+                    .encode(&pixels, info.width as usize, info.height as usize)
+                    .map_err(|e| e.to_string())
+            },
+            |_| {
+                let editor = state.editor.lock().map_err(|e| e.to_string())?;
+                editor.ensure_unchanged(stamp)?;
+                if state.cpu_cancel.load(Ordering::Acquire)
+                    || camera != render_scene::RenderScene::ipr_camera(&editor)
+                {
+                    return Err(ipr::STALE_EXPORT.into());
+                }
+                Ok(editor)
+            },
+        )?;
+        drop(guard);
+        Ok(Some(info))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -1315,6 +1401,8 @@ fn main() {
             workspace_write: Mutex::new(()),
             usd_busy: AtomicBool::new(false),
             file_busy: AtomicBool::new(false),
+            cpu_busy: AtomicBool::new(false),
+            cpu_cancel: AtomicBool::new(false),
             recovery: Mutex::new(persistence::RecoveryService::pending()),
             load_tasks: load_task::Tasks::default(),
             viewport_visible: AtomicBool::new(true),
@@ -1346,6 +1434,8 @@ fn main() {
             poll_viewport_ipr,
             update_render_history,
             export_viewport_ipr,
+            render_cpu_hdr,
+            cancel_cpu_render,
             get_snap_diagnostics,
             trim_snap_cache,
             set_snap_cache_budget,
@@ -1453,6 +1543,8 @@ mod sync_tests {
             viewport_visible: AtomicBool::new(true),
             usd_busy: AtomicBool::new(false),
             file_busy: AtomicBool::new(false),
+            cpu_busy: AtomicBool::new(false),
+            cpu_cancel: AtomicBool::new(false),
             recovery: Mutex::new(persistence::RecoveryService::default()),
             load_tasks: load_task::Tasks::default(),
         }

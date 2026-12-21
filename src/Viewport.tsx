@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles, Crop, X, Camera, History } from "lucide-react";
+import { Cpu, Monitor, Scan, RotateCcw, Magnet, Play, Square, Save, Sparkles, Crop, X, Camera, History } from "lucide-react";
 import { HistoryControls, type HistoryAction, type RenderHistory } from "./RenderHistoryControls";
 import { desktop } from "./store";
 import { cancelCurrentLoad } from "./LoadProgress";
@@ -171,6 +171,7 @@ export function Viewport({ p }: { p: PanelProps }) {
   const [ready, setReady] = useState(false);
   const [ipr, setIpr] = useState<IprStatus | null>(null);
   const [iprBusy, setIprBusy] = useState(false);
+  const [cpuRendering, setCpuRendering] = useState(false);
   const [exportingIpr, setExportingIpr] = useState(false);
   const [iprExport, setIprExport] = useState<IprExport | null>(null);
   const [iprExportError, setIprExportError] = useState("");
@@ -290,16 +291,17 @@ export function Viewport({ p }: { p: PanelProps }) {
     }
   }
 
-  async function exportIpr() {
-    setExportingIpr(true);
+  async function exportIpr(cpu = false) {
+    const setBusy = cpu ? setCpuRendering : setExportingIpr;
+    setBusy(true);
     setIprExport(null);
     setIprExportError("");
     try {
-      setIprExport(await invoke<IprExport | null>("export_viewport_ipr"));
+      setIprExport(await invoke<IprExport | null>(cpu ? "render_cpu_hdr" : "export_viewport_ipr"));
     } catch (failure) {
       setIprExportError(String(failure));
     } finally {
-      setExportingIpr(false);
+      setBusy(false);
     }
   }
 
@@ -740,9 +742,21 @@ export function Viewport({ p }: { p: PanelProps }) {
         )}
         {ipr?.active && <span title={p.t("iprPasses")}>{ipr.samples}/{ipr.total}</span>}
         <IconButton
+          icon={cpuRendering ? Square : Cpu}
+          label={p.t(cpuRendering ? "cpuCancel" : "cpuRender")}
+          disabled={!desktop || exportingIpr || (!cpuRendering && p.s.dragging)}
+          onClick={() => {
+            if (cpuRendering) {
+              void invoke("cancel_cpu_render").catch((error) => setIprExportError(String(error)));
+            } else {
+              void exportIpr(true);
+            }
+          }}
+        />
+        <IconButton
           icon={Save}
           label={p.t(exportingIpr ? "iprExporting" : "iprExport")}
-          disabled={comparing || !ready || !ipr?.active || ipr.samples === 0 || exportingIpr || iprBusy || p.s.dragging}
+          disabled={comparing || !ready || !ipr?.active || ipr.samples === 0 || exportingIpr || cpuRendering || iprBusy || p.s.dragging}
           onClick={() => void exportIpr()}
         />
         {iprExport && <span role="status" title={`${iprExport.width} × ${iprExport.height} · ${iprExport.min_pixel_samples}–${iprExport.max_pixel_samples} ${p.t("iprSamples")}`}>

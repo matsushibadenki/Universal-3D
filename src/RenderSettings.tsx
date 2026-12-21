@@ -5,7 +5,19 @@ import type { Language } from "./i18n";
 import type { SceneObject } from "./types";
 
 type Vec3 = [number, number, number];
-type Material = { base_color: Vec3; roughness: number; metallic: number };
+type Material = {
+  clear_coat: number;
+  coat_roughness: number;
+  layer_weight: number;
+  layer_color: Vec3;
+  layer_roughness: number;
+  base_color: Vec3;
+  roughness: number;
+  metallic: number;
+  transmission: number;
+  frost: number;
+  ior: number;
+};
 type Light = {
   position: Vec3;
   color: Vec3;
@@ -30,6 +42,7 @@ type Configuration = {
     height: number;
     samples: number;
     adaptive_sampling?: boolean;
+    caustics?: boolean;
     camera_id: number | null;
     meters_per_unit: number;
   };
@@ -56,6 +69,7 @@ const labels = {
     height: "Height",
     samples: "Samples",
     adaptiveSampling: "Adaptive sampling",
+    caustics: "Glass caustics",
     units: "Meters per unit",
     active: "Render camera",
     none: "None",
@@ -65,6 +79,14 @@ const labels = {
     fov: "Vertical FOV (°)",
     power: "Power (W)",
     roughness: "Roughness",
+    clear_coat: "Clear coat",
+    coat_roughness: "Coat roughness",
+    layer_weight: "Layer weight",
+    layer_color: "Layer color",
+    layer_roughness: "Layer roughness",
+    transmission: "Transmission",
+    frost: "Frost",
+    ior: "IOR",
     metallic: "Metallic",
     assignment: "Material assignment",
     add: "Add",
@@ -93,6 +115,7 @@ const labels = {
     height: "高さ",
     samples: "サンプル数",
     adaptiveSampling: "適応サンプリング",
+    caustics: "ガラスのコースティクス",
     units: "1単位あたりのメートル",
     active: "レンダーカメラ",
     none: "なし",
@@ -102,6 +125,14 @@ const labels = {
     fov: "垂直画角 (°)",
     power: "出力 (W)",
     roughness: "粗さ",
+    clear_coat: "クリアコート",
+    coat_roughness: "コートの粗さ",
+    layer_weight: "中間層の強度",
+    layer_color: "中間層の色",
+    layer_roughness: "中間層の粗さ",
+    transmission: "透過率",
+    frost: "曇り度",
+    ior: "屈折率",
     metallic: "金属度",
     assignment: "材質の割り当て",
     add: "追加",
@@ -130,6 +161,7 @@ const labels = {
     height: "高度",
     samples: "采样数",
     adaptiveSampling: "自适应采样",
+    caustics: "玻璃焦散",
     units: "每单位米数",
     active: "渲染相机",
     none: "无",
@@ -139,6 +171,14 @@ const labels = {
     fov: "垂直视场角 (°)",
     power: "功率 (W)",
     roughness: "粗糙度",
+    clear_coat: "清漆强度",
+    coat_roughness: "清漆粗糙度",
+    layer_weight: "中间层强度",
+    layer_color: "中间层颜色",
+    layer_roughness: "中间层粗糙度",
+    transmission: "透射率",
+    frost: "磨砂度",
+    ior: "折射率",
     metallic: "金属度",
     assignment: "材质分配",
     add: "添加",
@@ -151,7 +191,19 @@ const labels = {
 } as const;
 
 const defaults: { [K in Bucket]: Configuration[K][string] } = {
-  materials: { base_color: [0.8, 0.8, 0.8], roughness: 0.5, metallic: 0 },
+  materials: {
+    clear_coat: 0,
+    coat_roughness: 0.2,
+    layer_weight: 0,
+    layer_color: [0.8, 0.45, 0.18],
+    layer_roughness: 0.4,
+    base_color: [0.8, 0.8, 0.8],
+    roughness: 0.5,
+    metallic: 0,
+    transmission: 0,
+    frost: 0,
+    ior: 1.5,
+  },
   lights: { position: [0, 2, 3], color: [1, 1, 1], power_watts: 100 },
   cameras: { position: [0, 0, 4], target: [0, 0, 0], vertical_fov_degrees: 45 },
 };
@@ -422,6 +474,19 @@ export function RenderSettings({
                 {t.adaptiveSampling}
               </label>
               <label>
+                <input
+                  type="checkbox"
+                  checked={draft.settings.caustics ?? false}
+                  onChange={(event) => {
+                    const checked = event.currentTarget.checked;
+                    update((next) => {
+                      next.settings.caustics = checked;
+                    });
+                  }}
+                />
+                {t.caustics}
+              </label>
+              <label>
                 {t.active}
                 <select
                   value={draft.settings.camera_id ?? ""}
@@ -541,7 +606,19 @@ export function RenderSettings({
                         }
                       />
                       <div className="render-fields">
-                        {(["roughness", "metallic"] as const).map((field) => (
+                        {(
+                          [
+                            "roughness",
+                            "metallic",
+                            "transmission",
+                            "ior",
+                            "frost",
+                            "layer_weight",
+                            "layer_roughness",
+                            "clear_coat",
+                            "coat_roughness",
+                          ] as const
+                        ).map((field) => (
                           <Numeric
                             key={field}
                             name={t[field]}
@@ -554,6 +631,16 @@ export function RenderSettings({
                           />
                         ))}
                       </div>
+                      <Vector
+                        name={t.layer_color}
+                        axes={rgb}
+                        value={draft.materials[id].layer_color}
+                        change={(value) =>
+                          update((next) => {
+                            next.materials[id].layer_color = value;
+                          })
+                        }
+                      />
                     </>
                   )}
                   {tab === "lights" && (

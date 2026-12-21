@@ -40,3 +40,6 @@ Desktop.ini
 # Optional official OpenUSD runtime and Python caches
 /.usd-runtime/
 __pycache__/
+
+# prisma render参考用
+prisma-render/

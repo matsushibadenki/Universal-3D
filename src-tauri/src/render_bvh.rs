@@ -56,6 +56,9 @@ pub struct Node {
 pub struct Instance {
     inverse: [[f32; 4]; 3],
     material: [f32; 4],
+    optics: [f32; 4],
+    layer: [f32; 4],
+    layer_roughness: [f32; 4],
     span: [u32; 4], // root and exclusive end
 }
 
@@ -76,7 +79,17 @@ struct Shape {
 
 impl Acceleration {
     pub fn build<'a>(
-        inputs: impl Iterator<Item = (&'a [Face], Matrix, [f32; 4], f32)>,
+        inputs: impl Iterator<
+            Item = (
+                &'a [Face],
+                Matrix,
+                [f32; 4],
+                f32,
+                [f32; 4],
+                [f32; 4],
+                [f32; 2],
+            ),
+        >,
     ) -> Result<Self, String> {
         let inputs: Vec<_> = inputs.collect();
         if inputs.is_empty() {
@@ -96,7 +109,7 @@ impl Acceleration {
         // Reserve the contiguous prefix for the top-level tree.
         output.nodes.resize(inputs.len() * 2 - 1, Node::zeroed());
         output.scene_end = output.nodes.len() as u32;
-        for (faces, matrix, material, roughness) in inputs {
+        for (faces, matrix, material, roughness, optics, layer, widths) in inputs {
             let key = faces.as_ptr() as usize;
             if let std::collections::hash_map::Entry::Vacant(entry) = shapes.entry(key) {
                 if faces.is_empty() || output.triangles.len() + faces.len() > 100_000 {
@@ -127,6 +140,9 @@ impl Acceleration {
             output.instances.push(Instance {
                 inverse: inverse_rows(matrix)?,
                 material,
+                optics,
+                layer,
+                layer_roughness: [widths[0], widths[1], 0., 0.],
                 span: [shape.start, shape.end, roughness.to_bits(), 0],
             });
         }
@@ -199,4 +215,59 @@ fn inverse_rows(matrix: Matrix) -> Result<[[f32; 4]; 3], String> {
         return Err("GPU reference transform exceeds numeric limits".into());
     }
     Ok(inverse)
+}
+
+pub(crate) struct CpuTree {
+    nodes: Vec<Node>,
+    faces: Vec<(Face, Option<u32>)>,
+}
+
+impl CpuTree {
+    pub fn new(faces: Vec<(Face, Option<u32>)>) -> Self {
+        let mut leaves: Vec<_> = faces
+            .iter()
+            .enumerate()
+            .map(|(index, (face, _))| (Bounds::points(*face), index as u32))
+            .collect();
+        let mut nodes = Vec::with_capacity(faces.len() * 2);
+        if !leaves.is_empty() {
+            build(&mut leaves, &mut nodes);
+        }
+        Self { nodes, faces }
+    }
+
+    pub fn trace(
+        &self,
+        origin: Point,
+        direction: Point,
+        mut limit: f32,
+        mut intersect: impl FnMut(Face, Option<u32>) -> f32,
+    ) {
+        let mut cursor = 0;
+        while let Some(node) = self.nodes.get(cursor) {
+            let mut near = 0f32;
+            let mut far = limit;
+            let overlaps = (0..3).all(|axis| {
+                let low = node.min[axis] - origin[axis];
+                let high = node.max[axis] - origin[axis];
+                if direction[axis] == 0. {
+                    return low <= 0. && high >= 0.;
+                }
+                let a = low / direction[axis];
+                let b = high / direction[axis];
+                near = near.max(a.min(b));
+                far = far.min(a.max(b));
+                near <= far
+            });
+            if !overlaps {
+                cursor = node.links[0] as usize;
+                continue;
+            }
+            if node.links[2] != 0 {
+                let (face, material) = self.faces[node.links[1] as usize];
+                limit = intersect(face, material);
+            }
+            cursor += 1;
+        }
+    }
 }

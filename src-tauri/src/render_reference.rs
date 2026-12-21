@@ -10,6 +10,12 @@ pub struct Comparison {
     pub adapter: String,
     pub samples: u32,
     pub indirect: bool,
+    pub glass: bool,
+    pub frost: Option<f32>,
+    pub caustics: Option<bool>,
+    pub environment_only: bool,
+    pub clear_coat: bool,
+    pub layered: bool,
     pub bvh_nodes: usize,
     pub unique_shapes: usize,
     pub instances: usize,
@@ -102,6 +108,12 @@ pub async fn compare(
     samples: u32,
     instanced: bool,
     area_metal: bool,
+    glass: bool,
+    frost: Option<f32>,
+    caustics: Option<bool>,
+    environment_only: bool,
+    clear_coat: bool,
+    layered: bool,
     environment_hdr: bool,
     indirect: bool,
     adaptive_reference_samples: Option<u32>,
@@ -132,6 +144,12 @@ pub async fn compare(
         environment_hdr,
         indirect,
         light_groups,
+        glass,
+        frost,
+        caustics,
+        environment_only,
+        clear_coat,
+        layered,
     )?;
     let (acceleration, mut params, [width, height]) = scene.gpu_reference_inputs()?;
     params[75][2] = if use_guides { 1. } else { 0. };
@@ -436,6 +454,12 @@ pub async fn compare(
         adapter: adapter.get_info().name,
         samples,
         indirect,
+        glass,
+        frost,
+        caustics,
+        environment_only,
+        clear_coat,
+        layered,
         bvh_nodes: acceleration.nodes.len(),
         unique_shapes: acceleration.shape_count,
         instances: acceleration.instances.len(),
@@ -678,7 +702,7 @@ impl Frame {
     }
 }
 
-fn sample_offset(index: u32) -> [f32; 18] {
+pub(crate) fn sample_offset(index: u32) -> [f32; 18] {
     fn radical_inverse(mut index: u32, base: u32) -> f32 {
         let mut factor = 1. / base as f32;
         let mut fraction = 0.;
