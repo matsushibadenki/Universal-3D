@@ -4,6 +4,10 @@ ThreeXとの協調方針とエンジン境界は [docs/engine-coordination.md](d
 
 Tauri 2 + Rust + wgpuによる統合3D制作アプリの初期実装です。現段階は基本シーン編集ができるMVPであり、Maya・3ds Max相当の全機能はまだ備えていません。
 
+## スクリーンショット
+
+![Universal 3Dのダークモード。中央の4分割ビューポート、左のアウトライナ、右のチャネルボックス、下のタイムスライダ](docs/workspace-dark.jpg)
+
 ## 起動
 
 ```sh
