@@ -1,0 +1,86 @@
+{
+  "before": {
+    "sha2": "0.11.1",
+    "serde_json": "1.0.154"
+  },
+  "intermediate": {
+    "sha2": "0.11.3",
+    "serde_json": "1.0.154"
+  },
+  "after": {
+    "sha2": "0.11.3",
+    "serde_json": "1.0.157"
+  },
+  "fixture": {
+    "node": "f37f79fb-3480-4296-9635-b207afd61689",
+    "execute": {
+      "commitId": "e8c8b823-d3ec-43a6-935e-d840376706b2"
+    },
+    "result": {
+      "receiptId": "95912a82-116b-4917-b2c0-89b3f54462c4",
+      "result": {
+        "documentHash": "sha256:ede4e7f2df88276e2ad278aac17de3e0251196246b037de90fe41ff534d6afaa",
+        "summary": {
+          "documentId": "dbe4fd33-74cc-4130-ae5b-9305df1eab74",
+          "edges": 0,
+          "groups": 0,
+          "nodes": 1,
+          "revision": 1
+        }
+      },
+      "resultJson": "{\"documentHash\":\"sha256:ede4e7f2df88276e2ad278aac17de3e0251196246b037de90fe41ff534d6afaa\",\"summary\":{\"documentId\":\"dbe4fd33-74cc-4130-ae5b-9305df1eab74\",\"edges\":0,\"groups\":0,\"nodes\":1,\"revision\":1}}"
+    },
+    "receipt": {
+      "acx": "0.1",
+      "capability": "org.unge.graph.edit",
+      "cost": {
+        "amount": "0.00",
+        "currency": "USD"
+      },
+      "effects": [
+        "graph-document-mutation"
+      ],
+      "issuedAt": "2026-12-14T00:00:07.435984+00:00",
+      "provider": "urn:unge:session:84950bb7-895a-49f7-bca3-dcabad6bf176",
+      "receiptId": "95912a82-116b-4917-b2c0-89b3f54462c4",
+      "recovery": {
+        "condition": "unchanged revision and retained undo",
+        "expiresAt": 1797206527,
+        "reversible": true
+      },
+      "requestHash": "sha256:7d4f7833bc8b698f37be2e802ab5edd09b7eb90bc99ad27626da97c031d57f5e",
+      "resultHash": "sha256:021b17b8ca6ddde332c6beffe8376d0141a25f873a87882213177faea0aabf00",
+      "status": "succeeded"
+    },
+    "summary": {
+      "documentId": "dbe4fd33-74cc-4130-ae5b-9305df1eab74",
+      "edges": 0,
+      "groups": 0,
+      "nodes": 1,
+      "revision": 1
+    }
+  },
+  "seed": {
+    "schema_version": 1,
+    "engine_version": "0.1.0",
+    "plugin_versions": {},
+    "graph": {
+      "id": "dbe4fd33-74cc-4130-ae5b-9305df1eab74",
+      "name": "hash compatibility 日本語 简体中文",
+      "nodes": {},
+      "edges": {},
+      "groups": {}
+    },
+    "placement": {}
+  },
+  "script": "import importlib.util,json,sys,uuid,hashlib\nfrom pathlib import Path\nroot=Path('/Users/littlebuddha/Desktop/alias/UNGE');spec=importlib.util.spec_from_file_location('agent',root/'examples/acx-provider/agent.py');agent=importlib.util.module_from_spec(spec);spec.loader.exec_module(agent)\nfolder=Path('/private/tmp/unge1214-state');folder.mkdir(exist_ok=True)\noptions=['--document',str(folder/'seed.json'),'--state-log',str(folder/'state.jsonl'),'--journal',str(folder/'replay.jsonl')]\nbinary=Path(sys.argv[2]); capture=sys.argv[1]=='capture'\nif capture:\n (folder/'seed.json').write_text(json.dumps({'schema_version':1,'engine_version':'0.1.0','plugin_versions':{},'graph':{'id':str(uuid.uuid4()),'name':'hash compatibility 日本語 简体中文','nodes':{},'edges':{},'groups':{}},'placement':{}},ensure_ascii=False))\n client=agent.Agent(binary,extra_args=options)\n try:\n  before=client.call('observe',{'query':'summary'});node=str(uuid.uuid4())\n  intent={'kind':'edit','document_id':before['documentId'],'expected_revision':0,'operations':[{'kind':'create_node','id':node,'type_id':'math.number','properties':{'value':42},'rect':{'x':40,'y':40,'width':200,'height':100}}]}\n  pf=client.call('preflight',{'input':intent});bound={'preflightId':pf['preflightId'],'preflightDigest':pf['preflightDigest']};grant=client.call('authorize',bound);commit=client.call('commit',{**bound,'input':pf['input'],'authorization':grant['authorization']});execute={'commitId':commit['commitId']};result=client.call('execute',execute);receipt=client.call('receipt',{'receiptId':result['receiptId']});summary=client.call('observe',{'query':'summary'});assert(summary['nodes'],summary['revision'])==(1,1)\n  agent.Agent.verify_json(result['resultJson'],result['result'],receipt['resultHash']);assert client.call('execute',execute)==result\n  (folder/'expected.json').write_text(json.dumps(dict(node=node,execute=execute,result=result,receipt=receipt,summary=summary),ensure_ascii=False))\n finally:client.close()\n assert client.process.returncode==0\n print('Old sha2 provider: persistent node/revision 1/value 42, receipt/hash and repeated execute captured')\nelse:\n expected=json.loads((folder/'expected.json').read_text());hashes={n:hashlib.sha256((folder/n).read_bytes()).hexdigest() for n in ['state.jsonl','replay.jsonl']}\n for rotation in [False,True,False]:\n  client=agent.Agent(binary,extra_args=options+(['--rotate-session'] if rotation else []))\n  try:\n   assert client.call('observe',{'query':'summary'})==expected['summary']\n   for _ in range(3):\n    assert client.call('execute',expected['execute'])==expected['result']\n    assert client.call('receipt',{'receiptId':expected['result']['receiptId']})==expected['receipt']\n   assert client.call('observe',{'query':'node','id':expected['node']})['node']['node']['properties']['value']==42\n   agent.Agent.verify_json(expected['result']['resultJson'],expected['result']['result'],expected['receipt']['resultHash'])\n  finally:client.close()\n  assert client.process.returncode==0\n  if rotation is False and 'initial_verified' not in locals():\n   assert hashes=={n:hashlib.sha256((folder/n).read_bytes()).hexdigest() for n in hashes};initial_verified=True\n print('New sha2 provider: old state/journal verified, original Receipt/result bytes and hash equal, 9 repeated execute/receipt pairs across 3 restarts including rotation, node/revision/value unchanged, replay appended no edit')\n",
+  "stages": {
+    "capture_old": "Old sha2 provider: persistent node/revision 1/value 42, receipt/hash and repeated execute captured\n",
+    "sha2_only": "New sha2 provider: old state/journal verified, original Receipt/result bytes and hash equal, 9 repeated execute/receipt pairs across 3 restarts including rotation, node/revision/value unchanged, replay appended no edit\n",
+    "combined": "New sha2 provider: old state/journal verified, original Receipt/result bytes and hash equal, 9 repeated execute/receipt pairs across 3 restarts including rotation, node/revision/value unchanged, replay appended no edit\n",
+    "rollback_to_original": "New sha2 provider: old state/journal verified, original Receipt/result bytes and hash equal, 9 repeated execute/receipt pairs across 3 restarts including rotation, node/revision/value unchanged, replay appended no edit\n",
+    "forward_after_rollback": "New sha2 provider: old state/journal verified, original Receipt/result bytes and hash equal, 9 repeated execute/receipt pairs across 3 restarts including rotation, node/revision/value unchanged, replay appended no edit\n"
+  },
+  "result": "Original Receipt/result and SHA-256 hash preserved. 36 repeated execute/receipt pairs across 12 reopened providers including four rotations; nodes=1/revision=1/value=42. First no-rotation replay at each stage verified state/replay file hashes unchanged.",
+  "native_tauri": "Tauri restart: 1 node / revision 1 / value 42 / original receipt replay passed\n"
+}

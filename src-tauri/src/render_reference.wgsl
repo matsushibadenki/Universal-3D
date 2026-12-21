@@ -5,7 +5,9 @@ struct Hit {
     roughness: f32,
     optics: vec4<f32>,
     layer: vec4<f32>,
-    layer_roughness: vec2<f32>,
+    layer_roughness: vec3<f32>,
+    scattering: vec4<f32>,
+    instance: u32,
 }
 
 struct Node {
@@ -26,6 +28,7 @@ struct Instance {
     optics: vec4<f32>,
     layer: vec4<f32>,
     layer_roughness: vec4<f32>,
+    scattering: vec4<f32>,
     span: vec4<u32>,
 }
 
@@ -157,7 +160,7 @@ fn hit_instance(origin: vec3<f32>, direction: vec3<f32>, instance: Instance, lim
     let local_origin = vec3(dot(r0, o), dot(r1, o), dot(r2, o));
     // Preserve the world-space ray parameter under nonuniform scaling.
     let local_direction = vec3(dot(r0, d), dot(r1, d), dot(r2, d));
-    var result = Hit(limit, vec3(0.0), instance.material, bitcast<f32>(instance.span.z), instance.optics, instance.layer, instance.layer_roughness.xy);
+    var result = Hit(limit, vec3(0.0), instance.material, bitcast<f32>(instance.span.z), instance.optics, instance.layer, instance.layer_roughness.xyz, instance.scattering, 0u);
     var cursor = instance.span.x;
     while cursor < instance.span.y {
         let node = nodes[cursor];
@@ -191,7 +194,7 @@ fn hit_instance(origin: vec3<f32>, direction: vec3<f32>, instance: Instance, lim
 }
 
 fn hit(origin: vec3<f32>, direction: vec3<f32>, limit: f32) -> Hit {
-    var result = Hit(limit, vec3(0.0), vec4(0.0), 0.5, vec4(0.0, 1.0, 0.0, 0.0), vec4(0.0), vec2(0.0));
+    var result = Hit(limit, vec3(0.0), vec4(0.0), 0.5, vec4(0.0, 1.0, 0.0, 0.0), vec4(0.0), vec3(0.0), vec4(0.0), 0u);
     var cursor = 0u;
     while cursor < u32(params[6].z) {
         let node = nodes[cursor];
@@ -202,20 +205,32 @@ fn hit(origin: vec3<f32>, direction: vec3<f32>, limit: f32) -> Hit {
         cursor += 1u;
         if node.links.z == 0u { continue; }
         let candidate = hit_instance(origin, direction, instances[node.links.y], result.distance);
-        if candidate.distance < result.distance { result = candidate; }
+        if candidate.distance < result.distance {
+            result = candidate;
+            result.instance = node.links.y;
+        }
     }
     return result;
 }
 
-fn base_brdf(surface: Hit, view: vec3<f32>, light: vec3<f32>, material: vec4<f32>, width: f32) -> vec3<f32> {
+struct SurfaceResponse {
+    diffuse_scale: vec3<f32>,
+    reflection: bool,
+    exit_cosine: f32,
+}
+
+fn base_brdf(surface: Hit, view: vec3<f32>, light: vec3<f32>, material: vec4<f32>, width: f32,
+    response: SurfaceResponse,
+) -> vec3<f32> {
     let pi = 3.14159265;
     let color = material.rgb;
     let metallic = material.w;
-    let diffuse = color * (1.0 - metallic) / pi;
+    let diffuse = color * (1.0 - metallic) / pi * response.diffuse_scale;
+    if !response.reflection || metallic == 0.0 { return diffuse; }
     let nv = max(0.0, dot(surface.normal, view));
     let nl = max(0.0, dot(surface.normal, light));
     let sum = view + light;
-    if metallic == 0.0 || nv <= 0.0 || nl <= 0.0 || dot(sum, sum) <= 1e-12 {
+    if nv <= 0.0 || nl <= 0.0 || dot(sum, sum) <= 1e-12 {
         return diffuse;
     }
     let halfway = normalize(sum);
@@ -233,16 +248,24 @@ fn base_brdf(surface: Hit, view: vec3<f32>, light: vec3<f32>, material: vec4<f32
 }
 
 fn brdf(surface: Hit, view: vec3<f32>, light: vec3<f32>) -> vec3<f32> {
-    var result = base_brdf(surface, view, light, surface.material, surface.roughness);
+    return brdf_with(surface, view, light, surface_response(surface, view));
+}
+
+fn surface_response(surface: Hit, view: vec3<f32>) -> SurfaceResponse {
+    return SurfaceResponse(vec3(1.0), true, clamp(dot(surface.normal, view), 0.0, 1.0));
+}
+
+fn brdf_with(surface: Hit, view: vec3<f32>, light: vec3<f32>, response: SurfaceResponse) -> vec3<f32> {
+    var result = base_brdf(surface, view, light, surface.material, surface.roughness, response);
     if surface.layer.w == 0.0 && surface.optics.w == 0.0 { return result; }
     let incoming = 1.0 - pow(1.0 - clamp(dot(surface.normal, light), 0.0, 1.0), 5.0);
-    let outgoing = 1.0 - pow(1.0 - clamp(dot(surface.normal, view), 0.0, 1.0), 5.0);
+    let outgoing = 1.0 - pow(1.0 - response.exit_cosine, 5.0);
     // The lower layers lose Fresnel reflection on both crossings.
     for (var i = 0u; i < 2u; i++) {
         let layer = select(surface.layer, vec4(0.04, 0.04, 0.04, surface.optics.w), i == 1u);
         if layer.w == 0.0 { continue; }
         let width = select(surface.layer_roughness.y, surface.layer_roughness.x, i == 1u);
-        let reflection = base_brdf(surface, view, light, vec4(layer.rgb, 1.0), width);
+        let reflection = base_brdf(surface, view, light, vec4(layer.rgb, 1.0), width, response);
         let pass_factor = vec3(1.0) - layer.rgb;
         let through = pass_factor * pass_factor * (incoming * outgoing);
         result = result * (vec3(1.0 - layer.w) + layer.w * through) + layer.w * reflection;
@@ -278,7 +301,7 @@ fn shadow_transmission(start: vec3<f32>, direction: vec3<f32>, limit: f32) -> ve
 
 fn environment_contribution(
     surface: Hit, origin: vec3<f32>, view: vec3<f32>, toward: vec3<f32>,
-    light_pdf: f32, far: f32, path_seed: u32,
+    light_pdf: f32, far: f32, path_seed: u32, response: SurfaceResponse,
 ) -> vec3<f32> {
     let cosine = max(0.0, dot(surface.normal, toward));
     if cosine == 0.0 {
@@ -297,7 +320,7 @@ fn environment_contribution(
     } else {
         visibility = shadow_transmission(origin, toward, far);
     }
-    return weight * environment_sample(outgoing) * brdf(surface, view, toward) * visibility;
+    return weight * environment_sample(outgoing) * brdf_with(surface, view, toward, response) * visibility;
 }
 
 fn cosine_direction(normal: vec3<f32>, random: vec2<f32>) -> vec3<f32> {
@@ -313,7 +336,7 @@ fn cosine_direction(normal: vec3<f32>, random: vec2<f32>) -> vec3<f32> {
 // Four stratified light rays per sample, with the same cone PDF and
 // normalized disk density estimate as RenderScene::caustic.
 fn caustic(surface: Hit, position: vec3<f32>, view: vec3<f32>, light: vec3<f32>,
-    emitter: vec3<f32>, area: bool, toward: vec3<f32>, distance: f32, random: vec2<f32>) -> vec3<f32> {
+    emitter: vec3<f32>, area: bool, toward: vec3<f32>, distance: f32, random: vec2<f32>, response: SurfaceResponse) -> vec3<f32> {
     var result = vec3(0.0);
     let radius2 = 0.0025 * distance * distance;
     let axis = -toward;
@@ -331,14 +354,15 @@ fn caustic(surface: Hit, position: vec3<f32>, view: vec3<f32>, light: vec3<f32>,
         let falloff = 1.0 - dot(delta, delta) / radius2;
         if falloff <= 0.0 || abs(dot(delta, surface.normal)) > distance * 0.005 { continue; }
         let scale = 0.08 * angular * falloff / (radius2 * dot(axis, initial));
-        result += brdf(surface, view, -path.ray) * path.weight * scale;
+        result += brdf_with(surface, view, -path.ray, response) * path.weight * scale;
     }
     return result;
 }
 
-fn direct(
+fn direct_at(
     surface: Hit, position: vec3<f32>, view: vec3<f32>,
     light_random: vec2<f32>, cosine_random: vec2<f32>, environment_random: vec3<f32>, far: f32,
+    response: SurfaceResponse,
 ) -> Lighting {
     let origin = position + surface.normal * 1e-5;
     var result: Lighting;
@@ -365,7 +389,7 @@ fn direct(
             if cosine > 0.0 && angular > 0.0 {
                 var visibility = vec3(1.0);
                 if params[slot + 2u].w > 0.0 {
-                    let focused = caustic(surface, position, view, sample_position, emitter, area, toward, distance, cosine_random);
+                    let focused = caustic(surface, position, view, sample_position, emitter, area, toward, distance, cosine_random, response);
                     let power = light.w / (3.14159265 * params[0].w * params[0].w);
                     add_light(&result, focused * tint.rgb * power, u32(params[slot + 3u].w));
                     if hit(origin, toward, shadow_limit).distance < shadow_limit { continue; }
@@ -374,7 +398,7 @@ fn direct(
                 }
                 let meters = distance * params[0].w;
                 let weight = light.w * cosine * angular / (3.14159265 * max(meters * meters, 1e-12));
-                add_light(&result, brdf(surface, view, toward) * tint.rgb * weight * visibility, u32(params[slot + 3u].w));
+                add_light(&result, brdf_with(surface, view, toward, response) * tint.rgb * weight * visibility, u32(params[slot + 3u].w));
             }
         }
     }
@@ -383,11 +407,54 @@ fn direct(
         let seed = bitcast<u32>(light_random.x) ^ ((bits << 16u) | (bits >> 16u));
         let toward = cosine_direction(surface.normal, cosine_random);
         let size = vec2<u32>(params[4].yz);
-        add_light(&result, environment_contribution(surface, origin, view, toward, environment_pdf(toward, size), far, seed), u32(params[71].w));
+        add_light(&result, environment_contribution(surface, origin, view, toward, environment_pdf(toward, size), far, seed, response), u32(params[71].w));
         let sampled = environment_direction(size, environment_random);
-        add_light(&result, environment_contribution(surface, origin, view, sampled.xyz, sampled.w, far, seed ^ 0x85ebca6bu), u32(params[71].w));
+        add_light(&result, environment_contribution(surface, origin, view, sampled.xyz, sampled.w, far, seed ^ 0x85ebca6bu, response), u32(params[71].w));
     }
     return result;
+}
+
+fn direct(
+    surface: Hit, position: vec3<f32>, view: vec3<f32>, light_random: vec2<f32>,
+    cosine_random: vec2<f32>, environment_random: vec3<f32>, far: f32, path_seed: u32,
+) -> Lighting {
+    var response = surface_response(surface, view);
+    let strength = surface.scattering.w;
+    if strength <= 0.0 || surface.material.w >= 1.0 {
+        return direct_at(surface, position, view, light_random, cosine_random, environment_random, far, response);
+    }
+
+    // Same normalized disk profile as the CPU. Project back onto this instance.
+    var seed = path_seed;
+    let disk = 1.0 - sqrt(1.0 - glass_random(&seed));
+    let angle = glass_random(&seed);
+    let probe = cosine_direction(surface.normal, vec2(disk, angle));
+    let tangent = probe - surface.normal * dot(probe, surface.normal);
+    let radius = surface.layer_roughness.z;
+    let origin = (position + tangent * radius) + surface.normal * radius;
+    let hit_limit = 2.0 * radius;
+    let entry = hit(origin, -surface.normal, hit_limit);
+    var incident_surface = surface;
+    var incident_position = position;
+    if entry.distance < hit_limit && entry.instance == surface.instance
+        && dot(entry.normal, surface.normal) >= 0.5 {
+        incident_surface.normal = entry.normal;
+        incident_position = origin - surface.normal * entry.distance;
+    }
+
+    response.diffuse_scale = vec3(1.0 - strength);
+    var local = direct_at(surface, position, view, light_random, cosine_random, environment_random, far, response);
+    response.diffuse_scale = surface.scattering.rgb * strength;
+    response.reflection = false;
+    let scattered = direct_at(incident_surface, incident_position, view, light_random,
+        cosine_random, environment_random, far, response);
+    local.beauty += scattered.beauty;
+    if params[75].w > 0.0 {
+        for (var group = 0u; group < 4u; group++) {
+            local.groups[group] += scattered.groups[group];
+        }
+    }
+    return local;
 }
 
 fn glass_random(seed: ptr<function, u32>) -> f32 {
@@ -478,7 +545,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         add_light(&result, environment_sample(path.ray), u32(params[71].w));
     } else {
         let position = path.origin + surface.distance * path.ray;
-        result = direct(surface, position, -path.ray, params[5].xy, params[71].yz, params[72].xyz, far);
+        result = direct(surface, position, -path.ray, params[5].xy, params[71].yz, params[72].xyz, far, seed);
         if params[72].w > 0.0 {
             let bounce = cosine_direction(surface.normal, params[73].xy);
             let origin = position + surface.normal * 1e-5;
@@ -490,7 +557,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 let secondary_position = next.origin + secondary.distance * next.ray;
                 let incoming = direct(
                     secondary, secondary_position, -next.ray,
-                    params[73].zw, params[74].xy, vec3(params[74].zw, params[75].x), far,
+                    params[73].zw, params[74].xy, vec3(params[74].zw, params[75].x), far, seed ^ 0x85ebca6bu,
                 );
                 let response = next.weight * 3.14159265 * brdf(surface, -path.ray, bounce);
                 result.beauty += response * incoming.beauty;

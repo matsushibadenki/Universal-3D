@@ -1,0 +1,5396 @@
+{
+  "adapter": "Apple M4",
+  "arch": "aarch64",
+  "backend": "Metal",
+  "cases": [
+    {
+      "acquire": {
+        "max_ms": 3.46825,
+        "median_ms": 2.336541,
+        "min_ms": 2.218917,
+        "p95_ms": 3.468,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.9482500000000003,
+        "median_ms": 3.675666,
+        "min_ms": 2.463334,
+        "p95_ms": 3.8709170000000004,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 0.744125,
+        "median_ms": 0.690625,
+        "min_ms": 0.653,
+        "p95_ms": 0.7332919999999999,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.731333,
+        "surface": {
+          "acquire_ms": 1.111375,
+          "frame": {
+            "completed_frame_ms": 64.086125,
+            "completion_wait_ms": 9.664709,
+            "encode_submit_ms": 2.476291,
+            "gpu_pass_ms": 1.017,
+            "prepare_ms": 51.944708999999996
+          },
+          "present_call_ms": 0.037,
+          "total_ms": 65.258208
+        },
+        "total_ms": 66.00645800000001
+      },
+      "gpu_pass": {
+        "max_ms": 0.698375,
+        "median_ms": 0.678417,
+        "min_ms": 0.66875,
+        "p95_ms": 0.688875,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "en",
+      "prepare": {
+        "max_ms": 0.589917,
+        "median_ms": 0.5519999999999999,
+        "min_ms": 0.525125,
+        "p95_ms": 0.587,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.044375,
+        "median_ms": 0.032084,
+        "min_ms": 0.023791999999999997,
+        "p95_ms": 0.04375,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 3.4634169999999997,
+          "frame": {
+            "completed_frame_ms": 5.1871670000000005,
+            "completion_wait_ms": 3.9482500000000003,
+            "encode_submit_ms": 0.6785,
+            "gpu_pass_ms": 0.673041,
+            "prepare_ms": 0.56025
+          },
+          "present_call_ms": 0.04375,
+          "total_ms": 8.718250000000001
+        },
+        {
+          "acquire_ms": 2.307708,
+          "frame": {
+            "completed_frame_ms": 4.8634580000000005,
+            "completion_wait_ms": 3.634917,
+            "encode_submit_ms": 0.6760409999999999,
+            "gpu_pass_ms": 0.671292,
+            "prepare_ms": 0.552333
+          },
+          "present_call_ms": 0.023791999999999997,
+          "total_ms": 7.215291000000001
+        },
+        {
+          "acquire_ms": 2.307833,
+          "frame": {
+            "completed_frame_ms": 4.868208,
+            "completion_wait_ms": 3.674792,
+            "encode_submit_ms": 0.666416,
+            "gpu_pass_ms": 0.678083,
+            "prepare_ms": 0.526875
+          },
+          "present_call_ms": 0.032041,
+          "total_ms": 7.226875
+        },
+        {
+          "acquire_ms": 3.458083,
+          "frame": {
+            "completed_frame_ms": 4.775958,
+            "completion_wait_ms": 3.574084,
+            "encode_submit_ms": 0.6611250000000001,
+            "gpu_pass_ms": 0.674,
+            "prepare_ms": 0.5405829999999999
+          },
+          "present_call_ms": 0.028875,
+          "total_ms": 8.283624999999999
+        },
+        {
+          "acquire_ms": 2.3188750000000002,
+          "frame": {
+            "completed_frame_ms": 4.9036669999999996,
+            "completion_wait_ms": 3.7195,
+            "encode_submit_ms": 0.653375,
+            "gpu_pass_ms": 0.677,
+            "prepare_ms": 0.530667
+          },
+          "present_call_ms": 0.035625,
+          "total_ms": 7.27775
+        },
+        {
+          "acquire_ms": 3.468,
+          "frame": {
+            "completed_frame_ms": 4.932667,
+            "completion_wait_ms": 3.7315,
+            "encode_submit_ms": 0.665,
+            "gpu_pass_ms": 0.671125,
+            "prepare_ms": 0.535917
+          },
+          "present_call_ms": 0.032958,
+          "total_ms": 8.45525
+        },
+        {
+          "acquire_ms": 2.318167,
+          "frame": {
+            "completed_frame_ms": 4.949625,
+            "completion_wait_ms": 3.701458,
+            "encode_submit_ms": 0.697125,
+            "gpu_pass_ms": 0.6785,
+            "prepare_ms": 0.550875
+          },
+          "present_call_ms": 0.030957999999999996,
+          "total_ms": 7.318834
+        },
+        {
+          "acquire_ms": 2.3307919999999998,
+          "frame": {
+            "completed_frame_ms": 4.869,
+            "completion_wait_ms": 3.6033749999999998,
+            "encode_submit_ms": 0.699875,
+            "gpu_pass_ms": 0.681667,
+            "prepare_ms": 0.5655840000000001
+          },
+          "present_call_ms": 0.027667,
+          "total_ms": 7.24875
+        },
+        {
+          "acquire_ms": 3.457125,
+          "frame": {
+            "completed_frame_ms": 3.700125,
+            "completion_wait_ms": 2.463334,
+            "encode_submit_ms": 0.6875829999999999,
+            "gpu_pass_ms": 0.683208,
+            "prepare_ms": 0.548917
+          },
+          "present_call_ms": 0.029084000000000002,
+          "total_ms": 7.2068330000000005
+        },
+        {
+          "acquire_ms": 3.44925,
+          "frame": {
+            "completed_frame_ms": 4.9298340000000005,
+            "completion_wait_ms": 3.694292,
+            "encode_submit_ms": 0.706209,
+            "gpu_pass_ms": 0.676083,
+            "prepare_ms": 0.529042
+          },
+          "present_call_ms": 0.029958,
+          "total_ms": 8.429
+        },
+        {
+          "acquire_ms": 2.3396250000000003,
+          "frame": {
+            "completed_frame_ms": 5.181833,
+            "completion_wait_ms": 3.8709170000000004,
+            "encode_submit_ms": 0.730375,
+            "gpu_pass_ms": 0.66875,
+            "prepare_ms": 0.5803750000000001
+          },
+          "present_call_ms": 0.043084000000000004,
+          "total_ms": 7.587833000000001
+        },
+        {
+          "acquire_ms": 3.4632500000000004,
+          "frame": {
+            "completed_frame_ms": 4.975542,
+            "completion_wait_ms": 3.693833,
+            "encode_submit_ms": 0.710791,
+            "gpu_pass_ms": 0.680417,
+            "prepare_ms": 0.570792
+          },
+          "present_call_ms": 0.029209000000000002,
+          "total_ms": 8.490915999999999
+        },
+        {
+          "acquire_ms": 2.317792,
+          "frame": {
+            "completed_frame_ms": 4.939500000000001,
+            "completion_wait_ms": 3.675375,
+            "encode_submit_ms": 0.674041,
+            "gpu_pass_ms": 0.683375,
+            "prepare_ms": 0.589917
+          },
+          "present_call_ms": 0.033333,
+          "total_ms": 7.309167
+        },
+        {
+          "acquire_ms": 2.308167,
+          "frame": {
+            "completed_frame_ms": 4.886875,
+            "completion_wait_ms": 3.65875,
+            "encode_submit_ms": 0.682875,
+            "gpu_pass_ms": 0.678417,
+            "prepare_ms": 0.545041
+          },
+          "present_call_ms": 0.028167,
+          "total_ms": 7.245125
+        },
+        {
+          "acquire_ms": 3.452917,
+          "frame": {
+            "completed_frame_ms": 4.867709,
+            "completion_wait_ms": 3.673667,
+            "encode_submit_ms": 0.6675,
+            "gpu_pass_ms": 0.684291,
+            "prepare_ms": 0.526292
+          },
+          "present_call_ms": 0.038042,
+          "total_ms": 8.379584000000001
+        },
+        {
+          "acquire_ms": 2.3188340000000003,
+          "frame": {
+            "completed_frame_ms": 4.783957999999999,
+            "completion_wait_ms": 3.5482500000000003,
+            "encode_submit_ms": 0.6887920000000001,
+            "gpu_pass_ms": 0.677167,
+            "prepare_ms": 0.546667
+          },
+          "present_call_ms": 0.027375,
+          "total_ms": 7.149375
+        },
+        {
+          "acquire_ms": 3.4497500000000003,
+          "frame": {
+            "completed_frame_ms": 4.868583999999999,
+            "completion_wait_ms": 3.675666,
+            "encode_submit_ms": 0.667583,
+            "gpu_pass_ms": 0.673917,
+            "prepare_ms": 0.525125
+          },
+          "present_call_ms": 0.034666999999999996,
+          "total_ms": 8.373459
+        },
+        {
+          "acquire_ms": 2.291667,
+          "frame": {
+            "completed_frame_ms": 4.920084,
+            "completion_wait_ms": 3.6695830000000003,
+            "encode_submit_ms": 0.6955,
+            "gpu_pass_ms": 0.669209,
+            "prepare_ms": 0.554875
+          },
+          "present_call_ms": 0.031667,
+          "total_ms": 7.264542
+        },
+        {
+          "acquire_ms": 3.4482079999999997,
+          "frame": {
+            "completed_frame_ms": 4.9402919999999995,
+            "completion_wait_ms": 3.760208,
+            "encode_submit_ms": 0.653,
+            "gpu_pass_ms": 0.688458,
+            "prepare_ms": 0.526875
+          },
+          "present_call_ms": 0.032084,
+          "total_ms": 8.441916
+        },
+        {
+          "acquire_ms": 2.300084,
+          "frame": {
+            "completed_frame_ms": 4.969542000000001,
+            "completion_wait_ms": 3.675666,
+            "encode_submit_ms": 0.7178749999999999,
+            "gpu_pass_ms": 0.683417,
+            "prepare_ms": 0.575792
+          },
+          "present_call_ms": 0.030042000000000003,
+          "total_ms": 7.320667
+        },
+        {
+          "acquire_ms": 2.218917,
+          "frame": {
+            "completed_frame_ms": 4.907791,
+            "completion_wait_ms": 3.667417,
+            "encode_submit_ms": 0.690625,
+            "gpu_pass_ms": 0.676625,
+            "prepare_ms": 0.549625
+          },
+          "present_call_ms": 0.031958,
+          "total_ms": 7.178959000000001
+        },
+        {
+          "acquire_ms": 3.461208,
+          "frame": {
+            "completed_frame_ms": 4.944375,
+            "completion_wait_ms": 3.694208,
+            "encode_submit_ms": 0.6980419999999999,
+            "gpu_pass_ms": 0.672042,
+            "prepare_ms": 0.5519999999999999
+          },
+          "present_call_ms": 0.034875,
+          "total_ms": 8.461583
+        },
+        {
+          "acquire_ms": 2.336541,
+          "frame": {
+            "completed_frame_ms": 5.051542,
+            "completion_wait_ms": 3.73625,
+            "encode_submit_ms": 0.7332919999999999,
+            "gpu_pass_ms": 0.6735,
+            "prepare_ms": 0.5818340000000001
+          },
+          "present_call_ms": 0.044375,
+          "total_ms": 7.456125
+        },
+        {
+          "acquire_ms": 2.331417,
+          "frame": {
+            "completed_frame_ms": 4.867667,
+            "completion_wait_ms": 3.659292,
+            "encode_submit_ms": 0.6662089999999999,
+            "gpu_pass_ms": 0.688875,
+            "prepare_ms": 0.5420419999999999
+          },
+          "present_call_ms": 0.030583000000000003,
+          "total_ms": 7.251666999999999
+        },
+        {
+          "acquire_ms": 3.458167,
+          "frame": {
+            "completed_frame_ms": 4.846208,
+            "completion_wait_ms": 3.6335830000000002,
+            "encode_submit_ms": 0.669708,
+            "gpu_pass_ms": 0.681,
+            "prepare_ms": 0.542666
+          },
+          "present_call_ms": 0.027916,
+          "total_ms": 8.352708999999999
+        },
+        {
+          "acquire_ms": 2.330458,
+          "frame": {
+            "completed_frame_ms": 4.935125,
+            "completion_wait_ms": 3.653125,
+            "encode_submit_ms": 0.7042080000000001,
+            "gpu_pass_ms": 0.686875,
+            "prepare_ms": 0.577625
+          },
+          "present_call_ms": 0.035625,
+          "total_ms": 7.323333
+        },
+        {
+          "acquire_ms": 3.46825,
+          "frame": {
+            "completed_frame_ms": 5.065583,
+            "completion_wait_ms": 3.772792,
+            "encode_submit_ms": 0.714333,
+            "gpu_pass_ms": 0.671709,
+            "prepare_ms": 0.578291
+          },
+          "present_call_ms": 0.0365,
+          "total_ms": 8.592834
+        },
+        {
+          "acquire_ms": 2.346542,
+          "frame": {
+            "completed_frame_ms": 5.059667,
+            "completion_wait_ms": 3.7282919999999997,
+            "encode_submit_ms": 0.744125,
+            "gpu_pass_ms": 0.686625,
+            "prepare_ms": 0.587
+          },
+          "present_call_ms": 0.039833,
+          "total_ms": 7.470292
+        },
+        {
+          "acquire_ms": 2.333625,
+          "frame": {
+            "completed_frame_ms": 5.107041,
+            "completion_wait_ms": 3.804709,
+            "encode_submit_ms": 0.720708,
+            "gpu_pass_ms": 0.698375,
+            "prepare_ms": 0.581458
+          },
+          "present_call_ms": 0.036583,
+          "total_ms": 7.500375
+        },
+        {
+          "acquire_ms": 2.3045,
+          "frame": {
+            "completed_frame_ms": 4.962208,
+            "completion_wait_ms": 3.701709,
+            "encode_submit_ms": 0.698292,
+            "gpu_pass_ms": 0.686459,
+            "prepare_ms": 0.562042
+          },
+          "present_call_ms": 0.03275,
+          "total_ms": 7.321417
+        }
+      ],
+      "scene": {
+        "max_ms": 0.6160840000000001,
+        "median_ms": 0.59275,
+        "min_ms": 0.583542,
+        "p95_ms": 0.605958,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 9.304834,
+        "median_ms": 8.057125,
+        "min_ms": 7.7415,
+        "p95_ms": 9.187709,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.114166,
+        "median_ms": 0.081375,
+        "min_ms": 0.060417,
+        "p95_ms": 0.09895799999999999,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 7.595375,
+        "median_ms": 4.860791,
+        "min_ms": 4.734875000000001,
+        "p95_ms": 6.046791,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.632083,
+        "median_ms": 0.33087500000000003,
+        "min_ms": 0.290459,
+        "p95_ms": 0.51175,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 77.491,
+        "surface": {
+          "acquire_ms": 0.06674999999999999,
+          "frame": {
+            "completed_frame_ms": 6.752916,
+            "completion_wait_ms": 5.880209,
+            "encode_submit_ms": 0.290542,
+            "gpu_pass_ms": 2.661834,
+            "prepare_ms": 0.5820000000000001
+          },
+          "present_call_ms": 0.033457999999999995,
+          "total_ms": 6.871709
+        },
+        "total_ms": 84.36375
+      },
+      "gpu_pass": {
+        "max_ms": 3.010375,
+        "median_ms": 2.457125,
+        "min_ms": 2.449417,
+        "p95_ms": 2.9115,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "en",
+      "prepare": {
+        "max_ms": 0.922334,
+        "median_ms": 0.5892090000000001,
+        "min_ms": 0.488334,
+        "p95_ms": 0.8000830000000001,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.058375,
+        "median_ms": 0.032332999999999994,
+        "min_ms": 0.027583,
+        "p95_ms": 0.040292,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.064792,
+          "frame": {
+            "completed_frame_ms": 5.700458,
+            "completion_wait_ms": 4.878917,
+            "encode_submit_ms": 0.292083,
+            "gpu_pass_ms": 2.456875,
+            "prepare_ms": 0.529292
+          },
+          "present_call_ms": 0.031375,
+          "total_ms": 5.816916999999999
+        },
+        {
+          "acquire_ms": 0.08520900000000001,
+          "frame": {
+            "completed_frame_ms": 6.1002920000000005,
+            "completion_wait_ms": 4.900416,
+            "encode_submit_ms": 0.451083,
+            "gpu_pass_ms": 2.449417,
+            "prepare_ms": 0.748209
+          },
+          "present_call_ms": 0.039542,
+          "total_ms": 6.2509999999999994
+        },
+        {
+          "acquire_ms": 0.069542,
+          "frame": {
+            "completed_frame_ms": 5.635625,
+            "completion_wait_ms": 4.8215840000000005,
+            "encode_submit_ms": 0.3255,
+            "gpu_pass_ms": 2.453333,
+            "prepare_ms": 0.488334
+          },
+          "present_call_ms": 0.0335,
+          "total_ms": 5.758333
+        },
+        {
+          "acquire_ms": 0.060417,
+          "frame": {
+            "completed_frame_ms": 6.802167,
+            "completion_wait_ms": 5.992125,
+            "encode_submit_ms": 0.29875,
+            "gpu_pass_ms": 2.541833,
+            "prepare_ms": 0.5111669999999999
+          },
+          "present_call_ms": 0.033,
+          "total_ms": 6.913708
+        },
+        {
+          "acquire_ms": 0.07225,
+          "frame": {
+            "completed_frame_ms": 5.580291,
+            "completion_wait_ms": 4.738041999999999,
+            "encode_submit_ms": 0.330625,
+            "gpu_pass_ms": 2.457125,
+            "prepare_ms": 0.5115000000000001
+          },
+          "present_call_ms": 0.030083,
+          "total_ms": 5.702209
+        },
+        {
+          "acquire_ms": 0.085167,
+          "frame": {
+            "completed_frame_ms": 7.005334,
+            "completion_wait_ms": 6.046791,
+            "encode_submit_ms": 0.33087500000000003,
+            "gpu_pass_ms": 2.763292,
+            "prepare_ms": 0.627459
+          },
+          "present_call_ms": 0.040292,
+          "total_ms": 7.153042
+        },
+        {
+          "acquire_ms": 0.079833,
+          "frame": {
+            "completed_frame_ms": 6.002333,
+            "completion_wait_ms": 4.825583,
+            "encode_submit_ms": 0.632083,
+            "gpu_pass_ms": 2.455583,
+            "prepare_ms": 0.544291
+          },
+          "present_call_ms": 0.035292,
+          "total_ms": 6.139541
+        },
+        {
+          "acquire_ms": 0.088625,
+          "frame": {
+            "completed_frame_ms": 5.859083,
+            "completion_wait_ms": 4.833792,
+            "encode_submit_ms": 0.37316699999999997,
+            "gpu_pass_ms": 2.474916,
+            "prepare_ms": 0.651958
+          },
+          "present_call_ms": 0.030833000000000003,
+          "total_ms": 6.000458999999999
+        },
+        {
+          "acquire_ms": 0.089667,
+          "frame": {
+            "completed_frame_ms": 5.767834000000001,
+            "completion_wait_ms": 4.84825,
+            "encode_submit_ms": 0.327125,
+            "gpu_pass_ms": 2.454083,
+            "prepare_ms": 0.592292
+          },
+          "present_call_ms": 0.034708,
+          "total_ms": 5.914
+        },
+        {
+          "acquire_ms": 0.07037500000000001,
+          "frame": {
+            "completed_frame_ms": 5.774208000000001,
+            "completion_wait_ms": 4.859334,
+            "encode_submit_ms": 0.33129200000000003,
+            "gpu_pass_ms": 2.455792,
+            "prepare_ms": 0.583375
+          },
+          "present_call_ms": 0.031124999999999996,
+          "total_ms": 5.895499999999999
+        },
+        {
+          "acquire_ms": 0.07245800000000001,
+          "frame": {
+            "completed_frame_ms": 5.677333,
+            "completion_wait_ms": 4.790458,
+            "encode_submit_ms": 0.313292,
+            "gpu_pass_ms": 2.450792,
+            "prepare_ms": 0.573291
+          },
+          "present_call_ms": 0.027666,
+          "total_ms": 5.797458
+        },
+        {
+          "acquire_ms": 0.06195899999999999,
+          "frame": {
+            "completed_frame_ms": 6.747584,
+            "completion_wait_ms": 5.966333,
+            "encode_submit_ms": 0.290459,
+            "gpu_pass_ms": 2.8225,
+            "prepare_ms": 0.4904589999999999
+          },
+          "present_call_ms": 0.030708,
+          "total_ms": 6.859667
+        },
+        {
+          "acquire_ms": 0.088834,
+          "frame": {
+            "completed_frame_ms": 5.884582999999999,
+            "completion_wait_ms": 4.876333,
+            "encode_submit_ms": 0.416875,
+            "gpu_pass_ms": 2.465667,
+            "prepare_ms": 0.5912499999999999
+          },
+          "present_call_ms": 0.030667000000000003,
+          "total_ms": 6.029625
+        },
+        {
+          "acquire_ms": 0.091666,
+          "frame": {
+            "completed_frame_ms": 5.994084,
+            "completion_wait_ms": 4.816292,
+            "encode_submit_ms": 0.426791,
+            "gpu_pass_ms": 2.465625,
+            "prepare_ms": 0.750709
+          },
+          "present_call_ms": 0.032208,
+          "total_ms": 6.141958000000001
+        },
+        {
+          "acquire_ms": 0.08399999999999999,
+          "frame": {
+            "completed_frame_ms": 5.78575,
+            "completion_wait_ms": 4.8670420000000005,
+            "encode_submit_ms": 0.349417,
+            "gpu_pass_ms": 2.4675,
+            "prepare_ms": 0.569125
+          },
+          "present_call_ms": 0.039167,
+          "total_ms": 5.933166
+        },
+        {
+          "acquire_ms": 0.09895799999999999,
+          "frame": {
+            "completed_frame_ms": 9.029834000000001,
+            "completion_wait_ms": 7.595375,
+            "encode_submit_ms": 0.51175,
+            "gpu_pass_ms": 3.010375,
+            "prepare_ms": 0.922334
+          },
+          "present_call_ms": 0.034041999999999996,
+          "total_ms": 9.192458
+        },
+        {
+          "acquire_ms": 0.091333,
+          "frame": {
+            "completed_frame_ms": 6.131708,
+            "completion_wait_ms": 4.830834,
+            "encode_submit_ms": 0.5003749999999999,
+            "gpu_pass_ms": 2.457,
+            "prepare_ms": 0.8000830000000001
+          },
+          "present_call_ms": 0.031958,
+          "total_ms": 6.280875
+        },
+        {
+          "acquire_ms": 0.114166,
+          "frame": {
+            "completed_frame_ms": 5.70875,
+            "completion_wait_ms": 4.860791,
+            "encode_submit_ms": 0.3215,
+            "gpu_pass_ms": 2.456583,
+            "prepare_ms": 0.52625
+          },
+          "present_call_ms": 0.034708,
+          "total_ms": 5.8935
+        },
+        {
+          "acquire_ms": 0.079416,
+          "frame": {
+            "completed_frame_ms": 5.667542,
+            "completion_wait_ms": 4.762958,
+            "encode_submit_ms": 0.315166,
+            "gpu_pass_ms": 2.450125,
+            "prepare_ms": 0.5892090000000001
+          },
+          "present_call_ms": 0.027583,
+          "total_ms": 5.7982499999999995
+        },
+        {
+          "acquire_ms": 0.07425,
+          "frame": {
+            "completed_frame_ms": 5.7775,
+            "completion_wait_ms": 4.937459,
+            "encode_submit_ms": 0.310417,
+            "gpu_pass_ms": 2.454209,
+            "prepare_ms": 0.529417
+          },
+          "present_call_ms": 0.0285,
+          "total_ms": 5.900541
+        },
+        {
+          "acquire_ms": 0.082792,
+          "frame": {
+            "completed_frame_ms": 5.6998750000000005,
+            "completion_wait_ms": 4.734875000000001,
+            "encode_submit_ms": 0.354083,
+            "gpu_pass_ms": 2.457042,
+            "prepare_ms": 0.610792
+          },
+          "present_call_ms": 0.027708,
+          "total_ms": 5.8335
+        },
+        {
+          "acquire_ms": 0.08675,
+          "frame": {
+            "completed_frame_ms": 6.86225,
+            "completion_wait_ms": 5.877583,
+            "encode_submit_ms": 0.325083,
+            "gpu_pass_ms": 2.460917,
+            "prepare_ms": 0.659416
+          },
+          "present_call_ms": 0.058375,
+          "total_ms": 7.03525
+        },
+        {
+          "acquire_ms": 0.08758300000000001,
+          "frame": {
+            "completed_frame_ms": 6.081917,
+            "completion_wait_ms": 4.83875,
+            "encode_submit_ms": 0.477958,
+            "gpu_pass_ms": 2.458375,
+            "prepare_ms": 0.7648750000000001
+          },
+          "present_call_ms": 0.038,
+          "total_ms": 6.230958
+        },
+        {
+          "acquire_ms": 0.076084,
+          "frame": {
+            "completed_frame_ms": 6.849667,
+            "completion_wait_ms": 5.885,
+            "encode_submit_ms": 0.320584,
+            "gpu_pass_ms": 2.9115,
+            "prepare_ms": 0.6439170000000001
+          },
+          "present_call_ms": 0.036917,
+          "total_ms": 6.985625
+        },
+        {
+          "acquire_ms": 0.081375,
+          "frame": {
+            "completed_frame_ms": 5.681792,
+            "completion_wait_ms": 4.828291999999999,
+            "encode_submit_ms": 0.326,
+            "gpu_pass_ms": 2.455958,
+            "prepare_ms": 0.527292
+          },
+          "present_call_ms": 0.031207999999999996,
+          "total_ms": 5.8155
+        },
+        {
+          "acquire_ms": 0.081208,
+          "frame": {
+            "completed_frame_ms": 5.751875,
+            "completion_wait_ms": 4.856292,
+            "encode_submit_ms": 0.395,
+            "gpu_pass_ms": 2.458833,
+            "prepare_ms": 0.5003749999999999
+          },
+          "present_call_ms": 0.028292,
+          "total_ms": 5.882375
+        },
+        {
+          "acquire_ms": 0.073916,
+          "frame": {
+            "completed_frame_ms": 6.810125,
+            "completion_wait_ms": 5.852874999999999,
+            "encode_submit_ms": 0.34391700000000003,
+            "gpu_pass_ms": 2.526542,
+            "prepare_ms": 0.613084
+          },
+          "present_call_ms": 0.032332999999999994,
+          "total_ms": 6.937833
+        },
+        {
+          "acquire_ms": 0.076833,
+          "frame": {
+            "completed_frame_ms": 5.757292,
+            "completion_wait_ms": 4.886833,
+            "encode_submit_ms": 0.316083,
+            "gpu_pass_ms": 2.453125,
+            "prepare_ms": 0.5542499999999999
+          },
+          "present_call_ms": 0.038041,
+          "total_ms": 5.894833
+        },
+        {
+          "acquire_ms": 0.08220799999999999,
+          "frame": {
+            "completed_frame_ms": 5.739792,
+            "completion_wait_ms": 4.815458,
+            "encode_submit_ms": 0.33104100000000003,
+            "gpu_pass_ms": 2.455125,
+            "prepare_ms": 0.593167
+          },
+          "present_call_ms": 0.030709,
+          "total_ms": 5.874333
+        },
+        {
+          "acquire_ms": 0.062916,
+          "frame": {
+            "completed_frame_ms": 6.781625,
+            "completion_wait_ms": 5.9813339999999995,
+            "encode_submit_ms": 0.306083,
+            "gpu_pass_ms": 2.5835,
+            "prepare_ms": 0.494
+          },
+          "present_call_ms": 0.033374999999999995,
+          "total_ms": 6.898833
+        }
+      ],
+      "scene": {
+        "max_ms": 97.617666,
+        "median_ms": 84.091875,
+        "min_ms": 78.608208,
+        "p95_ms": 96.025667,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 103.849583,
+        "median_ms": 90.45175,
+        "min_ms": 84.889833,
+        "p95_ms": 102.168625,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    },
+    {
+      "acquire": {
+        "max_ms": 3.478209,
+        "median_ms": 3.4277919999999997,
+        "min_ms": 2.2435,
+        "p95_ms": 3.4762920000000004,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.696291,
+        "median_ms": 3.6237079999999997,
+        "min_ms": 2.399667,
+        "p95_ms": 3.6830000000000003,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 0.775709,
+        "median_ms": 0.698209,
+        "min_ms": 0.623792,
+        "p95_ms": 0.7559170000000001,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.634666,
+        "surface": {
+          "acquire_ms": 1.112625,
+          "frame": {
+            "completed_frame_ms": 8.485709,
+            "completion_wait_ms": 3.676417,
+            "encode_submit_ms": 0.77375,
+            "gpu_pass_ms": 0.675208,
+            "prepare_ms": 4.035125
+          },
+          "present_call_ms": 0.034375,
+          "total_ms": 9.652583
+        },
+        "total_ms": 10.287708
+      },
+      "gpu_pass": {
+        "max_ms": 1.058125,
+        "median_ms": 0.682292,
+        "min_ms": 0.667875,
+        "p95_ms": 0.851291,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "ja",
+      "prepare": {
+        "max_ms": 0.553959,
+        "median_ms": 0.49208300000000005,
+        "min_ms": 0.44566700000000004,
+        "p95_ms": 0.545791,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.043042,
+        "median_ms": 0.029750000000000002,
+        "min_ms": 0.0235,
+        "p95_ms": 0.037041,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 2.316792,
+          "frame": {
+            "completed_frame_ms": 4.669042,
+            "completion_wait_ms": 3.492125,
+            "encode_submit_ms": 0.6880000000000001,
+            "gpu_pass_ms": 0.680208,
+            "prepare_ms": 0.48875
+          },
+          "present_call_ms": 0.028042,
+          "total_ms": 7.032042
+        },
+        {
+          "acquire_ms": 3.443625,
+          "frame": {
+            "completed_frame_ms": 4.586665999999999,
+            "completion_wait_ms": 3.507292,
+            "encode_submit_ms": 0.6308750000000001,
+            "gpu_pass_ms": 0.687958,
+            "prepare_ms": 0.44825000000000004
+          },
+          "present_call_ms": 0.025542,
+          "total_ms": 8.073916
+        },
+        {
+          "acquire_ms": 3.442459,
+          "frame": {
+            "completed_frame_ms": 4.7017500000000005,
+            "completion_wait_ms": 3.616625,
+            "encode_submit_ms": 0.630417,
+            "gpu_pass_ms": 0.692417,
+            "prepare_ms": 0.45441699999999996
+          },
+          "present_call_ms": 0.028042,
+          "total_ms": 8.191459
+        },
+        {
+          "acquire_ms": 2.321,
+          "frame": {
+            "completed_frame_ms": 4.815834,
+            "completion_wait_ms": 3.6340830000000004,
+            "encode_submit_ms": 0.699,
+            "gpu_pass_ms": 0.673167,
+            "prepare_ms": 0.482584
+          },
+          "present_call_ms": 0.0235,
+          "total_ms": 7.1776670000000005
+        },
+        {
+          "acquire_ms": 3.4663329999999997,
+          "frame": {
+            "completed_frame_ms": 4.8059590000000005,
+            "completion_wait_ms": 3.61025,
+            "encode_submit_ms": 0.690125,
+            "gpu_pass_ms": 0.684541,
+            "prepare_ms": 0.5052089999999999
+          },
+          "present_call_ms": 0.030125,
+          "total_ms": 8.32225
+        },
+        {
+          "acquire_ms": 2.317333,
+          "frame": {
+            "completed_frame_ms": 4.7927919999999995,
+            "completion_wait_ms": 3.6164579999999997,
+            "encode_submit_ms": 0.684416,
+            "gpu_pass_ms": 1.058125,
+            "prepare_ms": 0.491792
+          },
+          "present_call_ms": 0.026542,
+          "total_ms": 7.155291
+        },
+        {
+          "acquire_ms": 3.353958,
+          "frame": {
+            "completed_frame_ms": 4.708125,
+            "completion_wait_ms": 3.6193340000000003,
+            "encode_submit_ms": 0.623792,
+            "gpu_pass_ms": 0.6785,
+            "prepare_ms": 0.464834
+          },
+          "present_call_ms": 0.025167000000000002,
+          "total_ms": 8.106167
+        },
+        {
+          "acquire_ms": 3.342791,
+          "frame": {
+            "completed_frame_ms": 3.810584,
+            "completion_wait_ms": 2.4806670000000004,
+            "encode_submit_ms": 0.775709,
+            "gpu_pass_ms": 0.671833,
+            "prepare_ms": 0.553959
+          },
+          "present_call_ms": 0.030917000000000004,
+          "total_ms": 7.205625
+        },
+        {
+          "acquire_ms": 3.4452089999999997,
+          "frame": {
+            "completed_frame_ms": 4.8152919999999995,
+            "completion_wait_ms": 3.6265,
+            "encode_submit_ms": 0.696417,
+            "gpu_pass_ms": 0.667875,
+            "prepare_ms": 0.49208300000000005
+          },
+          "present_call_ms": 0.034625,
+          "total_ms": 8.315833999999999
+        },
+        {
+          "acquire_ms": 2.318042,
+          "frame": {
+            "completed_frame_ms": 4.831667,
+            "completion_wait_ms": 3.592666,
+            "encode_submit_ms": 0.7152909999999999,
+            "gpu_pass_ms": 0.682292,
+            "prepare_ms": 0.5235
+          },
+          "present_call_ms": 0.027833,
+          "total_ms": 7.1972499999999995
+        },
+        {
+          "acquire_ms": 3.453959,
+          "frame": {
+            "completed_frame_ms": 4.73625,
+            "completion_wait_ms": 3.635708,
+            "encode_submit_ms": 0.640209,
+            "gpu_pass_ms": 0.673958,
+            "prepare_ms": 0.46012499999999995
+          },
+          "present_call_ms": 0.027958,
+          "total_ms": 8.238541999999999
+        },
+        {
+          "acquire_ms": 2.322541,
+          "frame": {
+            "completed_frame_ms": 4.764416,
+            "completion_wait_ms": 3.637875,
+            "encode_submit_ms": 0.669875,
+            "gpu_pass_ms": 0.763375,
+            "prepare_ms": 0.45649999999999996
+          },
+          "present_call_ms": 0.030000000000000002,
+          "total_ms": 7.136208
+        },
+        {
+          "acquire_ms": 3.445042,
+          "frame": {
+            "completed_frame_ms": 4.858750000000001,
+            "completion_wait_ms": 3.672167,
+            "encode_submit_ms": 0.686416,
+            "gpu_pass_ms": 0.674541,
+            "prepare_ms": 0.499875
+          },
+          "present_call_ms": 0.031333,
+          "total_ms": 8.355542
+        },
+        {
+          "acquire_ms": 2.3267499999999997,
+          "frame": {
+            "completed_frame_ms": 4.872999999999999,
+            "completion_wait_ms": 3.6346659999999997,
+            "encode_submit_ms": 0.718333,
+            "gpu_pass_ms": 0.669458,
+            "prepare_ms": 0.519833
+          },
+          "present_call_ms": 0.030083,
+          "total_ms": 7.24925
+        },
+        {
+          "acquire_ms": 3.460333,
+          "frame": {
+            "completed_frame_ms": 4.9475,
+            "completion_wait_ms": 3.645667,
+            "encode_submit_ms": 0.7559170000000001,
+            "gpu_pass_ms": 0.690709,
+            "prepare_ms": 0.545791
+          },
+          "present_call_ms": 0.029750000000000002,
+          "total_ms": 8.460666
+        },
+        {
+          "acquire_ms": 2.3180829999999997,
+          "frame": {
+            "completed_frame_ms": 4.848375,
+            "completion_wait_ms": 3.6237079999999997,
+            "encode_submit_ms": 0.7248330000000001,
+            "gpu_pass_ms": 0.67525,
+            "prepare_ms": 0.499708
+          },
+          "present_call_ms": 0.030957999999999996,
+          "total_ms": 7.2165
+        },
+        {
+          "acquire_ms": 2.3114160000000004,
+          "frame": {
+            "completed_frame_ms": 4.754542,
+            "completion_wait_ms": 3.6584999999999996,
+            "encode_submit_ms": 0.650125,
+            "gpu_pass_ms": 0.686333,
+            "prepare_ms": 0.44566700000000004
+          },
+          "present_call_ms": 0.043042,
+          "total_ms": 7.128208
+        },
+        {
+          "acquire_ms": 3.457875,
+          "frame": {
+            "completed_frame_ms": 4.79575,
+            "completion_wait_ms": 3.608375,
+            "encode_submit_ms": 0.698209,
+            "gpu_pass_ms": 0.717792,
+            "prepare_ms": 0.48875
+          },
+          "present_call_ms": 0.024208,
+          "total_ms": 8.298417
+        },
+        {
+          "acquire_ms": 2.3196660000000002,
+          "frame": {
+            "completed_frame_ms": 4.80725,
+            "completion_wait_ms": 3.618166,
+            "encode_submit_ms": 0.6992079999999999,
+            "gpu_pass_ms": 0.685541,
+            "prepare_ms": 0.48970800000000003
+          },
+          "present_call_ms": 0.028083,
+          "total_ms": 7.17325
+        },
+        {
+          "acquire_ms": 3.476083,
+          "frame": {
+            "completed_frame_ms": 3.683084,
+            "completion_wait_ms": 2.441583,
+            "encode_submit_ms": 0.730166,
+            "gpu_pass_ms": 0.675792,
+            "prepare_ms": 0.5111669999999999
+          },
+          "present_call_ms": 0.029750000000000002,
+          "total_ms": 7.210542
+        },
+        {
+          "acquire_ms": 3.4517089999999997,
+          "frame": {
+            "completed_frame_ms": 4.667791,
+            "completion_wait_ms": 3.507375,
+            "encode_submit_ms": 0.6765,
+            "gpu_pass_ms": 0.785792,
+            "prepare_ms": 0.483791
+          },
+          "present_call_ms": 0.025457999999999998,
+          "total_ms": 8.163625000000001
+        },
+        {
+          "acquire_ms": 3.4762920000000004,
+          "frame": {
+            "completed_frame_ms": 4.930040999999999,
+            "completion_wait_ms": 3.6830000000000003,
+            "encode_submit_ms": 0.703,
+            "gpu_pass_ms": 0.692125,
+            "prepare_ms": 0.543833
+          },
+          "present_call_ms": 0.032459,
+          "total_ms": 8.46175
+        },
+        {
+          "acquire_ms": 2.2435,
+          "frame": {
+            "completed_frame_ms": 4.886209,
+            "completion_wait_ms": 3.6583750000000004,
+            "encode_submit_ms": 0.730708,
+            "gpu_pass_ms": 0.679,
+            "prepare_ms": 0.49700000000000005
+          },
+          "present_call_ms": 0.037041,
+          "total_ms": 7.189374999999999
+        },
+        {
+          "acquire_ms": 3.361833,
+          "frame": {
+            "completed_frame_ms": 4.840833,
+            "completion_wait_ms": 3.655458,
+            "encode_submit_ms": 0.685417,
+            "gpu_pass_ms": 0.670917,
+            "prepare_ms": 0.499708
+          },
+          "present_call_ms": 0.031458,
+          "total_ms": 8.25525
+        },
+        {
+          "acquire_ms": 2.326084,
+          "frame": {
+            "completed_frame_ms": 4.743333,
+            "completion_wait_ms": 3.633667,
+            "encode_submit_ms": 0.643833,
+            "gpu_pass_ms": 0.793416,
+            "prepare_ms": 0.465666
+          },
+          "present_call_ms": 0.026916000000000002,
+          "total_ms": 7.1136669999999995
+        },
+        {
+          "acquire_ms": 3.464083,
+          "frame": {
+            "completed_frame_ms": 4.918583,
+            "completion_wait_ms": 3.696291,
+            "encode_submit_ms": 0.732,
+            "gpu_pass_ms": 0.693125,
+            "prepare_ms": 0.490125
+          },
+          "present_call_ms": 0.029332999999999998,
+          "total_ms": 8.4305
+        },
+        {
+          "acquire_ms": 2.339875,
+          "frame": {
+            "completed_frame_ms": 4.79925,
+            "completion_wait_ms": 3.6050829999999996,
+            "encode_submit_ms": 0.700208,
+            "gpu_pass_ms": 0.677917,
+            "prepare_ms": 0.49375
+          },
+          "present_call_ms": 0.035542,
+          "total_ms": 7.194041
+        },
+        {
+          "acquire_ms": 3.478209,
+          "frame": {
+            "completed_frame_ms": 3.567708,
+            "completion_wait_ms": 2.399667,
+            "encode_submit_ms": 0.676416,
+            "gpu_pass_ms": 0.682125,
+            "prepare_ms": 0.491167
+          },
+          "present_call_ms": 0.026583,
+          "total_ms": 7.093292
+        },
+        {
+          "acquire_ms": 3.456166,
+          "frame": {
+            "completed_frame_ms": 4.897084,
+            "completion_wait_ms": 3.681166,
+            "encode_submit_ms": 0.722375,
+            "gpu_pass_ms": 0.851291,
+            "prepare_ms": 0.493334
+          },
+          "present_call_ms": 0.034625,
+          "total_ms": 8.407958
+        },
+        {
+          "acquire_ms": 3.4277919999999997,
+          "frame": {
+            "completed_frame_ms": 3.674125,
+            "completion_wait_ms": 2.481459,
+            "encode_submit_ms": 0.698292,
+            "gpu_pass_ms": 0.679708,
+            "prepare_ms": 0.49425
+          },
+          "present_call_ms": 0.027583,
+          "total_ms": 7.1523330000000005
+        }
+      ],
+      "scene": {
+        "max_ms": 0.678541,
+        "median_ms": 0.623333,
+        "min_ms": 0.569125,
+        "p95_ms": 0.6366670000000001,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 9.095416,
+        "median_ms": 7.880292000000001,
+        "min_ms": 7.663792,
+        "p95_ms": 9.054333,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.08679200000000001,
+        "median_ms": 0.069083,
+        "min_ms": 0.058125,
+        "p95_ms": 0.079917,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 5.977542,
+        "median_ms": 4.787541999999999,
+        "min_ms": 4.640291,
+        "p95_ms": 5.9687079999999995,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.450959,
+        "median_ms": 0.313541,
+        "min_ms": 0.270667,
+        "p95_ms": 0.442083,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 83.841125,
+        "surface": {
+          "acquire_ms": 0.07054200000000001,
+          "frame": {
+            "completed_frame_ms": 5.726666,
+            "completion_wait_ms": 4.8924579999999995,
+            "encode_submit_ms": 0.310958,
+            "gpu_pass_ms": 2.459584,
+            "prepare_ms": 0.5230830000000001
+          },
+          "present_call_ms": 0.043042,
+          "total_ms": 5.861667
+        },
+        "total_ms": 89.70362499999999
+      },
+      "gpu_pass": {
+        "max_ms": 2.734417,
+        "median_ms": 2.456125,
+        "min_ms": 2.447667,
+        "p95_ms": 2.731458,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "ja",
+      "prepare": {
+        "max_ms": 0.591959,
+        "median_ms": 0.531917,
+        "min_ms": 0.461084,
+        "p95_ms": 0.5872499999999999,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.035333,
+        "median_ms": 0.030042000000000003,
+        "min_ms": 0.020874999999999998,
+        "p95_ms": 0.034959000000000004,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.072791,
+          "frame": {
+            "completed_frame_ms": 5.6390839999999995,
+            "completion_wait_ms": 4.709542,
+            "encode_submit_ms": 0.34212499999999996,
+            "gpu_pass_ms": 2.455208,
+            "prepare_ms": 0.5872499999999999
+          },
+          "present_call_ms": 0.031208999999999997,
+          "total_ms": 5.762916
+        },
+        {
+          "acquire_ms": 0.069083,
+          "frame": {
+            "completed_frame_ms": 5.630625,
+            "completion_wait_ms": 4.787541999999999,
+            "encode_submit_ms": 0.296417,
+            "gpu_pass_ms": 2.449542,
+            "prepare_ms": 0.5465409999999999
+          },
+          "present_call_ms": 0.027625,
+          "total_ms": 5.747833
+        },
+        {
+          "acquire_ms": 0.06425,
+          "frame": {
+            "completed_frame_ms": 6.6264590000000005,
+            "completion_wait_ms": 5.87,
+            "encode_submit_ms": 0.270667,
+            "gpu_pass_ms": 2.734417,
+            "prepare_ms": 0.48533400000000004
+          },
+          "present_call_ms": 0.028209,
+          "total_ms": 6.738499999999999
+        },
+        {
+          "acquire_ms": 0.059666000000000004,
+          "frame": {
+            "completed_frame_ms": 5.5962499999999995,
+            "completion_wait_ms": 4.788625000000001,
+            "encode_submit_ms": 0.294083,
+            "gpu_pass_ms": 2.45275,
+            "prepare_ms": 0.513375
+          },
+          "present_call_ms": 0.034666,
+          "total_ms": 5.708583
+        },
+        {
+          "acquire_ms": 0.06724999999999999,
+          "frame": {
+            "completed_frame_ms": 6.801417,
+            "completion_wait_ms": 5.977542,
+            "encode_submit_ms": 0.289792,
+            "gpu_pass_ms": 2.452584,
+            "prepare_ms": 0.533917
+          },
+          "present_call_ms": 0.030167,
+          "total_ms": 6.9185
+        },
+        {
+          "acquire_ms": 0.06983299999999999,
+          "frame": {
+            "completed_frame_ms": 5.618375,
+            "completion_wait_ms": 4.766792,
+            "encode_submit_ms": 0.303167,
+            "gpu_pass_ms": 2.4495,
+            "prepare_ms": 0.54825
+          },
+          "present_call_ms": 0.03125,
+          "total_ms": 5.739333
+        },
+        {
+          "acquire_ms": 0.073542,
+          "frame": {
+            "completed_frame_ms": 5.671416000000001,
+            "completion_wait_ms": 4.795167,
+            "encode_submit_ms": 0.307666,
+            "gpu_pass_ms": 2.456125,
+            "prepare_ms": 0.568333
+          },
+          "present_call_ms": 0.030042000000000003,
+          "total_ms": 5.795083
+        },
+        {
+          "acquire_ms": 0.062958,
+          "frame": {
+            "completed_frame_ms": 5.5312920000000005,
+            "completion_wait_ms": 4.780291,
+            "encode_submit_ms": 0.289708,
+            "gpu_pass_ms": 2.450208,
+            "prepare_ms": 0.461084
+          },
+          "present_call_ms": 0.029875000000000002,
+          "total_ms": 5.6435
+        },
+        {
+          "acquire_ms": 0.067542,
+          "frame": {
+            "completed_frame_ms": 5.648416,
+            "completion_wait_ms": 4.793084,
+            "encode_submit_ms": 0.300667,
+            "gpu_pass_ms": 2.447667,
+            "prepare_ms": 0.5545
+          },
+          "present_call_ms": 0.027917,
+          "total_ms": 5.762958
+        },
+        {
+          "acquire_ms": 0.07166700000000001,
+          "frame": {
+            "completed_frame_ms": 5.581209,
+            "completion_wait_ms": 4.7665,
+            "encode_submit_ms": 0.31929199999999996,
+            "gpu_pass_ms": 2.461791,
+            "prepare_ms": 0.49525
+          },
+          "present_call_ms": 0.028915999999999997,
+          "total_ms": 5.701334
+        },
+        {
+          "acquire_ms": 0.070584,
+          "frame": {
+            "completed_frame_ms": 5.601875,
+            "completion_wait_ms": 4.780083,
+            "encode_submit_ms": 0.291333,
+            "gpu_pass_ms": 2.454708,
+            "prepare_ms": 0.530291
+          },
+          "present_call_ms": 0.029915999999999998,
+          "total_ms": 5.722042
+        },
+        {
+          "acquire_ms": 0.0645,
+          "frame": {
+            "completed_frame_ms": 5.692625,
+            "completion_wait_ms": 4.860583,
+            "encode_submit_ms": 0.315625,
+            "gpu_pass_ms": 2.466875,
+            "prepare_ms": 0.51625
+          },
+          "present_call_ms": 0.032499999999999994,
+          "total_ms": 5.809833
+        },
+        {
+          "acquire_ms": 0.071916,
+          "frame": {
+            "completed_frame_ms": 5.626583,
+            "completion_wait_ms": 4.728416,
+            "encode_submit_ms": 0.313541,
+            "gpu_pass_ms": 2.449209,
+            "prepare_ms": 0.584458
+          },
+          "present_call_ms": 0.035333,
+          "total_ms": 5.75625
+        },
+        {
+          "acquire_ms": 0.079416,
+          "frame": {
+            "completed_frame_ms": 5.499042,
+            "completion_wait_ms": 4.66475,
+            "encode_submit_ms": 0.326,
+            "gpu_pass_ms": 2.453875,
+            "prepare_ms": 0.508
+          },
+          "present_call_ms": 0.034959000000000004,
+          "total_ms": 5.636041
+        },
+        {
+          "acquire_ms": 0.06612499999999999,
+          "frame": {
+            "completed_frame_ms": 5.479208,
+            "completion_wait_ms": 4.640291,
+            "encode_submit_ms": 0.310042,
+            "gpu_pass_ms": 2.457291,
+            "prepare_ms": 0.5287080000000001
+          },
+          "present_call_ms": 0.025791,
+          "total_ms": 5.590917
+        },
+        {
+          "acquire_ms": 0.058125,
+          "frame": {
+            "completed_frame_ms": 5.6185,
+            "completion_wait_ms": 4.792707999999999,
+            "encode_submit_ms": 0.31016699999999997,
+            "gpu_pass_ms": 2.621291,
+            "prepare_ms": 0.515375
+          },
+          "present_call_ms": 0.030708,
+          "total_ms": 5.726208
+        },
+        {
+          "acquire_ms": 0.067792,
+          "frame": {
+            "completed_frame_ms": 5.6763330000000005,
+            "completion_wait_ms": 4.839708,
+            "encode_submit_ms": 0.313875,
+            "gpu_pass_ms": 2.454042,
+            "prepare_ms": 0.522583
+          },
+          "present_call_ms": 0.032625,
+          "total_ms": 5.798084
+        },
+        {
+          "acquire_ms": 0.065625,
+          "frame": {
+            "completed_frame_ms": 5.711167,
+            "completion_wait_ms": 4.84275,
+            "encode_submit_ms": 0.311542,
+            "gpu_pass_ms": 2.454792,
+            "prepare_ms": 0.5566669999999999
+          },
+          "present_call_ms": 0.030542,
+          "total_ms": 5.827625
+        },
+        {
+          "acquire_ms": 0.065667,
+          "frame": {
+            "completed_frame_ms": 5.751125,
+            "completion_wait_ms": 4.7768749999999995,
+            "encode_submit_ms": 0.442083,
+            "gpu_pass_ms": 2.582375,
+            "prepare_ms": 0.531917
+          },
+          "present_call_ms": 0.029166,
+          "total_ms": 5.864709
+        },
+        {
+          "acquire_ms": 0.063458,
+          "frame": {
+            "completed_frame_ms": 6.770209,
+            "completion_wait_ms": 5.9687079999999995,
+            "encode_submit_ms": 0.297375,
+            "gpu_pass_ms": 2.62625,
+            "prepare_ms": 0.503917
+          },
+          "present_call_ms": 0.0295,
+          "total_ms": 6.881082999999999
+        },
+        {
+          "acquire_ms": 0.064291,
+          "frame": {
+            "completed_frame_ms": 5.556334,
+            "completion_wait_ms": 4.7535,
+            "encode_submit_ms": 0.30366699999999996,
+            "gpu_pass_ms": 2.45925,
+            "prepare_ms": 0.498959
+          },
+          "present_call_ms": 0.020874999999999998,
+          "total_ms": 5.6615
+        },
+        {
+          "acquire_ms": 0.079917,
+          "frame": {
+            "completed_frame_ms": 5.704542,
+            "completion_wait_ms": 4.845999999999999,
+            "encode_submit_ms": 0.345167,
+            "gpu_pass_ms": 2.451917,
+            "prepare_ms": 0.513167
+          },
+          "present_call_ms": 0.029583,
+          "total_ms": 5.836459
+        },
+        {
+          "acquire_ms": 0.07387500000000001,
+          "frame": {
+            "completed_frame_ms": 5.692041,
+            "completion_wait_ms": 4.823667,
+            "encode_submit_ms": 0.33575,
+            "gpu_pass_ms": 2.472208,
+            "prepare_ms": 0.5323749999999999
+          },
+          "present_call_ms": 0.033708,
+          "total_ms": 5.820958
+        },
+        {
+          "acquire_ms": 0.075542,
+          "frame": {
+            "completed_frame_ms": 5.738333,
+            "completion_wait_ms": 4.752667000000001,
+            "encode_submit_ms": 0.450959,
+            "gpu_pass_ms": 2.731458,
+            "prepare_ms": 0.5345000000000001
+          },
+          "present_call_ms": 0.026333,
+          "total_ms": 5.860125
+        },
+        {
+          "acquire_ms": 0.08679200000000001,
+          "frame": {
+            "completed_frame_ms": 5.697667,
+            "completion_wait_ms": 4.760459,
+            "encode_submit_ms": 0.345084,
+            "gpu_pass_ms": 2.455958,
+            "prepare_ms": 0.591959
+          },
+          "present_call_ms": 0.024208,
+          "total_ms": 5.828625
+        },
+        {
+          "acquire_ms": 0.064792,
+          "frame": {
+            "completed_frame_ms": 5.667916,
+            "completion_wait_ms": 4.8469999999999995,
+            "encode_submit_ms": 0.31383300000000003,
+            "gpu_pass_ms": 2.453917,
+            "prepare_ms": 0.506875
+          },
+          "present_call_ms": 0.032709,
+          "total_ms": 5.787208000000001
+        },
+        {
+          "acquire_ms": 0.07375000000000001,
+          "frame": {
+            "completed_frame_ms": 5.740417,
+            "completion_wait_ms": 4.863290999999999,
+            "encode_submit_ms": 0.315417,
+            "gpu_pass_ms": 2.456792,
+            "prepare_ms": 0.561584
+          },
+          "present_call_ms": 0.034917,
+          "total_ms": 5.870458
+        },
+        {
+          "acquire_ms": 0.072708,
+          "frame": {
+            "completed_frame_ms": 5.512375,
+            "completion_wait_ms": 4.658125,
+            "encode_submit_ms": 0.317625,
+            "gpu_pass_ms": 2.466334,
+            "prepare_ms": 0.5365
+          },
+          "present_call_ms": 0.031333,
+          "total_ms": 5.6377500000000005
+        },
+        {
+          "acquire_ms": 0.07100000000000001,
+          "frame": {
+            "completed_frame_ms": 5.6165,
+            "completion_wait_ms": 4.731083,
+            "encode_submit_ms": 0.315125,
+            "gpu_pass_ms": 2.466333,
+            "prepare_ms": 0.57
+          },
+          "present_call_ms": 0.029332999999999998,
+          "total_ms": 5.736416999999999
+        },
+        {
+          "acquire_ms": 0.06674999999999999,
+          "frame": {
+            "completed_frame_ms": 5.482542,
+            "completion_wait_ms": 4.713583000000001,
+            "encode_submit_ms": 0.30591599999999997,
+            "gpu_pass_ms": 2.458166,
+            "prepare_ms": 0.46287500000000004
+          },
+          "present_call_ms": 0.02525,
+          "total_ms": 5.59375
+        }
+      ],
+      "scene": {
+        "max_ms": 91.67375,
+        "median_ms": 83.673375,
+        "min_ms": 80.633792,
+        "p95_ms": 86.84100000000001,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 97.431125,
+        "median_ms": 89.564209,
+        "min_ms": 86.382334,
+        "p95_ms": 93.545208,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    },
+    {
+      "acquire": {
+        "max_ms": 4.562667,
+        "median_ms": 3.369,
+        "min_ms": 2.2985420000000003,
+        "p95_ms": 3.469541,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.705209,
+        "median_ms": 3.5798330000000003,
+        "min_ms": 2.4185,
+        "p95_ms": 3.683916,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 0.754583,
+        "median_ms": 0.669542,
+        "min_ms": 0.619417,
+        "p95_ms": 0.737667,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.621625,
+        "surface": {
+          "acquire_ms": 2.3326670000000003,
+          "frame": {
+            "completed_frame_ms": 7.203792,
+            "completion_wait_ms": 3.609125,
+            "encode_submit_ms": 0.737209,
+            "gpu_pass_ms": 0.67775,
+            "prepare_ms": 2.85725
+          },
+          "present_call_ms": 0.024875,
+          "total_ms": 9.581042
+        },
+        "total_ms": 10.203417
+      },
+      "gpu_pass": {
+        "max_ms": 0.703083,
+        "median_ms": 0.68075,
+        "min_ms": 0.666583,
+        "p95_ms": 0.691542,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "zh-cn",
+      "prepare": {
+        "max_ms": 0.533458,
+        "median_ms": 0.4705,
+        "min_ms": 0.438042,
+        "p95_ms": 0.521,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.033374999999999995,
+        "median_ms": 0.024584,
+        "min_ms": 0.01875,
+        "p95_ms": 0.030375,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 3.369,
+          "frame": {
+            "completed_frame_ms": 4.6743749999999995,
+            "completion_wait_ms": 3.559417,
+            "encode_submit_ms": 0.6523329999999999,
+            "gpu_pass_ms": 0.691375,
+            "prepare_ms": 0.46245800000000004
+          },
+          "present_call_ms": 0.025042,
+          "total_ms": 8.085875
+        },
+        {
+          "acquire_ms": 2.309417,
+          "frame": {
+            "completed_frame_ms": 4.7412909999999995,
+            "completion_wait_ms": 3.562334,
+            "encode_submit_ms": 0.701542,
+            "gpu_pass_ms": 0.685167,
+            "prepare_ms": 0.477291
+          },
+          "present_call_ms": 0.024041,
+          "total_ms": 7.090959
+        },
+        {
+          "acquire_ms": 3.321166,
+          "frame": {
+            "completed_frame_ms": 4.671291999999999,
+            "completion_wait_ms": 3.566125,
+            "encode_submit_ms": 0.651042,
+            "gpu_pass_ms": 0.675792,
+            "prepare_ms": 0.45395800000000003
+          },
+          "present_call_ms": 0.021417,
+          "total_ms": 8.029791
+        },
+        {
+          "acquire_ms": 3.463375,
+          "frame": {
+            "completed_frame_ms": 4.702917,
+            "completion_wait_ms": 3.540833,
+            "encode_submit_ms": 0.6745,
+            "gpu_pass_ms": 0.68025,
+            "prepare_ms": 0.487458
+          },
+          "present_call_ms": 0.020583,
+          "total_ms": 8.206084
+        },
+        {
+          "acquire_ms": 2.2985420000000003,
+          "frame": {
+            "completed_frame_ms": 4.7805,
+            "completion_wait_ms": 3.678792,
+            "encode_submit_ms": 0.646667,
+            "gpu_pass_ms": 0.669667,
+            "prepare_ms": 0.454834
+          },
+          "present_call_ms": 0.028458,
+          "total_ms": 7.125542
+        },
+        {
+          "acquire_ms": 3.4495,
+          "frame": {
+            "completed_frame_ms": 4.692583,
+            "completion_wait_ms": 3.5798330000000003,
+            "encode_submit_ms": 0.648,
+            "gpu_pass_ms": 0.682958,
+            "prepare_ms": 0.46454100000000004
+          },
+          "present_call_ms": 0.024541,
+          "total_ms": 8.18425
+        },
+        {
+          "acquire_ms": 2.3133749999999997,
+          "frame": {
+            "completed_frame_ms": 4.688375,
+            "completion_wait_ms": 3.5686250000000004,
+            "encode_submit_ms": 0.660208,
+            "gpu_pass_ms": 0.680125,
+            "prepare_ms": 0.459416
+          },
+          "present_call_ms": 0.024541,
+          "total_ms": 7.043417
+        },
+        {
+          "acquire_ms": 3.437125,
+          "frame": {
+            "completed_frame_ms": 4.690084,
+            "completion_wait_ms": 3.603833,
+            "encode_submit_ms": 0.638833,
+            "gpu_pass_ms": 0.691083,
+            "prepare_ms": 0.44725
+          },
+          "present_call_ms": 0.024584,
+          "total_ms": 8.169666000000001
+        },
+        {
+          "acquire_ms": 2.376708,
+          "frame": {
+            "completed_frame_ms": 4.744333,
+            "completion_wait_ms": 3.576708,
+            "encode_submit_ms": 0.6873330000000001,
+            "gpu_pass_ms": 0.6835,
+            "prepare_ms": 0.48016600000000004
+          },
+          "present_call_ms": 0.022041,
+          "total_ms": 7.160333
+        },
+        {
+          "acquire_ms": 3.439542,
+          "frame": {
+            "completed_frame_ms": 4.738499999999999,
+            "completion_wait_ms": 3.595791,
+            "encode_submit_ms": 0.6719999999999999,
+            "gpu_pass_ms": 0.703083,
+            "prepare_ms": 0.4705
+          },
+          "present_call_ms": 0.0265,
+          "total_ms": 8.222834
+        },
+        {
+          "acquire_ms": 2.298667,
+          "frame": {
+            "completed_frame_ms": 4.621709,
+            "completion_wait_ms": 3.5608329999999997,
+            "encode_submit_ms": 0.622708,
+            "gpu_pass_ms": 0.68075,
+            "prepare_ms": 0.438042
+          },
+          "present_call_ms": 0.01875,
+          "total_ms": 6.953625
+        },
+        {
+          "acquire_ms": 3.435,
+          "frame": {
+            "completed_frame_ms": 4.652500000000001,
+            "completion_wait_ms": 3.5731669999999998,
+            "encode_submit_ms": 0.6290830000000001,
+            "gpu_pass_ms": 0.685666,
+            "prepare_ms": 0.450125
+          },
+          "present_call_ms": 0.021500000000000002,
+          "total_ms": 8.125959
+        },
+        {
+          "acquire_ms": 3.433541,
+          "frame": {
+            "completed_frame_ms": 4.6855,
+            "completion_wait_ms": 3.597708,
+            "encode_submit_ms": 0.6343749999999999,
+            "gpu_pass_ms": 0.666583,
+            "prepare_ms": 0.45325
+          },
+          "present_call_ms": 0.02575,
+          "total_ms": 8.159166
+        },
+        {
+          "acquire_ms": 2.326333,
+          "frame": {
+            "completed_frame_ms": 3.5425,
+            "completion_wait_ms": 2.4185,
+            "encode_submit_ms": 0.6565829999999999,
+            "gpu_pass_ms": 0.686708,
+            "prepare_ms": 0.467208
+          },
+          "present_call_ms": 0.026209,
+          "total_ms": 5.916958
+        },
+        {
+          "acquire_ms": 4.562667,
+          "frame": {
+            "completed_frame_ms": 4.693250000000001,
+            "completion_wait_ms": 3.632708,
+            "encode_submit_ms": 0.619417,
+            "gpu_pass_ms": 0.673708,
+            "prepare_ms": 0.44095799999999996
+          },
+          "present_call_ms": 0.024791999999999998,
+          "total_ms": 9.295207999999999
+        },
+        {
+          "acquire_ms": 3.4507499999999998,
+          "frame": {
+            "completed_frame_ms": 4.825041000000001,
+            "completion_wait_ms": 3.606167,
+            "encode_submit_ms": 0.709167,
+            "gpu_pass_ms": 0.670417,
+            "prepare_ms": 0.5095409999999999
+          },
+          "present_call_ms": 0.02075,
+          "total_ms": 8.315792
+        },
+        {
+          "acquire_ms": 2.2993750000000004,
+          "frame": {
+            "completed_frame_ms": 4.630040999999999,
+            "completion_wait_ms": 3.5474590000000004,
+            "encode_submit_ms": 0.6371249999999999,
+            "gpu_pass_ms": 0.67,
+            "prepare_ms": 0.445291
+          },
+          "present_call_ms": 0.023,
+          "total_ms": 6.967083
+        },
+        {
+          "acquire_ms": 3.458292,
+          "frame": {
+            "completed_frame_ms": 4.853959,
+            "completion_wait_ms": 3.61,
+            "encode_submit_ms": 0.732166,
+            "gpu_pass_ms": 0.690166,
+            "prepare_ms": 0.5116670000000001
+          },
+          "present_call_ms": 0.026416,
+          "total_ms": 8.357750000000001
+        },
+        {
+          "acquire_ms": 2.3544579999999997,
+          "frame": {
+            "completed_frame_ms": 4.864083,
+            "completion_wait_ms": 3.60525,
+            "encode_submit_ms": 0.737667,
+            "gpu_pass_ms": 0.687834,
+            "prepare_ms": 0.521
+          },
+          "present_call_ms": 0.0265,
+          "total_ms": 7.2645
+        },
+        {
+          "acquire_ms": 2.3106250000000004,
+          "frame": {
+            "completed_frame_ms": 4.780208,
+            "completion_wait_ms": 3.664,
+            "encode_submit_ms": 0.66125,
+            "gpu_pass_ms": 0.675417,
+            "prepare_ms": 0.454792
+          },
+          "present_call_ms": 0.023333,
+          "total_ms": 7.129667
+        },
+        {
+          "acquire_ms": 3.46175,
+          "frame": {
+            "completed_frame_ms": 4.818541,
+            "completion_wait_ms": 3.620542,
+            "encode_submit_ms": 0.710666,
+            "gpu_pass_ms": 0.688459,
+            "prepare_ms": 0.487208
+          },
+          "present_call_ms": 0.027083000000000003,
+          "total_ms": 8.325458000000001
+        },
+        {
+          "acquire_ms": 2.3040830000000003,
+          "frame": {
+            "completed_frame_ms": 4.7227500000000004,
+            "completion_wait_ms": 3.563083,
+            "encode_submit_ms": 0.682917,
+            "gpu_pass_ms": 0.691542,
+            "prepare_ms": 0.476625
+          },
+          "present_call_ms": 0.020458999999999998,
+          "total_ms": 7.062291
+        },
+        {
+          "acquire_ms": 3.441333,
+          "frame": {
+            "completed_frame_ms": 4.725166000000001,
+            "completion_wait_ms": 3.572584,
+            "encode_submit_ms": 0.669542,
+            "gpu_pass_ms": 0.670125,
+            "prepare_ms": 0.482875
+          },
+          "present_call_ms": 0.024125,
+          "total_ms": 8.2075
+        },
+        {
+          "acquire_ms": 2.335792,
+          "frame": {
+            "completed_frame_ms": 4.729292,
+            "completion_wait_ms": 3.567958,
+            "encode_submit_ms": 0.688542,
+            "gpu_pass_ms": 0.683917,
+            "prepare_ms": 0.472584
+          },
+          "present_call_ms": 0.020541,
+          "total_ms": 7.101667
+        },
+        {
+          "acquire_ms": 3.4637499999999997,
+          "frame": {
+            "completed_frame_ms": 4.762458,
+            "completion_wait_ms": 3.577667,
+            "encode_submit_ms": 0.700125,
+            "gpu_pass_ms": 0.682916,
+            "prepare_ms": 0.484458
+          },
+          "present_call_ms": 0.028875,
+          "total_ms": 8.271041
+        },
+        {
+          "acquire_ms": 2.306542,
+          "frame": {
+            "completed_frame_ms": 4.80675,
+            "completion_wait_ms": 3.683916,
+            "encode_submit_ms": 0.659875,
+            "gpu_pass_ms": 0.675584,
+            "prepare_ms": 0.46279200000000004
+          },
+          "present_call_ms": 0.033374999999999995,
+          "total_ms": 7.165375
+        },
+        {
+          "acquire_ms": 3.469541,
+          "frame": {
+            "completed_frame_ms": 4.942832999999999,
+            "completion_wait_ms": 3.6545829999999997,
+            "encode_submit_ms": 0.754583,
+            "gpu_pass_ms": 0.68025,
+            "prepare_ms": 0.533458
+          },
+          "present_call_ms": 0.030375,
+          "total_ms": 8.465
+        },
+        {
+          "acquire_ms": 2.325292,
+          "frame": {
+            "completed_frame_ms": 4.818709,
+            "completion_wait_ms": 3.6331670000000003,
+            "encode_submit_ms": 0.6920000000000001,
+            "gpu_pass_ms": 0.669333,
+            "prepare_ms": 0.493417
+          },
+          "present_call_ms": 0.026292,
+          "total_ms": 7.191458000000001
+        },
+        {
+          "acquire_ms": 3.434791,
+          "frame": {
+            "completed_frame_ms": 4.928333,
+            "completion_wait_ms": 3.705209,
+            "encode_submit_ms": 0.71475,
+            "gpu_pass_ms": 0.669375,
+            "prepare_ms": 0.508083
+          },
+          "present_call_ms": 0.025958000000000002,
+          "total_ms": 8.408125
+        },
+        {
+          "acquire_ms": 2.3088330000000004,
+          "frame": {
+            "completed_frame_ms": 4.715,
+            "completion_wait_ms": 3.577,
+            "encode_submit_ms": 0.6691670000000001,
+            "gpu_pass_ms": 0.671166,
+            "prepare_ms": 0.468667
+          },
+          "present_call_ms": 0.022833,
+          "total_ms": 7.062667
+        }
+      ],
+      "scene": {
+        "max_ms": 0.646833,
+        "median_ms": 0.62325,
+        "min_ms": 0.611333,
+        "p95_ms": 0.639417,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 9.916417000000001,
+        "median_ms": 8.70775,
+        "min_ms": 6.536375,
+        "p95_ms": 9.105,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.084125,
+        "median_ms": 0.06833299999999999,
+        "min_ms": 0.051625000000000004,
+        "p95_ms": 0.08174999999999999,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 6.163167,
+        "median_ms": 4.802,
+        "min_ms": 4.6859589999999995,
+        "p95_ms": 6.035167,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.413875,
+        "median_ms": 0.30833299999999997,
+        "min_ms": 0.25575000000000003,
+        "p95_ms": 0.395583,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 89.618625,
+        "surface": {
+          "acquire_ms": 0.073916,
+          "frame": {
+            "completed_frame_ms": 5.6544170000000005,
+            "completion_wait_ms": 4.780042,
+            "encode_submit_ms": 0.31187499999999996,
+            "gpu_pass_ms": 2.453333,
+            "prepare_ms": 0.562167
+          },
+          "present_call_ms": 0.025542,
+          "total_ms": 5.773875
+        },
+        "total_ms": 95.39325
+      },
+      "gpu_pass": {
+        "max_ms": 2.811709,
+        "median_ms": 2.4545,
+        "min_ms": 2.442917,
+        "p95_ms": 2.70225,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "zh-cn",
+      "prepare": {
+        "max_ms": 0.8554160000000001,
+        "median_ms": 0.505625,
+        "min_ms": 0.42020799999999997,
+        "p95_ms": 0.813833,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.0385,
+        "median_ms": 0.027416999999999997,
+        "min_ms": 0.0205,
+        "p95_ms": 0.03175,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.072875,
+          "frame": {
+            "completed_frame_ms": 6.952708,
+            "completion_wait_ms": 6.163167,
+            "encode_submit_ms": 0.315,
+            "gpu_pass_ms": 2.53875,
+            "prepare_ms": 0.474125
+          },
+          "present_call_ms": 0.0385,
+          "total_ms": 7.086709
+        },
+        {
+          "acquire_ms": 0.078167,
+          "frame": {
+            "completed_frame_ms": 5.7945,
+            "completion_wait_ms": 4.8560419999999995,
+            "encode_submit_ms": 0.318834,
+            "gpu_pass_ms": 2.461708,
+            "prepare_ms": 0.619375
+          },
+          "present_call_ms": 0.030292,
+          "total_ms": 5.924584
+        },
+        {
+          "acquire_ms": 0.07183400000000001,
+          "frame": {
+            "completed_frame_ms": 5.601291000000001,
+            "completion_wait_ms": 4.781959,
+            "encode_submit_ms": 0.328542,
+            "gpu_pass_ms": 2.452167,
+            "prepare_ms": 0.490625
+          },
+          "present_call_ms": 0.029332999999999998,
+          "total_ms": 5.722584
+        },
+        {
+          "acquire_ms": 0.084125,
+          "frame": {
+            "completed_frame_ms": 6.048958,
+            "completion_wait_ms": 4.779083,
+            "encode_submit_ms": 0.413875,
+            "gpu_pass_ms": 2.451041,
+            "prepare_ms": 0.8554160000000001
+          },
+          "present_call_ms": 0.030334,
+          "total_ms": 6.186625
+        },
+        {
+          "acquire_ms": 0.08174999999999999,
+          "frame": {
+            "completed_frame_ms": 6.096042000000001,
+            "completion_wait_ms": 4.933958,
+            "encode_submit_ms": 0.34825,
+            "gpu_pass_ms": 2.457417,
+            "prepare_ms": 0.8135
+          },
+          "present_call_ms": 0.030208,
+          "total_ms": 6.231834
+        },
+        {
+          "acquire_ms": 0.075833,
+          "frame": {
+            "completed_frame_ms": 7.245041,
+            "completion_wait_ms": 6.035167,
+            "encode_submit_ms": 0.395583,
+            "gpu_pass_ms": 2.70225,
+            "prepare_ms": 0.813833
+          },
+          "present_call_ms": 0.025083,
+          "total_ms": 7.365875
+        },
+        {
+          "acquire_ms": 0.07483300000000001,
+          "frame": {
+            "completed_frame_ms": 5.636041,
+            "completion_wait_ms": 4.767292,
+            "encode_submit_ms": 0.314875,
+            "gpu_pass_ms": 2.450292,
+            "prepare_ms": 0.55375
+          },
+          "present_call_ms": 0.023875,
+          "total_ms": 5.754417
+        },
+        {
+          "acquire_ms": 0.066541,
+          "frame": {
+            "completed_frame_ms": 5.525958,
+            "completion_wait_ms": 4.735916,
+            "encode_submit_ms": 0.293333,
+            "gpu_pass_ms": 2.454291,
+            "prepare_ms": 0.4965
+          },
+          "present_call_ms": 0.025334,
+          "total_ms": 5.638166
+        },
+        {
+          "acquire_ms": 0.06787499999999999,
+          "frame": {
+            "completed_frame_ms": 5.587875,
+            "completion_wait_ms": 4.691708,
+            "encode_submit_ms": 0.313208,
+            "gpu_pass_ms": 2.458958,
+            "prepare_ms": 0.5827910000000001
+          },
+          "present_call_ms": 0.03175,
+          "total_ms": 5.7065
+        },
+        {
+          "acquire_ms": 0.06837499999999999,
+          "frame": {
+            "completed_frame_ms": 5.716542,
+            "completion_wait_ms": 4.878583,
+            "encode_submit_ms": 0.328583,
+            "gpu_pass_ms": 2.453041,
+            "prepare_ms": 0.5092500000000001
+          },
+          "present_call_ms": 0.027708,
+          "total_ms": 5.8328750000000005
+        },
+        {
+          "acquire_ms": 0.069541,
+          "frame": {
+            "completed_frame_ms": 5.593292,
+            "completion_wait_ms": 4.80875,
+            "encode_submit_ms": 0.293416,
+            "gpu_pass_ms": 2.450833,
+            "prepare_ms": 0.490917
+          },
+          "present_call_ms": 0.027416999999999997,
+          "total_ms": 5.711666
+        },
+        {
+          "acquire_ms": 0.074167,
+          "frame": {
+            "completed_frame_ms": 5.71625,
+            "completion_wait_ms": 4.821917,
+            "encode_submit_ms": 0.30683400000000005,
+            "gpu_pass_ms": 2.468209,
+            "prepare_ms": 0.587375
+          },
+          "present_call_ms": 0.029124999999999998,
+          "total_ms": 5.8412500000000005
+        },
+        {
+          "acquire_ms": 0.06833299999999999,
+          "frame": {
+            "completed_frame_ms": 5.523917,
+            "completion_wait_ms": 4.758832999999999,
+            "encode_submit_ms": 0.300084,
+            "gpu_pass_ms": 2.451459,
+            "prepare_ms": 0.464792
+          },
+          "present_call_ms": 0.023958,
+          "total_ms": 5.634333
+        },
+        {
+          "acquire_ms": 0.066291,
+          "frame": {
+            "completed_frame_ms": 5.643625,
+            "completion_wait_ms": 4.745541,
+            "encode_submit_ms": 0.29674999999999996,
+            "gpu_pass_ms": 2.451875,
+            "prepare_ms": 0.601166
+          },
+          "present_call_ms": 0.028458999999999998,
+          "total_ms": 5.758208
+        },
+        {
+          "acquire_ms": 0.069375,
+          "frame": {
+            "completed_frame_ms": 5.79425,
+            "completion_wait_ms": 4.811916,
+            "encode_submit_ms": 0.370458,
+            "gpu_pass_ms": 2.442917,
+            "prepare_ms": 0.611708
+          },
+          "present_call_ms": 0.028208,
+          "total_ms": 5.911042
+        },
+        {
+          "acquire_ms": 0.064417,
+          "frame": {
+            "completed_frame_ms": 5.5175,
+            "completion_wait_ms": 4.763292,
+            "encode_submit_ms": 0.262,
+            "gpu_pass_ms": 2.54775,
+            "prepare_ms": 0.49208300000000005
+          },
+          "present_call_ms": 0.024791999999999998,
+          "total_ms": 5.626291999999999
+        },
+        {
+          "acquire_ms": 0.059459,
+          "frame": {
+            "completed_frame_ms": 5.412584,
+            "completion_wait_ms": 4.688542,
+            "encode_submit_ms": 0.26975000000000005,
+            "gpu_pass_ms": 2.451208,
+            "prepare_ms": 0.454167
+          },
+          "present_call_ms": 0.023833,
+          "total_ms": 5.513792
+        },
+        {
+          "acquire_ms": 0.073375,
+          "frame": {
+            "completed_frame_ms": 5.483,
+            "completion_wait_ms": 4.6859589999999995,
+            "encode_submit_ms": 0.289125,
+            "gpu_pass_ms": 2.461875,
+            "prepare_ms": 0.5077499999999999
+          },
+          "present_call_ms": 0.0205,
+          "total_ms": 5.596209
+        },
+        {
+          "acquire_ms": 0.051625000000000004,
+          "frame": {
+            "completed_frame_ms": 5.414791,
+            "completion_wait_ms": 4.72475,
+            "encode_submit_ms": 0.25575000000000003,
+            "gpu_pass_ms": 2.446792,
+            "prepare_ms": 0.43404099999999995
+          },
+          "present_call_ms": 0.022917,
+          "total_ms": 5.507042
+        },
+        {
+          "acquire_ms": 0.062541,
+          "frame": {
+            "completed_frame_ms": 5.4189169999999995,
+            "completion_wait_ms": 4.7031659999999995,
+            "encode_submit_ms": 0.270625,
+            "gpu_pass_ms": 2.446458,
+            "prepare_ms": 0.444917
+          },
+          "present_call_ms": 0.02225,
+          "total_ms": 5.522125
+        },
+        {
+          "acquire_ms": 0.06125,
+          "frame": {
+            "completed_frame_ms": 6.687083,
+            "completion_wait_ms": 5.88475,
+            "encode_submit_ms": 0.30200000000000005,
+            "gpu_pass_ms": 2.811709,
+            "prepare_ms": 0.500208
+          },
+          "present_call_ms": 0.021792000000000002,
+          "total_ms": 6.787875
+        },
+        {
+          "acquire_ms": 0.076375,
+          "frame": {
+            "completed_frame_ms": 5.5490829999999995,
+            "completion_wait_ms": 4.699208,
+            "encode_submit_ms": 0.327917,
+            "gpu_pass_ms": 2.447083,
+            "prepare_ms": 0.521791
+          },
+          "present_call_ms": 0.020542,
+          "total_ms": 5.666375
+        },
+        {
+          "acquire_ms": 0.068625,
+          "frame": {
+            "completed_frame_ms": 5.532875,
+            "completion_wait_ms": 4.779167,
+            "encode_submit_ms": 0.27666700000000005,
+            "gpu_pass_ms": 2.45075,
+            "prepare_ms": 0.476834
+          },
+          "present_call_ms": 0.027208,
+          "total_ms": 5.647459
+        },
+        {
+          "acquire_ms": 0.066,
+          "frame": {
+            "completed_frame_ms": 5.540375,
+            "completion_wait_ms": 4.788291,
+            "encode_submit_ms": 0.284291,
+            "gpu_pass_ms": 2.455041,
+            "prepare_ms": 0.467541
+          },
+          "present_call_ms": 0.026,
+          "total_ms": 5.651666
+        },
+        {
+          "acquire_ms": 0.06125,
+          "frame": {
+            "completed_frame_ms": 5.647959,
+            "completion_wait_ms": 4.802,
+            "encode_submit_ms": 0.34016599999999997,
+            "gpu_pass_ms": 2.4545,
+            "prepare_ms": 0.505625
+          },
+          "present_call_ms": 0.029958,
+          "total_ms": 5.757417
+        },
+        {
+          "acquire_ms": 0.063917,
+          "frame": {
+            "completed_frame_ms": 5.6375,
+            "completion_wait_ms": 4.815583,
+            "encode_submit_ms": 0.30833299999999997,
+            "gpu_pass_ms": 2.465417,
+            "prepare_ms": 0.5134160000000001
+          },
+          "present_call_ms": 0.0275,
+          "total_ms": 5.747333
+        },
+        {
+          "acquire_ms": 0.060167000000000005,
+          "frame": {
+            "completed_frame_ms": 5.500625,
+            "completion_wait_ms": 4.814541,
+            "encode_submit_ms": 0.265708,
+            "gpu_pass_ms": 2.456083,
+            "prepare_ms": 0.42020799999999997
+          },
+          "present_call_ms": 0.026458,
+          "total_ms": 5.606166999999999
+        },
+        {
+          "acquire_ms": 0.066709,
+          "frame": {
+            "completed_frame_ms": 5.662667,
+            "completion_wait_ms": 4.829917,
+            "encode_submit_ms": 0.33762499999999995,
+            "gpu_pass_ms": 2.62575,
+            "prepare_ms": 0.49474999999999997
+          },
+          "present_call_ms": 0.031083,
+          "total_ms": 5.781209
+        },
+        {
+          "acquire_ms": 0.065292,
+          "frame": {
+            "completed_frame_ms": 5.679082999999999,
+            "completion_wait_ms": 4.809875,
+            "encode_submit_ms": 0.30833299999999997,
+            "gpu_pass_ms": 2.449,
+            "prepare_ms": 0.560625
+          },
+          "present_call_ms": 0.025875,
+          "total_ms": 5.7895
+        },
+        {
+          "acquire_ms": 0.061583,
+          "frame": {
+            "completed_frame_ms": 6.6925,
+            "completion_wait_ms": 5.948875,
+            "encode_submit_ms": 0.27337500000000003,
+            "gpu_pass_ms": 2.470833,
+            "prepare_ms": 0.470083
+          },
+          "present_call_ms": 0.027958,
+          "total_ms": 6.800625
+        }
+      ],
+      "scene": {
+        "max_ms": 89.092625,
+        "median_ms": 81.673333,
+        "min_ms": 76.46858300000001,
+        "p95_ms": 86.504875,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "dark",
+      "total": {
+        "max_ms": 94.727875,
+        "median_ms": 87.46362500000001,
+        "min_ms": 82.075417,
+        "p95_ms": 92.692584,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    },
+    {
+      "acquire": {
+        "max_ms": 5.053209000000001,
+        "median_ms": 3.462042,
+        "min_ms": 2.313542,
+        "p95_ms": 4.625166,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.654875,
+        "median_ms": 2.442333,
+        "min_ms": 2.407709,
+        "p95_ms": 3.648125,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 0.780709,
+        "median_ms": 0.7134170000000001,
+        "min_ms": 0.649209,
+        "p95_ms": 0.753167,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.631333,
+        "surface": {
+          "acquire_ms": 1.180375,
+          "frame": {
+            "completed_frame_ms": 4.898124999999999,
+            "completion_wait_ms": 3.5655840000000003,
+            "encode_submit_ms": 0.760583,
+            "gpu_pass_ms": 0.673958,
+            "prepare_ms": 0.57175
+          },
+          "present_call_ms": 0.02275,
+          "total_ms": 6.117541
+        },
+        "total_ms": 6.749416999999999
+      },
+      "gpu_pass": {
+        "max_ms": 0.863917,
+        "median_ms": 0.679833,
+        "min_ms": 0.669416,
+        "p95_ms": 0.85875,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "en",
+      "prepare": {
+        "max_ms": 0.624959,
+        "median_ms": 0.575542,
+        "min_ms": 0.5035000000000001,
+        "p95_ms": 0.619416,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.033667,
+        "median_ms": 0.0255,
+        "min_ms": 0.021540999999999998,
+        "p95_ms": 0.030875,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 3.453084,
+          "frame": {
+            "completed_frame_ms": 3.7075839999999998,
+            "completion_wait_ms": 2.4355,
+            "encode_submit_ms": 0.72475,
+            "gpu_pass_ms": 0.679833,
+            "prepare_ms": 0.547167
+          },
+          "present_call_ms": 0.027916,
+          "total_ms": 7.208292
+        },
+        {
+          "acquire_ms": 4.625166,
+          "frame": {
+            "completed_frame_ms": 3.762375,
+            "completion_wait_ms": 2.429333,
+            "encode_submit_ms": 0.742541,
+            "gpu_pass_ms": 0.675792,
+            "prepare_ms": 0.5902909999999999
+          },
+          "present_call_ms": 0.025625,
+          "total_ms": 8.436957999999999
+        },
+        {
+          "acquire_ms": 3.4485,
+          "frame": {
+            "completed_frame_ms": 3.77725,
+            "completion_wait_ms": 2.481875,
+            "encode_submit_ms": 0.735167,
+            "gpu_pass_ms": 0.684834,
+            "prepare_ms": 0.5600419999999999
+          },
+          "present_call_ms": 0.028166,
+          "total_ms": 7.27125
+        },
+        {
+          "acquire_ms": 3.4489170000000002,
+          "frame": {
+            "completed_frame_ms": 4.782125,
+            "completion_wait_ms": 3.610917,
+            "encode_submit_ms": 0.649209,
+            "gpu_pass_ms": 0.8145,
+            "prepare_ms": 0.521542
+          },
+          "present_call_ms": 0.028416999999999998,
+          "total_ms": 8.278958
+        },
+        {
+          "acquire_ms": 3.451333,
+          "frame": {
+            "completed_frame_ms": 3.835709,
+            "completion_wait_ms": 2.460167,
+            "encode_submit_ms": 0.780709,
+            "gpu_pass_ms": 0.669416,
+            "prepare_ms": 0.594709
+          },
+          "present_call_ms": 0.030875,
+          "total_ms": 7.339541
+        },
+        {
+          "acquire_ms": 3.43725,
+          "frame": {
+            "completed_frame_ms": 3.762042,
+            "completion_wait_ms": 2.4454580000000004,
+            "encode_submit_ms": 0.718667,
+            "gpu_pass_ms": 0.685333,
+            "prepare_ms": 0.5977089999999999
+          },
+          "present_call_ms": 0.025,
+          "total_ms": 7.245833
+        },
+        {
+          "acquire_ms": 4.596625,
+          "frame": {
+            "completed_frame_ms": 3.717083,
+            "completion_wait_ms": 2.430833,
+            "encode_submit_ms": 0.738542,
+            "gpu_pass_ms": 0.685333,
+            "prepare_ms": 0.5475420000000001
+          },
+          "present_call_ms": 0.023708,
+          "total_ms": 8.355917
+        },
+        {
+          "acquire_ms": 3.474584,
+          "frame": {
+            "completed_frame_ms": 3.723417,
+            "completion_wait_ms": 2.4381670000000004,
+            "encode_submit_ms": 0.7117920000000001,
+            "gpu_pass_ms": 0.680291,
+            "prepare_ms": 0.573333
+          },
+          "present_call_ms": 0.025709,
+          "total_ms": 7.2448749999999995
+        },
+        {
+          "acquire_ms": 3.462042,
+          "frame": {
+            "completed_frame_ms": 3.710458,
+            "completion_wait_ms": 2.4495419999999997,
+            "encode_submit_ms": 0.70875,
+            "gpu_pass_ms": 0.6735,
+            "prepare_ms": 0.552042
+          },
+          "present_call_ms": 0.027625,
+          "total_ms": 7.218999999999999
+        },
+        {
+          "acquire_ms": 4.595333,
+          "frame": {
+            "completed_frame_ms": 4.9371670000000005,
+            "completion_wait_ms": 3.598458,
+            "encode_submit_ms": 0.739959,
+            "gpu_pass_ms": 0.863917,
+            "prepare_ms": 0.598417
+          },
+          "present_call_ms": 0.029,
+          "total_ms": 9.58225
+        },
+        {
+          "acquire_ms": 2.325208,
+          "frame": {
+            "completed_frame_ms": 3.8072909999999998,
+            "completion_wait_ms": 2.48625,
+            "encode_submit_ms": 0.708042,
+            "gpu_pass_ms": 0.68075,
+            "prepare_ms": 0.6128750000000001
+          },
+          "present_call_ms": 0.024167,
+          "total_ms": 6.174875
+        },
+        {
+          "acquire_ms": 4.621,
+          "frame": {
+            "completed_frame_ms": 3.630792,
+            "completion_wait_ms": 2.421792,
+            "encode_submit_ms": 0.6654169999999999,
+            "gpu_pass_ms": 0.690833,
+            "prepare_ms": 0.543458
+          },
+          "present_call_ms": 0.028708,
+          "total_ms": 8.301084
+        },
+        {
+          "acquire_ms": 3.452667,
+          "frame": {
+            "completed_frame_ms": 3.8072090000000003,
+            "completion_wait_ms": 2.4380830000000002,
+            "encode_submit_ms": 0.7439169999999999,
+            "gpu_pass_ms": 0.671667,
+            "prepare_ms": 0.624959
+          },
+          "present_call_ms": 0.0255,
+          "total_ms": 7.305167000000001
+        },
+        {
+          "acquire_ms": 3.478292,
+          "frame": {
+            "completed_frame_ms": 4.840666000000001,
+            "completion_wait_ms": 3.606584,
+            "encode_submit_ms": 0.674625,
+            "gpu_pass_ms": 0.840375,
+            "prepare_ms": 0.5592079999999999
+          },
+          "present_call_ms": 0.024333,
+          "total_ms": 8.363792
+        },
+        {
+          "acquire_ms": 3.469875,
+          "frame": {
+            "completed_frame_ms": 3.636625,
+            "completion_wait_ms": 2.4424170000000003,
+            "encode_submit_ms": 0.690584,
+            "gpu_pass_ms": 0.675333,
+            "prepare_ms": 0.5035000000000001
+          },
+          "present_call_ms": 0.021540999999999998,
+          "total_ms": 7.143917
+        },
+        {
+          "acquire_ms": 3.461916,
+          "frame": {
+            "completed_frame_ms": 4.905333,
+            "completion_wait_ms": 3.590458,
+            "encode_submit_ms": 0.728459,
+            "gpu_pass_ms": 0.684125,
+            "prepare_ms": 0.5862499999999999
+          },
+          "present_call_ms": 0.022,
+          "total_ms": 8.411708
+        },
+        {
+          "acquire_ms": 3.4445840000000003,
+          "frame": {
+            "completed_frame_ms": 3.736583,
+            "completion_wait_ms": 2.432417,
+            "encode_submit_ms": 0.7134170000000001,
+            "gpu_pass_ms": 0.679125,
+            "prepare_ms": 0.590583
+          },
+          "present_call_ms": 0.023667,
+          "total_ms": 7.222334
+        },
+        {
+          "acquire_ms": 3.502584,
+          "frame": {
+            "completed_frame_ms": 3.7789159999999997,
+            "completion_wait_ms": 2.4274169999999997,
+            "encode_submit_ms": 0.7318749999999999,
+            "gpu_pass_ms": 0.675584,
+            "prepare_ms": 0.619416
+          },
+          "present_call_ms": 0.027625,
+          "total_ms": 7.332625
+        },
+        {
+          "acquire_ms": 4.588875,
+          "frame": {
+            "completed_frame_ms": 3.736,
+            "completion_wait_ms": 2.442333,
+            "encode_submit_ms": 0.705417,
+            "gpu_pass_ms": 0.673208,
+            "prepare_ms": 0.5880409999999999
+          },
+          "present_call_ms": 0.025292000000000002,
+          "total_ms": 8.371165999999999
+        },
+        {
+          "acquire_ms": 3.478208,
+          "frame": {
+            "completed_frame_ms": 3.7904169999999997,
+            "completion_wait_ms": 2.4299999999999997,
+            "encode_submit_ms": 0.753167,
+            "gpu_pass_ms": 0.6735,
+            "prepare_ms": 0.607042
+          },
+          "present_call_ms": 0.023458,
+          "total_ms": 7.312
+        },
+        {
+          "acquire_ms": 3.4295,
+          "frame": {
+            "completed_frame_ms": 3.6384999999999996,
+            "completion_wait_ms": 2.4173340000000003,
+            "encode_submit_ms": 0.683542,
+            "gpu_pass_ms": 0.679459,
+            "prepare_ms": 0.537459
+          },
+          "present_call_ms": 0.023791999999999997,
+          "total_ms": 7.107542
+        },
+        {
+          "acquire_ms": 4.611709,
+          "frame": {
+            "completed_frame_ms": 3.6445420000000004,
+            "completion_wait_ms": 2.409541,
+            "encode_submit_ms": 0.677875,
+            "gpu_pass_ms": 0.690417,
+            "prepare_ms": 0.556875
+          },
+          "present_call_ms": 0.024459,
+          "total_ms": 8.305125
+        },
+        {
+          "acquire_ms": 3.4343339999999998,
+          "frame": {
+            "completed_frame_ms": 3.66825,
+            "completion_wait_ms": 2.459083,
+            "encode_submit_ms": 0.6778339999999999,
+            "gpu_pass_ms": 0.681792,
+            "prepare_ms": 0.5311670000000001
+          },
+          "present_call_ms": 0.025083,
+          "total_ms": 7.1444589999999994
+        },
+        {
+          "acquire_ms": 4.609958,
+          "frame": {
+            "completed_frame_ms": 3.734334,
+            "completion_wait_ms": 2.4398750000000002,
+            "encode_submit_ms": 0.695792,
+            "gpu_pass_ms": 0.673833,
+            "prepare_ms": 0.5984999999999999
+          },
+          "present_call_ms": 0.024,
+          "total_ms": 8.387749999999999
+        },
+        {
+          "acquire_ms": 3.4526660000000002,
+          "frame": {
+            "completed_frame_ms": 3.735958,
+            "completion_wait_ms": 2.438917,
+            "encode_submit_ms": 0.7472909999999999,
+            "gpu_pass_ms": 0.673833,
+            "prepare_ms": 0.549625
+          },
+          "present_call_ms": 0.025167000000000002,
+          "total_ms": 7.234291000000001
+        },
+        {
+          "acquire_ms": 5.053209000000001,
+          "frame": {
+            "completed_frame_ms": 4.966166,
+            "completion_wait_ms": 3.654875,
+            "encode_submit_ms": 0.7349169999999999,
+            "gpu_pass_ms": 0.672042,
+            "prepare_ms": 0.5761660000000001
+          },
+          "present_call_ms": 0.029458,
+          "total_ms": 10.070834000000001
+        },
+        {
+          "acquire_ms": 2.316875,
+          "frame": {
+            "completed_frame_ms": 3.6494999999999997,
+            "completion_wait_ms": 2.407709,
+            "encode_submit_ms": 0.6661250000000001,
+            "gpu_pass_ms": 0.678208,
+            "prepare_ms": 0.575542
+          },
+          "present_call_ms": 0.023333,
+          "total_ms": 6.007875
+        },
+        {
+          "acquire_ms": 3.4520839999999997,
+          "frame": {
+            "completed_frame_ms": 4.930416,
+            "completion_wait_ms": 3.648125,
+            "encode_submit_ms": 0.703666,
+            "gpu_pass_ms": 0.85875,
+            "prepare_ms": 0.578333
+          },
+          "present_call_ms": 0.033667,
+          "total_ms": 8.438625
+        },
+        {
+          "acquire_ms": 2.313542,
+          "frame": {
+            "completed_frame_ms": 3.752875,
+            "completion_wait_ms": 2.443416,
+            "encode_submit_ms": 0.7470829999999999,
+            "gpu_pass_ms": 0.675625,
+            "prepare_ms": 0.562208
+          },
+          "present_call_ms": 0.026417000000000003,
+          "total_ms": 6.1105
+        },
+        {
+          "acquire_ms": 4.601791,
+          "frame": {
+            "completed_frame_ms": 3.636625,
+            "completion_wait_ms": 2.441958,
+            "encode_submit_ms": 0.657333,
+            "gpu_pass_ms": 0.682459,
+            "prepare_ms": 0.537167
+          },
+          "present_call_ms": 0.029666,
+          "total_ms": 8.289207999999999
+        }
+      ],
+      "scene": {
+        "max_ms": 0.63625,
+        "median_ms": 0.6247079999999999,
+        "min_ms": 0.571208,
+        "p95_ms": 0.6319579999999999,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 10.655916,
+        "median_ms": 7.93525,
+        "min_ms": 6.644583,
+        "p95_ms": 10.207708,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.08016699999999999,
+        "median_ms": 0.06849999999999999,
+        "min_ms": 0.056792,
+        "p95_ms": 0.076375,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 6.042625,
+        "median_ms": 4.816,
+        "min_ms": 4.738041999999999,
+        "p95_ms": 5.979375,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.470375,
+        "median_ms": 0.306792,
+        "min_ms": 0.268,
+        "p95_ms": 0.43762500000000004,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 82.710416,
+        "surface": {
+          "acquire_ms": 0.079583,
+          "frame": {
+            "completed_frame_ms": 5.718,
+            "completion_wait_ms": 4.799,
+            "encode_submit_ms": 0.305,
+            "gpu_pass_ms": 2.458584,
+            "prepare_ms": 0.61375
+          },
+          "present_call_ms": 0.030750000000000003,
+          "total_ms": 5.849875
+        },
+        "total_ms": 88.561458
+      },
+      "gpu_pass": {
+        "max_ms": 2.994042,
+        "median_ms": 2.463,
+        "min_ms": 2.430083,
+        "p95_ms": 2.76625,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "en",
+      "prepare": {
+        "max_ms": 0.6104580000000001,
+        "median_ms": 0.5183749999999999,
+        "min_ms": 0.46108299999999997,
+        "p95_ms": 0.590417,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.038125,
+        "median_ms": 0.029917,
+        "min_ms": 0.022792,
+        "p95_ms": 0.036292,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.06849999999999999,
+          "frame": {
+            "completed_frame_ms": 6.775333,
+            "completion_wait_ms": 5.91475,
+            "encode_submit_ms": 0.2935,
+            "gpu_pass_ms": 2.697791,
+            "prepare_ms": 0.56675
+          },
+          "present_call_ms": 0.033,
+          "total_ms": 6.8985
+        },
+        {
+          "acquire_ms": 0.07045799999999999,
+          "frame": {
+            "completed_frame_ms": 6.874125,
+            "completion_wait_ms": 5.979375,
+            "encode_submit_ms": 0.31283299999999997,
+            "gpu_pass_ms": 2.76625,
+            "prepare_ms": 0.5817910000000001
+          },
+          "present_call_ms": 0.029667,
+          "total_ms": 6.994375
+        },
+        {
+          "acquire_ms": 0.07166700000000001,
+          "frame": {
+            "completed_frame_ms": 5.782167,
+            "completion_wait_ms": 4.847125,
+            "encode_submit_ms": 0.403917,
+            "gpu_pass_ms": 2.469375,
+            "prepare_ms": 0.531
+          },
+          "present_call_ms": 0.029167000000000002,
+          "total_ms": 5.904167
+        },
+        {
+          "acquire_ms": 0.061583,
+          "frame": {
+            "completed_frame_ms": 5.54425,
+            "completion_wait_ms": 4.759208,
+            "encode_submit_ms": 0.27366599999999996,
+            "gpu_pass_ms": 2.45375,
+            "prepare_ms": 0.5111669999999999
+          },
+          "present_call_ms": 0.027542,
+          "total_ms": 5.6518749999999995
+        },
+        {
+          "acquire_ms": 0.06212500000000001,
+          "frame": {
+            "completed_frame_ms": 5.54025,
+            "completion_wait_ms": 4.776375,
+            "encode_submit_ms": 0.295916,
+            "gpu_pass_ms": 2.451,
+            "prepare_ms": 0.46779200000000004
+          },
+          "present_call_ms": 0.024125,
+          "total_ms": 5.6444160000000005
+        },
+        {
+          "acquire_ms": 0.059708,
+          "frame": {
+            "completed_frame_ms": 6.694041,
+            "completion_wait_ms": 5.962333999999999,
+            "encode_submit_ms": 0.268,
+            "gpu_pass_ms": 2.722542,
+            "prepare_ms": 0.46349999999999997
+          },
+          "present_call_ms": 0.025334,
+          "total_ms": 6.797458
+        },
+        {
+          "acquire_ms": 0.059959,
+          "frame": {
+            "completed_frame_ms": 5.804250000000001,
+            "completion_wait_ms": 4.878292,
+            "encode_submit_ms": 0.43762500000000004,
+            "gpu_pass_ms": 2.4575,
+            "prepare_ms": 0.48812500000000003
+          },
+          "present_call_ms": 0.032,
+          "total_ms": 5.915417
+        },
+        {
+          "acquire_ms": 0.067333,
+          "frame": {
+            "completed_frame_ms": 5.6812499999999995,
+            "completion_wait_ms": 4.788209,
+            "encode_submit_ms": 0.332125,
+            "gpu_pass_ms": 2.453542,
+            "prepare_ms": 0.560708
+          },
+          "present_call_ms": 0.031708,
+          "total_ms": 5.801792
+        },
+        {
+          "acquire_ms": 0.067375,
+          "frame": {
+            "completed_frame_ms": 5.645917000000001,
+            "completion_wait_ms": 4.8305,
+            "encode_submit_ms": 0.30574999999999997,
+            "gpu_pass_ms": 2.44675,
+            "prepare_ms": 0.5095
+          },
+          "present_call_ms": 0.029917,
+          "total_ms": 5.763209
+        },
+        {
+          "acquire_ms": 0.076375,
+          "frame": {
+            "completed_frame_ms": 5.648375,
+            "completion_wait_ms": 4.785374999999999,
+            "encode_submit_ms": 0.305125,
+            "gpu_pass_ms": 2.457541,
+            "prepare_ms": 0.55775
+          },
+          "present_call_ms": 0.034958,
+          "total_ms": 5.780666999999999
+        },
+        {
+          "acquire_ms": 0.06791699999999999,
+          "frame": {
+            "completed_frame_ms": 5.668542,
+            "completion_wait_ms": 4.803334,
+            "encode_submit_ms": 0.304292,
+            "gpu_pass_ms": 2.464375,
+            "prepare_ms": 0.5605840000000001
+          },
+          "present_call_ms": 0.029833000000000002,
+          "total_ms": 5.786625
+        },
+        {
+          "acquire_ms": 0.07075,
+          "frame": {
+            "completed_frame_ms": 5.669334,
+            "completion_wait_ms": 4.83375,
+            "encode_submit_ms": 0.30124999999999996,
+            "gpu_pass_ms": 2.470042,
+            "prepare_ms": 0.534125
+          },
+          "present_call_ms": 0.025292000000000002,
+          "total_ms": 5.785417
+        },
+        {
+          "acquire_ms": 0.07133400000000001,
+          "frame": {
+            "completed_frame_ms": 5.6899999999999995,
+            "completion_wait_ms": 4.755584,
+            "encode_submit_ms": 0.37954200000000005,
+            "gpu_pass_ms": 2.45125,
+            "prepare_ms": 0.554709
+          },
+          "present_call_ms": 0.025666,
+          "total_ms": 5.806541999999999
+        },
+        {
+          "acquire_ms": 0.073834,
+          "frame": {
+            "completed_frame_ms": 5.709375,
+            "completion_wait_ms": 4.8357909999999995,
+            "encode_submit_ms": 0.37141700000000005,
+            "gpu_pass_ms": 2.573083,
+            "prepare_ms": 0.502042
+          },
+          "present_call_ms": 0.030125,
+          "total_ms": 5.834542
+        },
+        {
+          "acquire_ms": 0.066083,
+          "frame": {
+            "completed_frame_ms": 6.8525,
+            "completion_wait_ms": 6.042625,
+            "encode_submit_ms": 0.291333,
+            "gpu_pass_ms": 2.727083,
+            "prepare_ms": 0.5183749999999999
+          },
+          "present_call_ms": 0.031875,
+          "total_ms": 6.971041
+        },
+        {
+          "acquire_ms": 0.06966599999999999,
+          "frame": {
+            "completed_frame_ms": 5.6775,
+            "completion_wait_ms": 4.862292,
+            "encode_submit_ms": 0.316666,
+            "gpu_pass_ms": 2.451459,
+            "prepare_ms": 0.498417
+          },
+          "present_call_ms": 0.030334,
+          "total_ms": 5.797916
+        },
+        {
+          "acquire_ms": 0.067959,
+          "frame": {
+            "completed_frame_ms": 5.5196250000000004,
+            "completion_wait_ms": 4.738041999999999,
+            "encode_submit_ms": 0.29520799999999997,
+            "gpu_pass_ms": 2.454083,
+            "prepare_ms": 0.486
+          },
+          "present_call_ms": 0.026625,
+          "total_ms": 5.634459
+        },
+        {
+          "acquire_ms": 0.059500000000000004,
+          "frame": {
+            "completed_frame_ms": 5.7486250000000005,
+            "completion_wait_ms": 4.75625,
+            "encode_submit_ms": 0.470375,
+            "gpu_pass_ms": 2.463,
+            "prepare_ms": 0.5217499999999999
+          },
+          "present_call_ms": 0.022792,
+          "total_ms": 5.848834
+        },
+        {
+          "acquire_ms": 0.056792,
+          "frame": {
+            "completed_frame_ms": 6.722375,
+            "completion_wait_ms": 5.922833,
+            "encode_submit_ms": 0.295917,
+            "gpu_pass_ms": 2.557917,
+            "prepare_ms": 0.503417
+          },
+          "present_call_ms": 0.038125,
+          "total_ms": 6.83475
+        },
+        {
+          "acquire_ms": 0.07533300000000001,
+          "frame": {
+            "completed_frame_ms": 5.641,
+            "completion_wait_ms": 4.769541,
+            "encode_submit_ms": 0.326375,
+            "gpu_pass_ms": 2.463125,
+            "prepare_ms": 0.544958
+          },
+          "present_call_ms": 0.027583,
+          "total_ms": 5.765333
+        },
+        {
+          "acquire_ms": 0.059917000000000005,
+          "frame": {
+            "completed_frame_ms": 5.572916,
+            "completion_wait_ms": 4.8155,
+            "encode_submit_ms": 0.296166,
+            "gpu_pass_ms": 2.462625,
+            "prepare_ms": 0.46108299999999997
+          },
+          "present_call_ms": 0.03275,
+          "total_ms": 5.687125
+        },
+        {
+          "acquire_ms": 0.071917,
+          "frame": {
+            "completed_frame_ms": 5.601166,
+            "completion_wait_ms": 4.779292,
+            "encode_submit_ms": 0.338167,
+            "gpu_pass_ms": 2.447542,
+            "prepare_ms": 0.483541
+          },
+          "present_call_ms": 0.026792,
+          "total_ms": 5.718833
+        },
+        {
+          "acquire_ms": 0.058249999999999996,
+          "frame": {
+            "completed_frame_ms": 6.750500000000001,
+            "completion_wait_ms": 5.964125,
+            "encode_submit_ms": 0.269958,
+            "gpu_pass_ms": 2.994042,
+            "prepare_ms": 0.516292
+          },
+          "present_call_ms": 0.034708,
+          "total_ms": 6.864999999999999
+        },
+        {
+          "acquire_ms": 0.07133300000000001,
+          "frame": {
+            "completed_frame_ms": 5.619667,
+            "completion_wait_ms": 4.8010839999999995,
+            "encode_submit_ms": 0.3215,
+            "gpu_pass_ms": 2.459584,
+            "prepare_ms": 0.49691700000000005
+          },
+          "present_call_ms": 0.034208999999999996,
+          "total_ms": 5.746583
+        },
+        {
+          "acquire_ms": 0.071125,
+          "frame": {
+            "completed_frame_ms": 5.639417,
+            "completion_wait_ms": 4.8069999999999995,
+            "encode_submit_ms": 0.302458,
+            "gpu_pass_ms": 2.465333,
+            "prepare_ms": 0.5297499999999999
+          },
+          "present_call_ms": 0.028834,
+          "total_ms": 5.760040999999999
+        },
+        {
+          "acquire_ms": 0.06370799999999999,
+          "frame": {
+            "completed_frame_ms": 5.55825,
+            "completion_wait_ms": 4.785084,
+            "encode_submit_ms": 0.29474999999999996,
+            "gpu_pass_ms": 2.447958,
+            "prepare_ms": 0.478167
+          },
+          "present_call_ms": 0.036292,
+          "total_ms": 5.6765
+        },
+        {
+          "acquire_ms": 0.08016699999999999,
+          "frame": {
+            "completed_frame_ms": 5.771042,
+            "completion_wait_ms": 4.816,
+            "encode_submit_ms": 0.38025,
+            "gpu_pass_ms": 2.620834,
+            "prepare_ms": 0.574542
+          },
+          "present_call_ms": 0.029,
+          "total_ms": 5.901875
+        },
+        {
+          "acquire_ms": 0.07012499999999999,
+          "frame": {
+            "completed_frame_ms": 5.6497079999999995,
+            "completion_wait_ms": 4.75225,
+            "encode_submit_ms": 0.306792,
+            "gpu_pass_ms": 2.452125,
+            "prepare_ms": 0.590417
+          },
+          "present_call_ms": 0.033333,
+          "total_ms": 5.773875
+        },
+        {
+          "acquire_ms": 0.067042,
+          "frame": {
+            "completed_frame_ms": 5.736667,
+            "completion_wait_ms": 4.876292,
+            "encode_submit_ms": 0.341875,
+            "gpu_pass_ms": 2.430083,
+            "prepare_ms": 0.518292
+          },
+          "present_call_ms": 0.029458,
+          "total_ms": 5.854917
+        },
+        {
+          "acquire_ms": 0.075542,
+          "frame": {
+            "completed_frame_ms": 5.76325,
+            "completion_wait_ms": 4.817666,
+            "encode_submit_ms": 0.335,
+            "gpu_pass_ms": 2.468375,
+            "prepare_ms": 0.6104580000000001
+          },
+          "present_call_ms": 0.03625,
+          "total_ms": 5.898792
+        }
+      ],
+      "scene": {
+        "max_ms": 92.565833,
+        "median_ms": 83.789542,
+        "min_ms": 76.496542,
+        "p95_ms": 90.48904200000001,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 98.465375,
+        "median_ms": 89.61125,
+        "min_ms": 82.14183299999999,
+        "p95_ms": 96.29670899999999,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    },
+    {
+      "acquire": {
+        "max_ms": 3.480958,
+        "median_ms": 2.34,
+        "min_ms": 0.052042,
+        "p95_ms": 3.478542,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.889291,
+        "median_ms": 3.649209,
+        "min_ms": 2.574875,
+        "p95_ms": 3.8172089999999996,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 1.387084,
+        "median_ms": 0.7137089999999999,
+        "min_ms": 0.646416,
+        "p95_ms": 1.320292,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.6511250000000001,
+        "surface": {
+          "acquire_ms": 2.325042,
+          "frame": {
+            "completed_frame_ms": 4.929083,
+            "completion_wait_ms": 3.6705840000000003,
+            "encode_submit_ms": 0.752417,
+            "gpu_pass_ms": 0.681125,
+            "prepare_ms": 0.5059170000000001
+          },
+          "present_call_ms": 0.034083,
+          "total_ms": 7.308333
+        },
+        "total_ms": 7.95975
+      },
+      "gpu_pass": {
+        "max_ms": 0.698792,
+        "median_ms": 0.678125,
+        "min_ms": 0.666708,
+        "p95_ms": 0.692125,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "ja",
+      "prepare": {
+        "max_ms": 0.842208,
+        "median_ms": 0.49316599999999994,
+        "min_ms": 0.44175,
+        "p95_ms": 0.7863749999999999,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.057791999999999996,
+        "median_ms": 0.030084,
+        "min_ms": 0.020834000000000002,
+        "p95_ms": 0.056375,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 3.463541,
+          "frame": {
+            "completed_frame_ms": 4.926749999999999,
+            "completion_wait_ms": 3.753375,
+            "encode_submit_ms": 0.689333,
+            "gpu_pass_ms": 0.673084,
+            "prepare_ms": 0.48383299999999996
+          },
+          "present_call_ms": 0.057791999999999996,
+          "total_ms": 8.472208
+        },
+        {
+          "acquire_ms": 2.355959,
+          "frame": {
+            "completed_frame_ms": 4.890333999999999,
+            "completion_wait_ms": 3.681375,
+            "encode_submit_ms": 0.724167,
+            "gpu_pass_ms": 0.678375,
+            "prepare_ms": 0.4845
+          },
+          "present_call_ms": 0.030084,
+          "total_ms": 7.299625
+        },
+        {
+          "acquire_ms": 2.336458,
+          "frame": {
+            "completed_frame_ms": 4.863917,
+            "completion_wait_ms": 3.649209,
+            "encode_submit_ms": 0.7137089999999999,
+            "gpu_pass_ms": 0.6825,
+            "prepare_ms": 0.500834
+          },
+          "present_call_ms": 0.031083,
+          "total_ms": 7.254875
+        },
+        {
+          "acquire_ms": 2.382542,
+          "frame": {
+            "completed_frame_ms": 4.8448329999999995,
+            "completion_wait_ms": 3.665708,
+            "encode_submit_ms": 0.7020000000000001,
+            "gpu_pass_ms": 0.6805,
+            "prepare_ms": 0.476958
+          },
+          "present_call_ms": 0.028,
+          "total_ms": 7.2753749999999995
+        },
+        {
+          "acquire_ms": 3.453666,
+          "frame": {
+            "completed_frame_ms": 4.811792,
+            "completion_wait_ms": 3.646333,
+            "encode_submit_ms": 0.6884159999999999,
+            "gpu_pass_ms": 0.687375,
+            "prepare_ms": 0.476875
+          },
+          "present_call_ms": 0.030000000000000002,
+          "total_ms": 8.317207999999999
+        },
+        {
+          "acquire_ms": 2.322584,
+          "frame": {
+            "completed_frame_ms": 4.830125,
+            "completion_wait_ms": 3.6445420000000004,
+            "encode_submit_ms": 0.69375,
+            "gpu_pass_ms": 0.674584,
+            "prepare_ms": 0.491708
+          },
+          "present_call_ms": 0.027,
+          "total_ms": 7.200042
+        },
+        {
+          "acquire_ms": 3.446541,
+          "frame": {
+            "completed_frame_ms": 4.731542,
+            "completion_wait_ms": 3.5907500000000003,
+            "encode_submit_ms": 0.646416,
+            "gpu_pass_ms": 0.666875,
+            "prepare_ms": 0.494125
+          },
+          "present_call_ms": 0.028958,
+          "total_ms": 8.2255
+        },
+        {
+          "acquire_ms": 2.3176669999999997,
+          "frame": {
+            "completed_frame_ms": 4.736625,
+            "completion_wait_ms": 3.568,
+            "encode_submit_ms": 0.6849160000000001,
+            "gpu_pass_ms": 0.676416,
+            "prepare_ms": 0.483583
+          },
+          "present_call_ms": 0.021333,
+          "total_ms": 7.0929590000000005
+        },
+        {
+          "acquire_ms": 3.439167,
+          "frame": {
+            "completed_frame_ms": 4.766583,
+            "completion_wait_ms": 3.610875,
+            "encode_submit_ms": 0.6792499999999999,
+            "gpu_pass_ms": 0.698792,
+            "prepare_ms": 0.476083
+          },
+          "present_call_ms": 0.054375,
+          "total_ms": 8.280125
+        },
+        {
+          "acquire_ms": 2.34,
+          "frame": {
+            "completed_frame_ms": 5.096792,
+            "completion_wait_ms": 3.8172089999999996,
+            "encode_submit_ms": 0.748,
+            "gpu_pass_ms": 0.677917,
+            "prepare_ms": 0.5314169999999999
+          },
+          "present_call_ms": 0.034999999999999996,
+          "total_ms": 7.49475
+        },
+        {
+          "acquire_ms": 2.326375,
+          "frame": {
+            "completed_frame_ms": 4.881959,
+            "completion_wait_ms": 3.650875,
+            "encode_submit_ms": 0.730958,
+            "gpu_pass_ms": 0.685334,
+            "prepare_ms": 0.5
+          },
+          "present_call_ms": 0.030292,
+          "total_ms": 7.258666000000001
+        },
+        {
+          "acquire_ms": 3.459542,
+          "frame": {
+            "completed_frame_ms": 5.65175,
+            "completion_wait_ms": 3.713375,
+            "encode_submit_ms": 1.294209,
+            "gpu_pass_ms": 0.678833,
+            "prepare_ms": 0.643792
+          },
+          "present_call_ms": 0.030666000000000002,
+          "total_ms": 9.163917000000001
+        },
+        {
+          "acquire_ms": 1.183375,
+          "frame": {
+            "completed_frame_ms": 5.468625,
+            "completion_wait_ms": 3.6470830000000003,
+            "encode_submit_ms": 1.315,
+            "gpu_pass_ms": 0.673125,
+            "prepare_ms": 0.5060830000000001
+          },
+          "present_call_ms": 0.028708,
+          "total_ms": 6.699208
+        },
+        {
+          "acquire_ms": 2.3466250000000004,
+          "frame": {
+            "completed_frame_ms": 4.670750000000001,
+            "completion_wait_ms": 2.574875,
+            "encode_submit_ms": 1.320292,
+            "gpu_pass_ms": 0.680583,
+            "prepare_ms": 0.775
+          },
+          "present_call_ms": 0.049666999999999996,
+          "total_ms": 7.092459
+        },
+        {
+          "acquire_ms": 2.3466250000000004,
+          "frame": {
+            "completed_frame_ms": 4.739415999999999,
+            "completion_wait_ms": 3.598209,
+            "encode_submit_ms": 0.6759999999999999,
+            "gpu_pass_ms": 0.686417,
+            "prepare_ms": 0.46504100000000004
+          },
+          "present_call_ms": 0.02325,
+          "total_ms": 7.129083
+        },
+        {
+          "acquire_ms": 3.478542,
+          "frame": {
+            "completed_frame_ms": 5.76475,
+            "completion_wait_ms": 3.694292,
+            "encode_submit_ms": 1.30625,
+            "gpu_pass_ms": 0.676792,
+            "prepare_ms": 0.763666
+          },
+          "present_call_ms": 0.028041,
+          "total_ms": 9.299
+        },
+        {
+          "acquire_ms": 2.30775,
+          "frame": {
+            "completed_frame_ms": 4.785291,
+            "completion_wait_ms": 3.590709,
+            "encode_submit_ms": 0.7070829999999999,
+            "gpu_pass_ms": 0.678125,
+            "prepare_ms": 0.487333
+          },
+          "present_call_ms": 0.028458,
+          "total_ms": 7.1396250000000006
+        },
+        {
+          "acquire_ms": 2.3131660000000003,
+          "frame": {
+            "completed_frame_ms": 4.859916,
+            "completion_wait_ms": 3.654,
+            "encode_submit_ms": 0.7125830000000001,
+            "gpu_pass_ms": 0.676208,
+            "prepare_ms": 0.49316599999999994
+          },
+          "present_call_ms": 0.028584,
+          "total_ms": 7.221540999999999
+        },
+        {
+          "acquire_ms": 2.335125,
+          "frame": {
+            "completed_frame_ms": 3.906875,
+            "completion_wait_ms": 2.640625,
+            "encode_submit_ms": 0.759708,
+            "gpu_pass_ms": 0.668958,
+            "prepare_ms": 0.506375
+          },
+          "present_call_ms": 0.051125000000000004,
+          "total_ms": 6.315042
+        },
+        {
+          "acquire_ms": 3.473084,
+          "frame": {
+            "completed_frame_ms": 4.836542,
+            "completion_wait_ms": 3.6037920000000003,
+            "encode_submit_ms": 0.728375,
+            "gpu_pass_ms": 0.677625,
+            "prepare_ms": 0.5042500000000001
+          },
+          "present_call_ms": 0.022625000000000003,
+          "total_ms": 8.352917
+        },
+        {
+          "acquire_ms": 2.305834,
+          "frame": {
+            "completed_frame_ms": 4.68225,
+            "completion_wait_ms": 3.584459,
+            "encode_submit_ms": 0.655917,
+            "gpu_pass_ms": 0.677458,
+            "prepare_ms": 0.44175
+          },
+          "present_call_ms": 0.020834000000000002,
+          "total_ms": 7.023792
+        },
+        {
+          "acquire_ms": 3.473,
+          "frame": {
+            "completed_frame_ms": 5.73325,
+            "completion_wait_ms": 3.6658340000000003,
+            "encode_submit_ms": 1.29225,
+            "gpu_pass_ms": 0.675333,
+            "prepare_ms": 0.7748330000000001
+          },
+          "present_call_ms": 0.027625,
+          "total_ms": 9.256375
+        },
+        {
+          "acquire_ms": 1.2210420000000002,
+          "frame": {
+            "completed_frame_ms": 6.118875,
+            "completion_wait_ms": 3.889291,
+            "encode_submit_ms": 1.387084,
+            "gpu_pass_ms": 0.685375,
+            "prepare_ms": 0.842208
+          },
+          "present_call_ms": 0.039833,
+          "total_ms": 7.407083
+        },
+        {
+          "acquire_ms": 2.336917,
+          "frame": {
+            "completed_frame_ms": 5.882708,
+            "completion_wait_ms": 3.809083,
+            "encode_submit_ms": 1.286916,
+            "gpu_pass_ms": 0.692125,
+            "prepare_ms": 0.7863749999999999
+          },
+          "present_call_ms": 0.05450000000000001,
+          "total_ms": 8.298875
+        },
+        {
+          "acquire_ms": 1.2143329999999999,
+          "frame": {
+            "completed_frame_ms": 5.674084000000001,
+            "completion_wait_ms": 3.692333,
+            "encode_submit_ms": 1.2287089999999998,
+            "gpu_pass_ms": 0.67975,
+            "prepare_ms": 0.7526670000000001
+          },
+          "present_call_ms": 0.053625,
+          "total_ms": 6.96575
+        },
+        {
+          "acquire_ms": 0.052042,
+          "frame": {
+            "completed_frame_ms": 4.74925,
+            "completion_wait_ms": 3.626625,
+            "encode_submit_ms": 0.662917,
+            "gpu_pass_ms": 0.673625,
+            "prepare_ms": 0.4595
+          },
+          "present_call_ms": 0.056375,
+          "total_ms": 4.877167
+        },
+        {
+          "acquire_ms": 3.480958,
+          "frame": {
+            "completed_frame_ms": 4.755125,
+            "completion_wait_ms": 3.568833,
+            "encode_submit_ms": 0.695916,
+            "gpu_pass_ms": 0.682667,
+            "prepare_ms": 0.49020800000000003
+          },
+          "present_call_ms": 0.026250000000000002,
+          "total_ms": 8.281165999999999
+        },
+        {
+          "acquire_ms": 2.3105830000000003,
+          "frame": {
+            "completed_frame_ms": 4.917875,
+            "completion_wait_ms": 3.701166,
+            "encode_submit_ms": 0.725708,
+            "gpu_pass_ms": 0.666708,
+            "prepare_ms": 0.490792
+          },
+          "present_call_ms": 0.054542,
+          "total_ms": 7.303125
+        },
+        {
+          "acquire_ms": 3.450125,
+          "frame": {
+            "completed_frame_ms": 4.850375,
+            "completion_wait_ms": 3.682959,
+            "encode_submit_ms": 0.6845,
+            "gpu_pass_ms": 0.682542,
+            "prepare_ms": 0.48275
+          },
+          "present_call_ms": 0.050832999999999996,
+          "total_ms": 8.37225
+        },
+        {
+          "acquire_ms": 2.316417,
+          "frame": {
+            "completed_frame_ms": 4.74325,
+            "completion_wait_ms": 3.561167,
+            "encode_submit_ms": 0.698834,
+            "gpu_pass_ms": 0.671167,
+            "prepare_ms": 0.48312499999999997
+          },
+          "present_call_ms": 0.02325,
+          "total_ms": 7.100958
+        }
+      ],
+      "scene": {
+        "max_ms": 2.2234580000000004,
+        "median_ms": 0.632959,
+        "min_ms": 0.566041,
+        "p95_ms": 1.743167,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 10.096584,
+        "median_ms": 8.026208,
+        "min_ms": 6.954708,
+        "p95_ms": 9.878292,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.095875,
+        "median_ms": 0.07125,
+        "min_ms": 0.057459,
+        "p95_ms": 0.090917,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 6.195,
+        "median_ms": 4.8325,
+        "min_ms": 4.729625,
+        "p95_ms": 6.003125,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.498042,
+        "median_ms": 0.313792,
+        "min_ms": 0.268542,
+        "p95_ms": 0.472125,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 86.92304100000001,
+        "surface": {
+          "acquire_ms": 0.081,
+          "frame": {
+            "completed_frame_ms": 5.771084,
+            "completion_wait_ms": 4.8848329999999995,
+            "encode_submit_ms": 0.336958,
+            "gpu_pass_ms": 2.448292,
+            "prepare_ms": 0.5491670000000001
+          },
+          "present_call_ms": 0.030834000000000004,
+          "total_ms": 5.904958
+        },
+        "total_ms": 92.82908300000001
+      },
+      "gpu_pass": {
+        "max_ms": 3.318875,
+        "median_ms": 2.455375,
+        "min_ms": 2.449125,
+        "p95_ms": 2.998708,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "ja",
+      "prepare": {
+        "max_ms": 0.828125,
+        "median_ms": 0.5396249999999999,
+        "min_ms": 0.46933400000000003,
+        "p95_ms": 0.816584,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.060916,
+        "median_ms": 0.030167,
+        "min_ms": 0.024041,
+        "p95_ms": 0.059375,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.060625000000000005,
+          "frame": {
+            "completed_frame_ms": 5.705709,
+            "completion_wait_ms": 4.883541,
+            "encode_submit_ms": 0.301458,
+            "gpu_pass_ms": 2.455084,
+            "prepare_ms": 0.5205420000000001
+          },
+          "present_call_ms": 0.031875,
+          "total_ms": 5.818375
+        },
+        {
+          "acquire_ms": 0.0665,
+          "frame": {
+            "completed_frame_ms": 6.875125000000001,
+            "completion_wait_ms": 5.956542000000001,
+            "encode_submit_ms": 0.31675,
+            "gpu_pass_ms": 3.318875,
+            "prepare_ms": 0.601667
+          },
+          "present_call_ms": 0.029625,
+          "total_ms": 6.99175
+        },
+        {
+          "acquire_ms": 0.063458,
+          "frame": {
+            "completed_frame_ms": 6.805166,
+            "completion_wait_ms": 5.953167,
+            "encode_submit_ms": 0.31224999999999997,
+            "gpu_pass_ms": 2.676458,
+            "prepare_ms": 0.5396249999999999
+          },
+          "present_call_ms": 0.028792,
+          "total_ms": 6.918125
+        },
+        {
+          "acquire_ms": 0.075708,
+          "frame": {
+            "completed_frame_ms": 5.733167,
+            "completion_wait_ms": 4.8619580000000004,
+            "encode_submit_ms": 0.319708,
+            "gpu_pass_ms": 2.456,
+            "prepare_ms": 0.551375
+          },
+          "present_call_ms": 0.028583,
+          "total_ms": 5.859458
+        },
+        {
+          "acquire_ms": 0.07370800000000001,
+          "frame": {
+            "completed_frame_ms": 5.695375,
+            "completion_wait_ms": 4.8292910000000004,
+            "encode_submit_ms": 0.321667,
+            "gpu_pass_ms": 2.450875,
+            "prepare_ms": 0.544292
+          },
+          "present_call_ms": 0.028374999999999997,
+          "total_ms": 5.819416
+        },
+        {
+          "acquire_ms": 0.061833,
+          "frame": {
+            "completed_frame_ms": 5.632125,
+            "completion_wait_ms": 4.840459,
+            "encode_submit_ms": 0.30200000000000005,
+            "gpu_pass_ms": 2.458834,
+            "prepare_ms": 0.48945900000000003
+          },
+          "present_call_ms": 0.029875000000000002,
+          "total_ms": 5.7435
+        },
+        {
+          "acquire_ms": 0.07262500000000001,
+          "frame": {
+            "completed_frame_ms": 7.081874999999999,
+            "completion_wait_ms": 6.195,
+            "encode_submit_ms": 0.32,
+            "gpu_pass_ms": 2.459375,
+            "prepare_ms": 0.5666249999999999
+          },
+          "present_call_ms": 0.059375,
+          "total_ms": 7.236208
+        },
+        {
+          "acquire_ms": 0.090917,
+          "frame": {
+            "completed_frame_ms": 6.160292,
+            "completion_wait_ms": 4.986415999999999,
+            "encode_submit_ms": 0.357125,
+            "gpu_pass_ms": 2.452708,
+            "prepare_ms": 0.816584
+          },
+          "present_call_ms": 0.039,
+          "total_ms": 6.3176250000000005
+        },
+        {
+          "acquire_ms": 0.06866699999999999,
+          "frame": {
+            "completed_frame_ms": 6.288374999999999,
+            "completion_wait_ms": 5.456542,
+            "encode_submit_ms": 0.30562500000000004,
+            "gpu_pass_ms": 2.4535,
+            "prepare_ms": 0.526042
+          },
+          "present_call_ms": 0.057666,
+          "total_ms": 6.438875
+        },
+        {
+          "acquire_ms": 0.076583,
+          "frame": {
+            "completed_frame_ms": 6.807375,
+            "completion_wait_ms": 5.997040999999999,
+            "encode_submit_ms": 0.317208,
+            "gpu_pass_ms": 2.730875,
+            "prepare_ms": 0.49295800000000006
+          },
+          "present_call_ms": 0.032417,
+          "total_ms": 6.937083
+        },
+        {
+          "acquire_ms": 0.07291700000000001,
+          "frame": {
+            "completed_frame_ms": 5.819333,
+            "completion_wait_ms": 4.9782079999999995,
+            "encode_submit_ms": 0.316125,
+            "gpu_pass_ms": 2.465,
+            "prepare_ms": 0.524792
+          },
+          "present_call_ms": 0.049416,
+          "total_ms": 5.963917
+        },
+        {
+          "acquire_ms": 0.06995799999999999,
+          "frame": {
+            "completed_frame_ms": 6.863459,
+            "completion_wait_ms": 6.003125,
+            "encode_submit_ms": 0.300042,
+            "gpu_pass_ms": 2.998708,
+            "prepare_ms": 0.560084
+          },
+          "present_call_ms": 0.0305,
+          "total_ms": 6.983792
+        },
+        {
+          "acquire_ms": 0.076,
+          "frame": {
+            "completed_frame_ms": 5.656333,
+            "completion_wait_ms": 4.802917,
+            "encode_submit_ms": 0.31408400000000003,
+            "gpu_pass_ms": 2.457083,
+            "prepare_ms": 0.539125
+          },
+          "present_call_ms": 0.026208000000000002,
+          "total_ms": 5.7791250000000005
+        },
+        {
+          "acquire_ms": 0.0735,
+          "frame": {
+            "completed_frame_ms": 5.757207999999999,
+            "completion_wait_ms": 4.9045,
+            "encode_submit_ms": 0.3075,
+            "gpu_pass_ms": 2.454292,
+            "prepare_ms": 0.544833
+          },
+          "present_call_ms": 0.060916,
+          "total_ms": 5.916542000000001
+        },
+        {
+          "acquire_ms": 0.06979199999999999,
+          "frame": {
+            "completed_frame_ms": 5.798458999999999,
+            "completion_wait_ms": 4.794708,
+            "encode_submit_ms": 0.498042,
+            "gpu_pass_ms": 2.548959,
+            "prepare_ms": 0.505459
+          },
+          "present_call_ms": 0.026375,
+          "total_ms": 5.9156249999999995
+        },
+        {
+          "acquire_ms": 0.095875,
+          "frame": {
+            "completed_frame_ms": 6.152708,
+            "completion_wait_ms": 4.851917,
+            "encode_submit_ms": 0.472125,
+            "gpu_pass_ms": 2.750917,
+            "prepare_ms": 0.828125
+          },
+          "present_call_ms": 0.026416,
+          "total_ms": 6.3000419999999995
+        },
+        {
+          "acquire_ms": 0.075542,
+          "frame": {
+            "completed_frame_ms": 5.650333,
+            "completion_wait_ms": 4.809082999999999,
+            "encode_submit_ms": 0.299458,
+            "gpu_pass_ms": 2.63175,
+            "prepare_ms": 0.541583
+          },
+          "present_call_ms": 0.028666999999999998,
+          "total_ms": 5.776375
+        },
+        {
+          "acquire_ms": 0.075209,
+          "frame": {
+            "completed_frame_ms": 5.6521669999999995,
+            "completion_wait_ms": 4.792958,
+            "encode_submit_ms": 0.313792,
+            "gpu_pass_ms": 2.454625,
+            "prepare_ms": 0.545292
+          },
+          "present_call_ms": 0.033333,
+          "total_ms": 5.781709
+        },
+        {
+          "acquire_ms": 0.063084,
+          "frame": {
+            "completed_frame_ms": 5.633542,
+            "completion_wait_ms": 4.7757499999999995,
+            "encode_submit_ms": 0.291792,
+            "gpu_pass_ms": 2.466333,
+            "prepare_ms": 0.565875
+          },
+          "present_call_ms": 0.025709,
+          "total_ms": 5.742417
+        },
+        {
+          "acquire_ms": 0.06958400000000001,
+          "frame": {
+            "completed_frame_ms": 5.569458999999999,
+            "completion_wait_ms": 4.7420409999999995,
+            "encode_submit_ms": 0.294792,
+            "gpu_pass_ms": 2.454458,
+            "prepare_ms": 0.532459
+          },
+          "present_call_ms": 0.025417000000000002,
+          "total_ms": 5.684209
+        },
+        {
+          "acquire_ms": 0.057459,
+          "frame": {
+            "completed_frame_ms": 5.515583,
+            "completion_wait_ms": 4.757125,
+            "encode_submit_ms": 0.271333,
+            "gpu_pass_ms": 2.451792,
+            "prepare_ms": 0.486958
+          },
+          "present_call_ms": 0.02425,
+          "total_ms": 5.614
+        },
+        {
+          "acquire_ms": 0.072667,
+          "frame": {
+            "completed_frame_ms": 5.97975,
+            "completion_wait_ms": 5.205958,
+            "encode_submit_ms": 0.268542,
+            "gpu_pass_ms": 2.449125,
+            "prepare_ms": 0.505
+          },
+          "present_call_ms": 0.038375,
+          "total_ms": 6.1144169999999995
+        },
+        {
+          "acquire_ms": 0.07291700000000001,
+          "frame": {
+            "completed_frame_ms": 5.683583,
+            "completion_wait_ms": 4.817417,
+            "encode_submit_ms": 0.321792,
+            "gpu_pass_ms": 2.455375,
+            "prepare_ms": 0.544166
+          },
+          "present_call_ms": 0.030542,
+          "total_ms": 5.806459
+        },
+        {
+          "acquire_ms": 0.069917,
+          "frame": {
+            "completed_frame_ms": 5.523375,
+            "completion_wait_ms": 4.741084,
+            "encode_submit_ms": 0.29875,
+            "gpu_pass_ms": 2.449791,
+            "prepare_ms": 0.483334
+          },
+          "present_call_ms": 0.034,
+          "total_ms": 5.647292
+        },
+        {
+          "acquire_ms": 0.065125,
+          "frame": {
+            "completed_frame_ms": 5.624917,
+            "completion_wait_ms": 4.81075,
+            "encode_submit_ms": 0.318666,
+            "gpu_pass_ms": 2.453917,
+            "prepare_ms": 0.495209
+          },
+          "present_call_ms": 0.029082999999999998,
+          "total_ms": 5.738333
+        },
+        {
+          "acquire_ms": 0.069083,
+          "frame": {
+            "completed_frame_ms": 5.65825,
+            "completion_wait_ms": 4.8325,
+            "encode_submit_ms": 0.29604199999999997,
+            "gpu_pass_ms": 2.450417,
+            "prepare_ms": 0.529541
+          },
+          "present_call_ms": 0.030167,
+          "total_ms": 5.777333
+        },
+        {
+          "acquire_ms": 0.075,
+          "frame": {
+            "completed_frame_ms": 5.730667,
+            "completion_wait_ms": 4.79375,
+            "encode_submit_ms": 0.316958,
+            "gpu_pass_ms": 2.455333,
+            "prepare_ms": 0.6195
+          },
+          "present_call_ms": 0.027042,
+          "total_ms": 5.85325
+        },
+        {
+          "acquire_ms": 0.06025,
+          "frame": {
+            "completed_frame_ms": 5.571917,
+            "completion_wait_ms": 4.800040999999999,
+            "encode_submit_ms": 0.302375,
+            "gpu_pass_ms": 2.451792,
+            "prepare_ms": 0.46933400000000003
+          },
+          "present_call_ms": 0.031917,
+          "total_ms": 5.684166
+        },
+        {
+          "acquire_ms": 0.06983299999999999,
+          "frame": {
+            "completed_frame_ms": 5.55375,
+            "completion_wait_ms": 4.749167,
+            "encode_submit_ms": 0.304792,
+            "gpu_pass_ms": 2.458,
+            "prepare_ms": 0.499625
+          },
+          "present_call_ms": 0.033417,
+          "total_ms": 5.677791
+        },
+        {
+          "acquire_ms": 0.07125,
+          "frame": {
+            "completed_frame_ms": 5.632667,
+            "completion_wait_ms": 4.729625,
+            "encode_submit_ms": 0.321208,
+            "gpu_pass_ms": 2.4535,
+            "prepare_ms": 0.581583
+          },
+          "present_call_ms": 0.024041,
+          "total_ms": 5.747167
+        }
+      ],
+      "scene": {
+        "max_ms": 103.28916600000001,
+        "median_ms": 83.803875,
+        "min_ms": 81.1245,
+        "p95_ms": 100.836875,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 109.729083,
+        "median_ms": 89.721625,
+        "min_ms": 86.904667,
+        "p95_ms": 107.155666,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    },
+    {
+      "acquire": {
+        "max_ms": 3.514083,
+        "median_ms": 2.3215839999999996,
+        "min_ms": 2.289166,
+        "p95_ms": 3.48675,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 3.754542,
+        "median_ms": 3.593916,
+        "min_ms": 3.5395000000000003,
+        "p95_ms": 3.7107910000000004,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 110,
+        "labels": 108,
+        "nodes": 36,
+        "quads": 1173
+      },
+      "encode_submit": {
+        "max_ms": 0.758417,
+        "median_ms": 0.6810419999999999,
+        "min_ms": 0.606959,
+        "p95_ms": 0.7545,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 0.6837920000000001,
+        "surface": {
+          "acquire_ms": 2.30875,
+          "frame": {
+            "completed_frame_ms": 4.924875,
+            "completion_wait_ms": 3.643042,
+            "encode_submit_ms": 0.755416,
+            "gpu_pass_ms": 0.669542,
+            "prepare_ms": 0.52625
+          },
+          "present_call_ms": 0.026667,
+          "total_ms": 7.277457999999999
+        },
+        "total_ms": 7.961917000000001
+      },
+      "gpu_pass": {
+        "max_ms": 0.698375,
+        "median_ms": 0.676875,
+        "min_ms": 0.670458,
+        "p95_ms": 0.690458,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "zh-cn",
+      "prepare": {
+        "max_ms": 0.611459,
+        "median_ms": 0.48654200000000003,
+        "min_ms": 0.432792,
+        "p95_ms": 0.522625,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.034792000000000003,
+        "median_ms": 0.025667,
+        "min_ms": 0.020333,
+        "p95_ms": 0.0295,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 2.316083,
+          "frame": {
+            "completed_frame_ms": 4.9004579999999995,
+            "completion_wait_ms": 3.7107910000000004,
+            "encode_submit_ms": 0.697458,
+            "gpu_pass_ms": 0.680792,
+            "prepare_ms": 0.491958
+          },
+          "present_call_ms": 0.029,
+          "total_ms": 7.263625
+        },
+        {
+          "acquire_ms": 2.312208,
+          "frame": {
+            "completed_frame_ms": 4.830832999999999,
+            "completion_wait_ms": 3.607958,
+            "encode_submit_ms": 0.71675,
+            "gpu_pass_ms": 0.677375,
+            "prepare_ms": 0.505958
+          },
+          "present_call_ms": 0.02575,
+          "total_ms": 7.18725
+        },
+        {
+          "acquire_ms": 3.433709,
+          "frame": {
+            "completed_frame_ms": 4.711291999999999,
+            "completion_wait_ms": 3.571833,
+            "encode_submit_ms": 0.66875,
+            "gpu_pass_ms": 0.68425,
+            "prepare_ms": 0.470459
+          },
+          "present_call_ms": 0.022500000000000003,
+          "total_ms": 8.183667
+        },
+        {
+          "acquire_ms": 2.2985420000000003,
+          "frame": {
+            "completed_frame_ms": 4.795542,
+            "completion_wait_ms": 3.68775,
+            "encode_submit_ms": 0.654875,
+            "gpu_pass_ms": 0.674666,
+            "prepare_ms": 0.45275
+          },
+          "present_call_ms": 0.034792000000000003,
+          "total_ms": 7.146999999999999
+        },
+        {
+          "acquire_ms": 3.439333,
+          "frame": {
+            "completed_frame_ms": 4.879042,
+            "completion_wait_ms": 3.6818329999999997,
+            "encode_submit_ms": 0.7003750000000001,
+            "gpu_pass_ms": 0.680708,
+            "prepare_ms": 0.496667
+          },
+          "present_call_ms": 0.027583,
+          "total_ms": 8.363875
+        },
+        {
+          "acquire_ms": 2.3215839999999996,
+          "frame": {
+            "completed_frame_ms": 4.864834,
+            "completion_wait_ms": 3.6476669999999998,
+            "encode_submit_ms": 0.708792,
+            "gpu_pass_ms": 0.670458,
+            "prepare_ms": 0.50825
+          },
+          "present_call_ms": 0.025375,
+          "total_ms": 7.229292
+        },
+        {
+          "acquire_ms": 3.4394590000000003,
+          "frame": {
+            "completed_frame_ms": 4.724375,
+            "completion_wait_ms": 3.580542,
+            "encode_submit_ms": 0.666625,
+            "gpu_pass_ms": 0.687125,
+            "prepare_ms": 0.477084
+          },
+          "present_call_ms": 0.021834000000000003,
+          "total_ms": 8.202667
+        },
+        {
+          "acquire_ms": 2.302875,
+          "frame": {
+            "completed_frame_ms": 4.7754579999999995,
+            "completion_wait_ms": 3.6437079999999997,
+            "encode_submit_ms": 0.667666,
+            "gpu_pass_ms": 0.671375,
+            "prepare_ms": 0.463875
+          },
+          "present_call_ms": 0.026334,
+          "total_ms": 7.121625000000001
+        },
+        {
+          "acquire_ms": 3.514083,
+          "frame": {
+            "completed_frame_ms": 4.740041000000001,
+            "completion_wait_ms": 3.584209,
+            "encode_submit_ms": 0.683083,
+            "gpu_pass_ms": 0.676875,
+            "prepare_ms": 0.472583
+          },
+          "present_call_ms": 0.020916,
+          "total_ms": 8.291833
+        },
+        {
+          "acquire_ms": 2.2925,
+          "frame": {
+            "completed_frame_ms": 4.692833,
+            "completion_wait_ms": 3.6423750000000004,
+            "encode_submit_ms": 0.617458,
+            "gpu_pass_ms": 0.671334,
+            "prepare_ms": 0.432792
+          },
+          "present_call_ms": 0.0275,
+          "total_ms": 7.027208
+        },
+        {
+          "acquire_ms": 3.48675,
+          "frame": {
+            "completed_frame_ms": 4.796666,
+            "completion_wait_ms": 3.580292,
+            "encode_submit_ms": 0.717375,
+            "gpu_pass_ms": 0.672917,
+            "prepare_ms": 0.49883299999999997
+          },
+          "present_call_ms": 0.027625,
+          "total_ms": 8.328999999999999
+        },
+        {
+          "acquire_ms": 2.2972919999999997,
+          "frame": {
+            "completed_frame_ms": 4.775417,
+            "completion_wait_ms": 3.665292,
+            "encode_submit_ms": 0.6495420000000001,
+            "gpu_pass_ms": 0.679667,
+            "prepare_ms": 0.46037500000000003
+          },
+          "present_call_ms": 0.027292,
+          "total_ms": 7.115833
+        },
+        {
+          "acquire_ms": 3.431417,
+          "frame": {
+            "completed_frame_ms": 4.708792,
+            "completion_wait_ms": 3.5834590000000004,
+            "encode_submit_ms": 0.662959,
+            "gpu_pass_ms": 0.680375,
+            "prepare_ms": 0.462209
+          },
+          "present_call_ms": 0.027375,
+          "total_ms": 8.183208
+        },
+        {
+          "acquire_ms": 2.308417,
+          "frame": {
+            "completed_frame_ms": 4.847333,
+            "completion_wait_ms": 3.5888750000000003,
+            "encode_submit_ms": 0.7545,
+            "gpu_pass_ms": 0.68125,
+            "prepare_ms": 0.5037499999999999
+          },
+          "present_call_ms": 0.02525,
+          "total_ms": 7.197584
+        },
+        {
+          "acquire_ms": 3.4311670000000003,
+          "frame": {
+            "completed_frame_ms": 4.793292,
+            "completion_wait_ms": 3.553083,
+            "encode_submit_ms": 0.722333,
+            "gpu_pass_ms": 0.683959,
+            "prepare_ms": 0.517708
+          },
+          "present_call_ms": 0.020333,
+          "total_ms": 8.261917
+        },
+        {
+          "acquire_ms": 2.296167,
+          "frame": {
+            "completed_frame_ms": 4.602625,
+            "completion_wait_ms": 3.5395000000000003,
+            "encode_submit_ms": 0.621833,
+            "gpu_pass_ms": 0.698375,
+            "prepare_ms": 0.44116700000000003
+          },
+          "present_call_ms": 0.02375,
+          "total_ms": 6.938709
+        },
+        {
+          "acquire_ms": 3.431042,
+          "frame": {
+            "completed_frame_ms": 4.8059590000000005,
+            "completion_wait_ms": 3.584041,
+            "encode_submit_ms": 0.720375,
+            "gpu_pass_ms": 0.675417,
+            "prepare_ms": 0.501209
+          },
+          "present_call_ms": 0.026166,
+          "total_ms": 8.27825
+        },
+        {
+          "acquire_ms": 2.2955419999999997,
+          "frame": {
+            "completed_frame_ms": 4.787292,
+            "completion_wait_ms": 3.6092910000000002,
+            "encode_submit_ms": 0.6900419999999999,
+            "gpu_pass_ms": 0.690458,
+            "prepare_ms": 0.487792
+          },
+          "present_call_ms": 0.025667,
+          "total_ms": 7.123625
+        },
+        {
+          "acquire_ms": 3.44225,
+          "frame": {
+            "completed_frame_ms": 4.947084,
+            "completion_wait_ms": 3.577042,
+            "encode_submit_ms": 0.758417,
+            "gpu_pass_ms": 0.674791,
+            "prepare_ms": 0.611459
+          },
+          "present_call_ms": 0.023791,
+          "total_ms": 8.430792
+        },
+        {
+          "acquire_ms": 2.289166,
+          "frame": {
+            "completed_frame_ms": 4.804250000000001,
+            "completion_wait_ms": 3.754542,
+            "encode_submit_ms": 0.606959,
+            "gpu_pass_ms": 0.675792,
+            "prepare_ms": 0.442625
+          },
+          "present_call_ms": 0.027209,
+          "total_ms": 7.134791
+        },
+        {
+          "acquire_ms": 2.300334,
+          "frame": {
+            "completed_frame_ms": 4.762084,
+            "completion_wait_ms": 3.593916,
+            "encode_submit_ms": 0.6810419999999999,
+            "gpu_pass_ms": 0.678667,
+            "prepare_ms": 0.48695900000000003
+          },
+          "present_call_ms": 0.0295,
+          "total_ms": 7.10875
+        },
+        {
+          "acquire_ms": 3.4351249999999998,
+          "frame": {
+            "completed_frame_ms": 4.896792,
+            "completion_wait_ms": 3.68375,
+            "encode_submit_ms": 0.704042,
+            "gpu_pass_ms": 0.679625,
+            "prepare_ms": 0.508875
+          },
+          "present_call_ms": 0.028292,
+          "total_ms": 8.378584
+        },
+        {
+          "acquire_ms": 2.309708,
+          "frame": {
+            "completed_frame_ms": 4.794041,
+            "completion_wait_ms": 3.5684169999999997,
+            "encode_submit_ms": 0.726584,
+            "gpu_pass_ms": 0.673583,
+            "prepare_ms": 0.49887499999999996
+          },
+          "present_call_ms": 0.025292000000000002,
+          "total_ms": 7.1465
+        },
+        {
+          "acquire_ms": 3.443416,
+          "frame": {
+            "completed_frame_ms": 4.778375,
+            "completion_wait_ms": 3.616166,
+            "encode_submit_ms": 0.675542,
+            "gpu_pass_ms": 0.676166,
+            "prepare_ms": 0.48654200000000003
+          },
+          "present_call_ms": 0.024875,
+          "total_ms": 8.265333
+        },
+        {
+          "acquire_ms": 2.305,
+          "frame": {
+            "completed_frame_ms": 4.701667,
+            "completion_wait_ms": 3.5764159999999996,
+            "encode_submit_ms": 0.655292,
+            "gpu_pass_ms": 0.674667,
+            "prepare_ms": 0.469834
+          },
+          "present_call_ms": 0.023291000000000003,
+          "total_ms": 7.045083
+        },
+        {
+          "acquire_ms": 3.432625,
+          "frame": {
+            "completed_frame_ms": 4.755167,
+            "completion_wait_ms": 3.619333,
+            "encode_submit_ms": 0.66525,
+            "gpu_pass_ms": 0.670667,
+            "prepare_ms": 0.470459
+          },
+          "present_call_ms": 0.023334,
+          "total_ms": 8.226958
+        },
+        {
+          "acquire_ms": 2.3021249999999998,
+          "frame": {
+            "completed_frame_ms": 4.676375,
+            "completion_wait_ms": 3.558042,
+            "encode_submit_ms": 0.648041,
+            "gpu_pass_ms": 0.67175,
+            "prepare_ms": 0.470167
+          },
+          "present_call_ms": 0.023458,
+          "total_ms": 7.0165
+        },
+        {
+          "acquire_ms": 3.433,
+          "frame": {
+            "completed_frame_ms": 4.8065,
+            "completion_wait_ms": 3.696167,
+            "encode_submit_ms": 0.6448750000000001,
+            "gpu_pass_ms": 0.673875,
+            "prepare_ms": 0.46529200000000004
+          },
+          "present_call_ms": 0.028584,
+          "total_ms": 8.28375
+        },
+        {
+          "acquire_ms": 2.304541,
+          "frame": {
+            "completed_frame_ms": 4.826667,
+            "completion_wait_ms": 3.571875,
+            "encode_submit_ms": 0.732042,
+            "gpu_pass_ms": 0.674,
+            "prepare_ms": 0.522625
+          },
+          "present_call_ms": 0.023042,
+          "total_ms": 7.171333000000001
+        },
+        {
+          "acquire_ms": 3.4345,
+          "frame": {
+            "completed_frame_ms": 4.7135,
+            "completion_wait_ms": 3.589875,
+            "encode_submit_ms": 0.6514169999999999,
+            "gpu_pass_ms": 0.680208,
+            "prepare_ms": 0.471916
+          },
+          "present_call_ms": 0.021333,
+          "total_ms": 8.184958000000002
+        }
+      ],
+      "scene": {
+        "max_ms": 0.697291,
+        "median_ms": 0.628,
+        "min_ms": 0.616417,
+        "p95_ms": 0.689917,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 9.115292,
+        "median_ms": 7.900124999999999,
+        "min_ms": 7.555708,
+        "p95_ms": 9.069374999999999,
+        "samples": 30
+      },
+      "view": "near",
+      "zoom": 1.0
+    },
+    {
+      "acquire": {
+        "max_ms": 0.094208,
+        "median_ms": 0.07012499999999999,
+        "min_ms": 0.059375,
+        "p95_ms": 0.088167,
+        "samples": 30
+      },
+      "completion_wait": {
+        "max_ms": 5.96675,
+        "median_ms": 4.8269589999999996,
+        "min_ms": 3.701,
+        "p95_ms": 5.9632499999999995,
+        "samples": 30
+      },
+      "counts": {
+        "edges": 30000,
+        "labels": 0,
+        "nodes": 10000,
+        "quads": 55347
+      },
+      "encode_submit": {
+        "max_ms": 0.44466599999999995,
+        "median_ms": 0.308625,
+        "min_ms": 0.28075,
+        "p95_ms": 0.350125,
+        "samples": 30
+      },
+      "first_frame": {
+        "scene_ms": 91.29225000000001,
+        "surface": {
+          "acquire_ms": 0.058375,
+          "frame": {
+            "completed_frame_ms": 5.46325,
+            "completion_wait_ms": 4.689583,
+            "encode_submit_ms": 0.26375,
+            "gpu_pass_ms": 2.452834,
+            "prepare_ms": 0.509791
+          },
+          "present_call_ms": 0.0235,
+          "total_ms": 5.563583
+        },
+        "total_ms": 96.85662500000001
+      },
+      "gpu_pass": {
+        "max_ms": 2.620208,
+        "median_ms": 2.455667,
+        "min_ms": 0.918084,
+        "p95_ms": 2.551125,
+        "samples": 30
+      },
+      "gpu_pass_unavailable": 0,
+      "locale": "zh-cn",
+      "prepare": {
+        "max_ms": 0.734708,
+        "median_ms": 0.529959,
+        "min_ms": 0.459042,
+        "p95_ms": 0.613584,
+        "samples": 30
+      },
+      "present_call": {
+        "max_ms": 0.041542,
+        "median_ms": 0.031167,
+        "min_ms": 0.024624999999999998,
+        "p95_ms": 0.039708,
+        "samples": 30
+      },
+      "raw": [
+        {
+          "acquire_ms": 0.0655,
+          "frame": {
+            "completed_frame_ms": 6.717542,
+            "completion_wait_ms": 5.96675,
+            "encode_submit_ms": 0.28816600000000003,
+            "gpu_pass_ms": 2.456625,
+            "prepare_ms": 0.4625
+          },
+          "present_call_ms": 0.028666,
+          "total_ms": 6.83025
+        },
+        {
+          "acquire_ms": 0.088167,
+          "frame": {
+            "completed_frame_ms": 4.6119580000000004,
+            "completion_wait_ms": 3.74925,
+            "encode_submit_ms": 0.331958,
+            "gpu_pass_ms": 0.918084,
+            "prepare_ms": 0.5306249999999999
+          },
+          "present_call_ms": 0.034832999999999996,
+          "total_ms": 4.757167
+        },
+        {
+          "acquire_ms": 0.066291,
+          "frame": {
+            "completed_frame_ms": 4.5685839999999995,
+            "completion_wait_ms": 3.701,
+            "encode_submit_ms": 0.337459,
+            "gpu_pass_ms": 1.356708,
+            "prepare_ms": 0.529959
+          },
+          "present_call_ms": 0.028541,
+          "total_ms": 4.684208
+        },
+        {
+          "acquire_ms": 0.094208,
+          "frame": {
+            "completed_frame_ms": 5.967333,
+            "completion_wait_ms": 4.787708,
+            "encode_submit_ms": 0.44466599999999995,
+            "gpu_pass_ms": 2.460208,
+            "prepare_ms": 0.734708
+          },
+          "present_call_ms": 0.039708,
+          "total_ms": 6.1265
+        },
+        {
+          "acquire_ms": 0.071875,
+          "frame": {
+            "completed_frame_ms": 5.7132499999999995,
+            "completion_wait_ms": 4.8269589999999996,
+            "encode_submit_ms": 0.34204199999999996,
+            "gpu_pass_ms": 2.453625,
+            "prepare_ms": 0.543875
+          },
+          "present_call_ms": 0.031833,
+          "total_ms": 5.839167
+        },
+        {
+          "acquire_ms": 0.073667,
+          "frame": {
+            "completed_frame_ms": 5.665542,
+            "completion_wait_ms": 4.855792,
+            "encode_submit_ms": 0.308625,
+            "gpu_pass_ms": 2.460291,
+            "prepare_ms": 0.501
+          },
+          "present_call_ms": 0.032666,
+          "total_ms": 5.792625
+        },
+        {
+          "acquire_ms": 0.07370800000000001,
+          "frame": {
+            "completed_frame_ms": 5.705166999999999,
+            "completion_wait_ms": 4.8368329999999995,
+            "encode_submit_ms": 0.31220800000000004,
+            "gpu_pass_ms": 2.472792,
+            "prepare_ms": 0.5559999999999999
+          },
+          "present_call_ms": 0.031167,
+          "total_ms": 5.830458
+        },
+        {
+          "acquire_ms": 0.059625,
+          "frame": {
+            "completed_frame_ms": 5.567666,
+            "completion_wait_ms": 4.805917,
+            "encode_submit_ms": 0.296458,
+            "gpu_pass_ms": 2.459125,
+            "prepare_ms": 0.46508299999999997
+          },
+          "present_call_ms": 0.03175,
+          "total_ms": 5.67775
+        },
+        {
+          "acquire_ms": 0.077541,
+          "frame": {
+            "completed_frame_ms": 6.700042,
+            "completion_wait_ms": 5.79875,
+            "encode_submit_ms": 0.321667,
+            "gpu_pass_ms": 2.620208,
+            "prepare_ms": 0.5794170000000001
+          },
+          "present_call_ms": 0.033791999999999996,
+          "total_ms": 6.833166
+        },
+        {
+          "acquire_ms": 0.071292,
+          "frame": {
+            "completed_frame_ms": 5.595583,
+            "completion_wait_ms": 4.79175,
+            "encode_submit_ms": 0.310458,
+            "gpu_pass_ms": 2.467417,
+            "prepare_ms": 0.493208
+          },
+          "present_call_ms": 0.029084000000000002,
+          "total_ms": 5.715292000000001
+        },
+        {
+          "acquire_ms": 0.063292,
+          "frame": {
+            "completed_frame_ms": 5.6831249999999995,
+            "completion_wait_ms": 4.9342500000000005,
+            "encode_submit_ms": 0.289625,
+            "gpu_pass_ms": 2.46175,
+            "prepare_ms": 0.459042
+          },
+          "present_call_ms": 0.029666,
+          "total_ms": 5.7945
+        },
+        {
+          "acquire_ms": 0.066667,
+          "frame": {
+            "completed_frame_ms": 6.780333000000001,
+            "completion_wait_ms": 5.9632499999999995,
+            "encode_submit_ms": 0.292959,
+            "gpu_pass_ms": 2.463167,
+            "prepare_ms": 0.524
+          },
+          "present_call_ms": 0.026792,
+          "total_ms": 6.8941669999999995
+        },
+        {
+          "acquire_ms": 0.07583400000000001,
+          "frame": {
+            "completed_frame_ms": 5.761791,
+            "completion_wait_ms": 4.859667,
+            "encode_submit_ms": 0.32254099999999997,
+            "gpu_pass_ms": 2.45275,
+            "prepare_ms": 0.579416
+          },
+          "present_call_ms": 0.031958,
+          "total_ms": 5.8909590000000005
+        },
+        {
+          "acquire_ms": 0.072333,
+          "frame": {
+            "completed_frame_ms": 5.760833,
+            "completion_wait_ms": 4.8621669999999995,
+            "encode_submit_ms": 0.342791,
+            "gpu_pass_ms": 2.455667,
+            "prepare_ms": 0.5557500000000001
+          },
+          "present_call_ms": 0.032625,
+          "total_ms": 5.886958
+        },
+        {
+          "acquire_ms": 0.07012499999999999,
+          "frame": {
+            "completed_frame_ms": 5.675999999999999,
+            "completion_wait_ms": 4.854917,
+            "encode_submit_ms": 0.306375,
+            "gpu_pass_ms": 2.449,
+            "prepare_ms": 0.514584
+          },
+          "present_call_ms": 0.029958,
+          "total_ms": 5.796209
+        },
+        {
+          "acquire_ms": 0.067459,
+          "frame": {
+            "completed_frame_ms": 5.674166,
+            "completion_wait_ms": 4.797167,
+            "encode_submit_ms": 0.32025,
+            "gpu_pass_ms": 2.463959,
+            "prepare_ms": 0.556583
+          },
+          "present_call_ms": 0.029249999999999998,
+          "total_ms": 5.790459
+        },
+        {
+          "acquire_ms": 0.069375,
+          "frame": {
+            "completed_frame_ms": 5.564083,
+            "completion_wait_ms": 4.7794170000000005,
+            "encode_submit_ms": 0.29104199999999997,
+            "gpu_pass_ms": 2.451417,
+            "prepare_ms": 0.493458
+          },
+          "present_call_ms": 0.0265,
+          "total_ms": 5.679917
+        },
+        {
+          "acquire_ms": 0.063333,
+          "frame": {
+            "completed_frame_ms": 5.544792,
+            "completion_wait_ms": 4.725916,
+            "encode_submit_ms": 0.28075,
+            "gpu_pass_ms": 2.451625,
+            "prepare_ms": 0.5379999999999999
+          },
+          "present_call_ms": 0.024624999999999998,
+          "total_ms": 5.650625000000001
+        },
+        {
+          "acquire_ms": 0.059375,
+          "frame": {
+            "completed_frame_ms": 5.5344169999999995,
+            "completion_wait_ms": 4.792459,
+            "encode_submit_ms": 0.282209,
+            "gpu_pass_ms": 2.451792,
+            "prepare_ms": 0.459542
+          },
+          "present_call_ms": 0.031917,
+          "total_ms": 5.6446250000000004
+        },
+        {
+          "acquire_ms": 0.07004200000000001,
+          "frame": {
+            "completed_frame_ms": 5.70275,
+            "completion_wait_ms": 4.829542,
+            "encode_submit_ms": 0.305667,
+            "gpu_pass_ms": 2.453125,
+            "prepare_ms": 0.567375
+          },
+          "present_call_ms": 0.032167,
+          "total_ms": 5.826124999999999
+        },
+        {
+          "acquire_ms": 0.07375000000000001,
+          "frame": {
+            "completed_frame_ms": 5.719334000000001,
+            "completion_wait_ms": 4.781541000000001,
+            "encode_submit_ms": 0.32404200000000005,
+            "gpu_pass_ms": 2.46575,
+            "prepare_ms": 0.613584
+          },
+          "present_call_ms": 0.026,
+          "total_ms": 5.838084
+        },
+        {
+          "acquire_ms": 0.06275,
+          "frame": {
+            "completed_frame_ms": 5.588209,
+            "completion_wait_ms": 4.797083,
+            "encode_submit_ms": 0.29720799999999997,
+            "gpu_pass_ms": 2.548042,
+            "prepare_ms": 0.49375
+          },
+          "present_call_ms": 0.035667000000000004,
+          "total_ms": 5.709
+        },
+        {
+          "acquire_ms": 0.07058299999999999,
+          "frame": {
+            "completed_frame_ms": 5.8150830000000004,
+            "completion_wait_ms": 4.881958,
+            "encode_submit_ms": 0.340084,
+            "gpu_pass_ms": 2.455875,
+            "prepare_ms": 0.5928749999999999
+          },
+          "present_call_ms": 0.030167,
+          "total_ms": 5.937875
+        },
+        {
+          "acquire_ms": 0.067334,
+          "frame": {
+            "completed_frame_ms": 5.588666,
+            "completion_wait_ms": 4.78,
+            "encode_submit_ms": 0.302458,
+            "gpu_pass_ms": 2.451417,
+            "prepare_ms": 0.5060410000000001
+          },
+          "present_call_ms": 0.041542,
+          "total_ms": 5.7176670000000005
+        },
+        {
+          "acquire_ms": 0.067375,
+          "frame": {
+            "completed_frame_ms": 5.691584000000001,
+            "completion_wait_ms": 4.840458,
+            "encode_submit_ms": 0.316083,
+            "gpu_pass_ms": 2.551125,
+            "prepare_ms": 0.534917
+          },
+          "present_call_ms": 0.033292,
+          "total_ms": 5.811792
+        },
+        {
+          "acquire_ms": 0.07125,
+          "frame": {
+            "completed_frame_ms": 5.607458,
+            "completion_wait_ms": 4.788875,
+            "encode_submit_ms": 0.308083,
+            "gpu_pass_ms": 2.450125,
+            "prepare_ms": 0.5103329999999999
+          },
+          "present_call_ms": 0.025375,
+          "total_ms": 5.725583
+        },
+        {
+          "acquire_ms": 0.064583,
+          "frame": {
+            "completed_frame_ms": 5.638166,
+            "completion_wait_ms": 4.856333,
+            "encode_submit_ms": 0.300583,
+            "gpu_pass_ms": 2.453083,
+            "prepare_ms": 0.481083
+          },
+          "present_call_ms": 0.034167,
+          "total_ms": 5.757207999999999
+        },
+        {
+          "acquire_ms": 0.075917,
+          "frame": {
+            "completed_frame_ms": 5.787666000000001,
+            "completion_wait_ms": 4.840542,
+            "encode_submit_ms": 0.350125,
+            "gpu_pass_ms": 2.449167,
+            "prepare_ms": 0.596833
+          },
+          "present_call_ms": 0.029958,
+          "total_ms": 5.914084
+        },
+        {
+          "acquire_ms": 0.075917,
+          "frame": {
+            "completed_frame_ms": 5.623292,
+            "completion_wait_ms": 4.7976659999999995,
+            "encode_submit_ms": 0.305375,
+            "gpu_pass_ms": 2.45275,
+            "prepare_ms": 0.520042
+          },
+          "present_call_ms": 0.026875,
+          "total_ms": 5.746875
+        },
+        {
+          "acquire_ms": 0.06404199999999999,
+          "frame": {
+            "completed_frame_ms": 5.589084000000001,
+            "completion_wait_ms": 4.786166,
+            "encode_submit_ms": 0.300083,
+            "gpu_pass_ms": 2.455625,
+            "prepare_ms": 0.502459
+          },
+          "present_call_ms": 0.027667,
+          "total_ms": 5.699584
+        }
+      ],
+      "scene": {
+        "max_ms": 87.78099999999999,
+        "median_ms": 83.721042,
+        "min_ms": 81.044333,
+        "p95_ms": 86.53708400000001,
+        "samples": 30
+      },
+      "skipped": 0,
+      "theme": "light",
+      "total": {
+        "max_ms": 93.696,
+        "median_ms": 89.52487500000001,
+        "min_ms": 86.770708,
+        "p95_ms": 92.42875000000001,
+        "samples": 30
+      },
+      "view": "overview",
+      "zoom": 0.019999999552965164
+    }
+  ],
+  "edges": 30000,
+  "nodes": 10000,
+  "os": "macos",
+  "physical_size": [
+    1280,
+    720
+  ],
+  "present_mode": "Fifo",
+  "samples_per_case": 30,
+  "scale_factor": 1.0,
+  "scope": "Serialized native diagnostic; not animation FPS or display scanout latency",
+  "version": 1,
+  "warmup": 5
+}

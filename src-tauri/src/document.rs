@@ -94,7 +94,15 @@ impl Document {
         DocumentFile {
             render: (*self.render != RenderConfiguration::default())
                 .then_some(self.render.as_ref()),
-            version: if self.render.lights.values().any(|light| light.group != 0)
+            version: if !self.render.material_graphs.is_empty()
+                || self
+                    .render
+                    .materials
+                    .values()
+                    .any(|material| material.has_sss_settings())
+            {
+                13
+            } else if self.render.lights.values().any(|light| light.group != 0)
                 || self
                     .render
                     .environment
@@ -168,7 +176,7 @@ impl Document {
         if let Some(task) = task {
             task.progress(crate::load_task::Phase::Validate, 0, self.meshes.len())?;
         }
-        if !matches!(self.version, 1..=12) || self.objects.len() > 10000 {
+        if !matches!(self.version, 1..=13) || self.objects.len() > 10000 {
             return Err("Unsupported document version or too many objects".into());
         }
         if self.meshes.len() > 1000

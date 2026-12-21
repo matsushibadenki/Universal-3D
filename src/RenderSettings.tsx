@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { FolderOpen, Plus, Trash2 } from "lucide-react";
+import { MaterialGraphEditor, type MaterialGraph } from "./MaterialGraphEditor";
 import type { Language } from "./i18n";
 import type { SceneObject } from "./types";
 
 type Vec3 = [number, number, number];
 type Material = {
+  sss_strength: number;
+  sss_radius: number;
+  sss_color: Vec3;
   clear_coat: number;
   coat_roughness: number;
   layer_weight: number;
@@ -28,6 +32,7 @@ type Light = {
 type Camera = { position: Vec3; target: Vec3; vertical_fov_degrees: number };
 type Configuration = {
   materials: Record<string, Material>;
+  material_graphs?: Record<string, MaterialGraph>;
   lights: Record<string, Light>;
   cameras: Record<string, Camera>;
   assignments: Record<string, number>;
@@ -79,6 +84,9 @@ const labels = {
     fov: "Vertical FOV (°)",
     power: "Power (W)",
     roughness: "Roughness",
+    sss_strength: "SSS Strength",
+    sss_radius: "SSS Radius",
+    sss_color: "SSS Color",
     clear_coat: "Clear coat",
     coat_roughness: "Coat roughness",
     layer_weight: "Layer weight",
@@ -91,6 +99,7 @@ const labels = {
     assignment: "Material assignment",
     add: "Add",
     remove: "Remove",
+    materialInUse: "Used by a material graph",
     apply: "Apply",
     close: "Close",
     reload: "Reload",
@@ -125,6 +134,9 @@ const labels = {
     fov: "垂直画角 (°)",
     power: "出力 (W)",
     roughness: "粗さ",
+    sss_strength: "SSSの強度",
+    sss_radius: "SSSの半径",
+    sss_color: "SSSの色",
     clear_coat: "クリアコート",
     coat_roughness: "コートの粗さ",
     layer_weight: "中間層の強度",
@@ -137,6 +149,7 @@ const labels = {
     assignment: "材質の割り当て",
     add: "追加",
     remove: "削除",
+    materialInUse: "マテリアルグラフで使用中",
     apply: "適用",
     close: "閉じる",
     reload: "再読み込み",
@@ -171,6 +184,9 @@ const labels = {
     fov: "垂直视场角 (°)",
     power: "功率 (W)",
     roughness: "粗糙度",
+    sss_strength: "次表面散射强度",
+    sss_radius: "次表面散射半径",
+    sss_color: "次表面散射颜色",
     clear_coat: "清漆强度",
     coat_roughness: "清漆粗糙度",
     layer_weight: "中间层强度",
@@ -183,6 +199,7 @@ const labels = {
     assignment: "材质分配",
     add: "添加",
     remove: "删除",
+    materialInUse: "材质节点图正在使用",
     apply: "应用",
     close: "关闭",
     reload: "重新加载",
@@ -192,6 +209,9 @@ const labels = {
 
 const defaults: { [K in Bucket]: Configuration[K][string] } = {
   materials: {
+    sss_strength: 0,
+    sss_radius: 0.2,
+    sss_color: [1, 1, 1],
     clear_coat: 0,
     coat_roughness: 0.2,
     layer_weight: 0,
@@ -354,6 +374,7 @@ export function RenderSettings({
       if (bucket === "cameras" && next.settings.camera_id === Number(id))
         next.settings.camera_id = null;
       if (bucket === "materials") {
+        if (next.material_graphs) delete next.material_graphs[id];
         for (const object of Object.keys(next.assignments)) {
           if (next.assignments[object] === Number(id))
             delete next.assignments[object];
@@ -402,6 +423,16 @@ export function RenderSettings({
   const selectedObject = objects.find(
     (object) => String(object.id) === objectId,
   );
+  const materialIds = Object.keys(draft?.materials ?? {}).map(Number);
+  const usedByOtherGraph = (materialId: string) =>
+    Object.entries(draft?.material_graphs ?? {}).some(
+      ([target, graph]) =>
+        target !== materialId &&
+        Object.values(graph.nodes).some(
+          (node) =>
+            node.type === "source" && node.material === Number(materialId),
+        ),
+    );
   return (
     <dialog
       ref={dialog}
@@ -617,6 +648,8 @@ export function RenderSettings({
                             "layer_roughness",
                             "clear_coat",
                             "coat_roughness",
+                            "sss_strength",
+                            "sss_radius",
                           ] as const
                         ).map((field) => (
                           <Numeric
@@ -638,6 +671,30 @@ export function RenderSettings({
                         change={(value) =>
                           update((next) => {
                             next.materials[id].layer_color = value;
+                          })
+                        }
+                      />
+                      <Vector
+                        name={t.sss_color}
+                        axes={rgb}
+                        value={draft.materials[id].sss_color}
+                        change={(value) =>
+                          update((next) => {
+                            next.materials[id].sss_color = value;
+                          })
+                        }
+                      />
+                      <MaterialGraphEditor
+                        graph={draft.material_graphs?.[id]}
+                        material={Number(id)}
+                        materialIds={materialIds}
+                        language={language}
+                        change={(graph) =>
+                          update((next) => {
+                            if (graph)
+                              (next.material_graphs ??= {})[id] = graph;
+                            else if (next.material_graphs)
+                              delete next.material_graphs[id];
                           })
                         }
                       />
@@ -772,8 +829,13 @@ export function RenderSettings({
                   <button
                     type="button"
                     className="render-icon-button"
-                    title={t.remove}
+                    title={
+                      tab === "materials" && usedByOtherGraph(id)
+                        ? t.materialInUse
+                        : t.remove
+                    }
                     aria-label={t.remove}
+                    disabled={tab === "materials" && usedByOtherGraph(id)}
                     onClick={() => remove(tab, id)}
                   >
                     <Trash2 size={15} />

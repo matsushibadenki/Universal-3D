@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNGE</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><strong>UNGE</strong><select id="locale" aria-label="Language"><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option></select></header>
+<div class="panel-toolbar" id="panelToolbar" hidden><button id="panelToggle" type="button" disabled></button><output id="panelStatus" role="status" aria-live="polite"></output></div>
+<fieldset class="theme-picker"><legend id="themeLabel"></legend><div class="theme-options"><button id="themeDark" type="button" aria-pressed="false"></button><button id="themeLight" type="button" aria-pressed="false"></button></div></fieldset>
+<h1 id="title"></h1><p id="description"></p>
+<div class="actions"><button id="add"></button><button id="addSum"></button><button id="undo"></button><button id="redo"></button></div>
+<label for="zoom" id="zoomLabel"></label><input id="zoom" type="range" min="0.2" max="2" step="0.05" value="1">
+<section class="property-inspector" aria-labelledby="propertiesTitle">
+<div class="property-section-heading"><span class="property-mark" aria-hidden="true">≡</span><h2 id="propertiesTitle"></h2></div>
+<output id="propertySelectionStatus" role="status" aria-live="polite"></output>
+<button id="loadProperties" type="button"></button>
+<form id="propertyForm" novalidate>
+<article id="propertyCard" class="property-card" hidden>
+<header class="property-card-header"><span class="property-node-icon" aria-hidden="true">ƒ</span><div><h3 id="propertyNodeName"></h3><small id="propertyNodeType"></small></div></header>
+<p id="propertyNodeDescription" class="property-description"></p>
+<fieldset id="propertyFields" aria-labelledby="propertyNodeName"></fieldset>
+<button id="saveProperties" type="submit" disabled></button>
+</article></form><output id="propertiesStatus" role="status" aria-live="polite"></output>
+</section>
+<section class="execution" aria-labelledby="executionLabel"><h2 id="executionLabel"></h2><div class="actions"><button id="run" type="button"></button><button id="cancelRun" type="button" disabled></button></div><progress aria-labelledby="executionLabel" id="runProgress" max="1" value="0"></progress><output id="runStatus" role="status" aria-live="polite"></output></section>
+<section class="graph-controls" aria-labelledby="graphLabel">
+<h2 id="graphLabel"></h2><p id="graphHelp"></p>
+<label for="nodeChoice" id="nodeLabel"></label><select id="nodeChoice" aria-describedby="graphHelp"></select>
+<div class="actions"><button id="selectNode" type="button" disabled></button><button id="deleteNode" type="button" disabled></button></div>
+<form id="moveForm"><div class="coordinates"><div><label for="nodeX" id="xLabel"></label><input id="nodeX" type="number" min="-1000000000" max="1000000000" step="any" required disabled></div><div><label for="nodeY" id="yLabel"></label><input id="nodeY" type="number" min="-1000000000" max="1000000000" step="any" required disabled></div></div><button id="moveNode" type="submit" disabled></button></form>
+<div class="actions"><button id="previousNodes" type="button"></button><button id="nextNodes" type="button" disabled></button><button id="refreshNodes" type="button"></button></div><output id="graphStatus" role="status" aria-live="polite"></output>
+</section>
+
+<section class="graph-controls" aria-labelledby="groupsLabel">
+<h2 id="groupsLabel"></h2><p id="groupsHelp"></p>
+<label for="groupChoice" id="groupChoiceLabel"></label><select id="groupChoice" aria-describedby="groupsHelp" disabled></select>
+<label for="groupName" id="groupNameLabel"></label><input id="groupName" type="text" maxlength="256" required>
+<div class="actions"><button id="createGroup" type="button" disabled></button><button id="renameGroup" type="button" disabled></button><button id="toggleGroup" type="button" disabled></button><button id="selectGroup" type="button" disabled></button><button id="deleteGroup" type="button" disabled></button><button id="addGroupMembers" type="button" disabled></button><button id="removeGroupMembers" type="button" disabled></button></div>
+<div class="actions"><button id="firstGroups" type="button"></button><button id="nextGroups" type="button" disabled></button><button id="refreshGroups" type="button"></button></div><output id="groupStatus" role="status" aria-live="polite"></output>
+</section>
+<p id="help"></p>
+<output id="status" aria-live="polite"></output>
+</main><output id="canvasNotice" role="status"></output><dialog id="canvasDialog" aria-labelledby="canvasDialogTitle"><header><strong id="canvasDialogTitle"></strong><button id="canvasDialogClose" type="button">×</button></header><div id="canvasDialogBody"></div><output id="canvasDialogStatus" role="status"></output></dialog><script src="vendor/anime-5.0.0.min.js"></script><script src="execution.js"></script><script src="accessibility.js"></script><script src="groups.js"></script><script src="properties.js"></script><script src="panels.js"></script><script src="context.js"></script><script src="app.js"></script><script src="compact.js"></script><script src="motion.js"></script></body></html>

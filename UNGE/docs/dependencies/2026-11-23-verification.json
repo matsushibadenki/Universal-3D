@@ -1,0 +1,33 @@
+{
+  "toolchain": "Rust 1.99.1 / macOS arm64",
+  "tests": {
+    "tests": {
+      "passed": 195,
+      "failed": 0,
+      "ignored": 7
+    },
+    "features": {
+      "passed": 195,
+      "failed": 0,
+      "ignored": 7
+    }
+  },
+  "clippy": "workspace all-targets, standard/all-features, -D warnings: pass",
+  "format": "pass",
+  "generated_contracts": 17,
+  "schema_tests": 8,
+  "acx_stdio_tests": 7,
+  "backup_tests": 12,
+  "typescript": "7.0.2 strict: pass",
+  "headless": 42,
+  "environment_repair": "Missing jsonschema in system Python; temporary venv with 4.26.0 used successfully on retry.",
+  "pending": [
+    "Windows/MSVC",
+    "Linux",
+    "other CPUs",
+    "WASM",
+    "minimum toolchains",
+    "GPU/Surface/input verification not repeated"
+  ],
+  "existing_warning": "block 0.1.6 future Rust compatibility"
+}

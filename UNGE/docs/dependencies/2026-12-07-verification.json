@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-07",
+  "toolchain": "Rust 1.99.1 / Python 3.15.2 with temporary jsonschema 4.26.0 venv / Node 26.13.0",
+  "platform": "macOS arm64, Apple M4 / Metal",
+  "results": {
+    "tests": {
+      "sha256": "bbb7a98d27494b611ca1445844b006df8c0358e59810c8a9b8929c2b0eb9b58b",
+      "rust_passed": 197,
+      "python_passed": 0
+    },
+    "features": {
+      "sha256": "278ea392d071ea1dc60c11940624f10590ba4b97c286f73dbf27eac60e940809",
+      "rust_passed": 197,
+      "python_passed": 0
+    },
+    "clippy": {
+      "sha256": "f698494dbdd84c704be35df51a4faeb670f3f73351e2dbaccd7d908b6c35dac5",
+      "rust_passed": 0,
+      "python_passed": 0
+    },
+    "build": {
+      "sha256": "22085a7afa7ad3e1dd69b49277ffc2b2785c26ee9ca1c147f7fd1cc158a8ae74",
+      "rust_passed": 0,
+      "python_passed": 0
+    },
+    "contracts": {
+      "sha256": "61c7e3296fb271684977c4ce6532a6f05e5ead089c641483ae7d1fc7715cfd1c",
+      "rust_passed": 0,
+      "python_passed": 8
+    },
+    "acx": {
+      "sha256": "2b3b3fc733ea345f568e0e3a111d3f018993998b4c7db3b64782ba672b0e5277",
+      "rust_passed": 0,
+      "python_passed": 7
+    },
+    "backup": {
+      "sha256": "6605096fb91576e8b813d967fe8430ee6423bb0181de41aecd2560b218abe686",
+      "rust_passed": 0,
+      "python_passed": 12
+    },
+    "headless": {
+      "sha256": "c40f8f0f2538985182089b0d335573d2a61c3ef2c52985c0d22c1373ab7e5fca",
+      "rust_passed": 0,
+      "python_passed": 0
+    },
+    "ts": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rust_passed": 0,
+      "python_passed": 0
+    },
+    "ui": {
+      "sha256": "94bc89c6b6ea6b4e26297405ba23fc4e218af9a6911f9c71d730b7055171b3c7",
+      "rust_passed": 0,
+      "python_passed": 0
+    },
+    "gpu": {
+      "sha256": "8e3321dd0194c0ee53d0746a50c66ba19dc45d26b793e5a3998467d8e3bc9ee2",
+      "rust_passed": 4,
+      "python_passed": 0
+    },
+    "persistence": {
+      "sha256": "3917e9ea337d958f6ddfe6e879983fb970b30eb60a3787ba9add724b5e39ae7e",
+      "rust_passed": 0,
+      "python_passed": 0
+    }
+  },
+  "commands": [
+    "cargo fmt --all",
+    "cargo test --workspace --locked: 197 passed, 7 ignored",
+    "cargo test --workspace --all-features --locked: 197 passed, 7 ignored",
+    "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "cargo clippy --workspace --all-features --all-targets --locked -- -D warnings",
+    "cargo fmt --all -- --check",
+    "cargo build --locked -p unge-tauri-host -p unge-acx-provider",
+    "python3 scripts/generate_contracts.py --check: 17 match",
+    "python3 scripts/test_contracts.py -v: 8 passed",
+    "python3 scripts/test_acx.py -v: 7 passed",
+    "python3 scripts/test_backup.py -v: 12 passed",
+    "cargo run --locked -p unge-headless: 42",
+    "npx --yes --package typescript@7.0.2 tsc -p bindings/typescript",
+    "node --check app/panels/accessibility/properties/groups/motion/compact/context.js",
+    "node scripts/test_panels_ui.cjs; test_groups_ui.cjs; test_accessibility_ui.cjs; test_execution_ui.cjs: 3 language flows each",
+    "node scripts/test_motion.cjs: replacement/reduced motion/dialog/background cleanup",
+    "cargo test --locked -p unge-render --test render -- --ignored: 2 passed",
+    "cargo test --locked -p unge-render --test themes -- --ignored: 1 passed",
+    "cargo test --locked -p unge-render --test profile -- --ignored: 1 passed",
+    "unge-tauri-host --benchmark-surface: 12 cases x 30 samples, no skipped frames, no glyph or validation errors",
+    "python3 scripts/test_tauri_persistence.py --binary <temporary-bundle>/Contents/MacOS/unge-tauri-host: original receipt/execute replay after restart passed",
+    "git diff --check"
+  ],
+  "native_ui": [
+    "dedicated temporary bundle and disposable default sample, no user document",
+    "node drag changed placement; native context-menu Undo restored it",
+    "native language menu visibly changed Japanese to English to Simplified Chinese GPU text",
+    "Quit through native application menu; no remaining QA process"
+  ],
+  "retry": "Initial schema test could not import jsonschema in the current Python; installed official stable 4.26.0 in temporary venv and reran schema/ACX/backup plus remaining UI/GPU checks successfully. Native menu state was refreshed and retried after one CUA stale-state response.",
+  "pending": [
+    "Windows/Linux/mobile/WASM/other CPUs",
+    "each minimum Rust toolchain and signed distribution",
+    "physical trackpad/multi-monitor; native keyboard shortcuts",
+    "new Anime.js visual animation QA remains separately pending; only provenance/current stable and existing motion regression checked"
+  ],
+  "known_warning": "block 0.1.6 future Rust incompatibility remains in unchanged wgpu/metal chain",
+  "scope": "pollster source internals only; no application/API/Document/IPC/Receipt/schema/renderer algorithm changes",
+  "lockfile_sha256": {
+    "before": "32756096dd657563a02b8322213f02245392949c78ebf3cb2da3b8cc27a30c48",
+    "after": "de348263c2793492522aba65e826e1dd677f4af72c40655eb323f0eb340176bd"
+  }
+}

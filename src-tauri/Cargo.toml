@@ -10,6 +10,8 @@ serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 wgpu = "27"
 pollster = "0.4"
+unge-core = { path = "../UNGE/crates/unge-core" }
+unge-executor = { path = "../UNGE/crates/unge-executor" }
 bytemuck = { version = "1", features = ["derive"] }
 rfd = "0.16"
 image = { version = "0.25.10", default-features = false, features = ["hdr"] }

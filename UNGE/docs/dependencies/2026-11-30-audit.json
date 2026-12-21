@@ -1,0 +1,6080 @@
+{
+  "date": "2026-11-30",
+  "scope": "union of before/after registry crate names, including direct/transitive/dev/build/target-specific packages",
+  "packages": [
+    {
+      "name": "adler2",
+      "before": [
+        "2.0.1"
+      ],
+      "latest": "2.0.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/adler2",
+      "adopted": [
+        "2.0.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "aho-corasick",
+      "before": [
+        "1.1.5"
+      ],
+      "latest": "1.1.5",
+      "msrv": "1.60.0",
+      "source": "https://crates.io/api/v1/crates/aho-corasick",
+      "adopted": [
+        "1.1.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "alloc-no-stdlib",
+      "before": [
+        "3.0.0"
+      ],
+      "latest": "3.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/alloc-no-stdlib",
+      "adopted": [
+        "3.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "alloc-stdlib",
+      "before": [
+        "0.3.0"
+      ],
+      "latest": "0.3.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/alloc-stdlib",
+      "adopted": [
+        "0.3.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "android_system_properties",
+      "before": [
+        "0.1.6"
+      ],
+      "latest": "0.1.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/android_system_properties",
+      "adopted": [
+        "0.1.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "anyhow",
+      "before": [
+        "1.0.104"
+      ],
+      "latest": "1.0.105",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/anyhow",
+      "adopted": [
+        "1.0.104"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "arrayvec",
+      "before": [
+        "0.7.8"
+      ],
+      "latest": "0.7.9",
+      "msrv": "1.51",
+      "source": "https://crates.io/api/v1/crates/arrayvec",
+      "adopted": [
+        "0.7.8"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "ash",
+      "before": [
+        "0.38.0+1.3.281"
+      ],
+      "latest": "0.38.0+1.3.281",
+      "msrv": "1.69.0",
+      "source": "https://crates.io/api/v1/crates/ash",
+      "adopted": [
+        "0.38.0+1.3.281"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "async-channel",
+      "before": [],
+      "latest": "2.5.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/async-channel",
+      "adopted": [
+        "2.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "atk",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/atk",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "atk-sys",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/atk-sys",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "atomic-waker",
+      "before": [
+        "1.1.2"
+      ],
+      "latest": "1.1.2",
+      "msrv": "1.36",
+      "source": "https://crates.io/api/v1/crates/atomic-waker",
+      "adopted": [
+        "1.1.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "autocfg",
+      "before": [
+        "1.5.1"
+      ],
+      "latest": "1.5.1",
+      "msrv": "1.0",
+      "source": "https://crates.io/api/v1/crates/autocfg",
+      "adopted": [
+        "1.5.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "base64",
+      "before": [
+        "0.21.7",
+        "0.22.1",
+        "0.23.1"
+      ],
+      "latest": "0.23.1",
+      "msrv": "1.71.0",
+      "source": "https://crates.io/api/v1/crates/base64",
+      "adopted": [
+        "0.21.7",
+        "0.23.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bit-set",
+      "before": [
+        "0.8.0"
+      ],
+      "latest": "0.11.1",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/bit-set",
+      "adopted": [
+        "0.11.1",
+        "0.8.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bit-vec",
+      "before": [
+        "0.8.0"
+      ],
+      "latest": "0.10.2",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/bit-vec",
+      "adopted": [
+        "0.10.2",
+        "0.8.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bitflags",
+      "before": [
+        "1.3.2",
+        "2.13.2"
+      ],
+      "latest": "2.13.2",
+      "msrv": "1.56.0",
+      "source": "https://crates.io/api/v1/crates/bitflags",
+      "adopted": [
+        "1.3.2",
+        "2.13.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "block",
+      "before": [
+        "0.1.6"
+      ],
+      "latest": "0.1.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/block",
+      "adopted": [
+        "0.1.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "block-buffer",
+      "before": [
+        "0.10.4",
+        "0.12.1"
+      ],
+      "latest": "0.12.1",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/block-buffer",
+      "adopted": [
+        "0.12.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "block2",
+      "before": [
+        "0.6.2"
+      ],
+      "latest": "0.6.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/block2",
+      "adopted": [
+        "0.6.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "brotli",
+      "before": [
+        "9.0.0"
+      ],
+      "latest": "9.1.3",
+      "msrv": "1.59.0",
+      "source": "https://crates.io/api/v1/crates/brotli",
+      "adopted": [
+        "9.0.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "brotli-decompressor",
+      "before": [
+        "6.0.1"
+      ],
+      "latest": "6.4.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/brotli-decompressor",
+      "adopted": [
+        "6.0.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "bs58",
+      "before": [
+        "0.5.1"
+      ],
+      "latest": "0.5.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/bs58",
+      "adopted": [
+        "0.5.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bumpalo",
+      "before": [
+        "3.20.3"
+      ],
+      "latest": "3.20.4",
+      "msrv": "1.71.1",
+      "source": "https://crates.io/api/v1/crates/bumpalo",
+      "adopted": [
+        "3.20.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "bytemuck",
+      "before": [
+        "1.25.2"
+      ],
+      "latest": "1.25.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/bytemuck",
+      "adopted": [
+        "1.25.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bytemuck_derive",
+      "before": [
+        "1.12.1"
+      ],
+      "latest": "1.12.1",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/bytemuck_derive",
+      "adopted": [
+        "1.12.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "byteorder",
+      "before": [
+        "1.5.0"
+      ],
+      "latest": "1.5.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/byteorder",
+      "adopted": [
+        "1.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "bytes",
+      "before": [
+        "1.12.1"
+      ],
+      "latest": "1.12.2",
+      "msrv": "1.57",
+      "source": "https://crates.io/api/v1/crates/bytes",
+      "adopted": [
+        "1.12.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "cairo-rs",
+      "before": [
+        "0.18.5"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/cairo-rs",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cairo-sys-rs",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.22.9",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/cairo-sys-rs",
+      "adopted": [
+        "0.22.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "camino",
+      "before": [
+        "1.2.6"
+      ],
+      "latest": "1.2.6",
+      "msrv": "1.61.0",
+      "source": "https://crates.io/api/v1/crates/camino",
+      "adopted": [
+        "1.2.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cargo-platform",
+      "before": [
+        "0.1.9"
+      ],
+      "latest": "0.3.3",
+      "msrv": "1.91",
+      "source": "https://crates.io/api/v1/crates/cargo-platform",
+      "adopted": [
+        "0.3.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cargo_metadata",
+      "before": [
+        "0.19.2"
+      ],
+      "latest": "0.23.1",
+      "msrv": "1.86.0",
+      "source": "https://crates.io/api/v1/crates/cargo_metadata",
+      "adopted": [
+        "0.23.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cargo_toml",
+      "before": [
+        "1.0.1"
+      ],
+      "latest": "1.0.1",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/cargo_toml",
+      "adopted": [
+        "1.0.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cc",
+      "before": [
+        "1.11.3"
+      ],
+      "latest": "1.12.0",
+      "msrv": "1.65.0",
+      "source": "https://crates.io/api/v1/crates/cc",
+      "adopted": [
+        "1.11.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "cesu8",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/cesu8",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cfb",
+      "before": [
+        "0.14.0"
+      ],
+      "latest": "0.16.0",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/cfb",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "cfg-expr",
+      "before": [
+        "0.15.8"
+      ],
+      "latest": "0.20.11",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/cfg-expr",
+      "adopted": [
+        "0.20.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cfg-if",
+      "before": [
+        "1.0.5"
+      ],
+      "latest": "1.0.5",
+      "msrv": "1.32",
+      "source": "https://crates.io/api/v1/crates/cfg-if",
+      "adopted": [
+        "1.0.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cfg_aliases",
+      "before": [
+        "0.2.2"
+      ],
+      "latest": "0.2.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/cfg_aliases",
+      "adopted": [
+        "0.2.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "chrono",
+      "before": [
+        "0.4.45"
+      ],
+      "latest": "0.4.45",
+      "msrv": "1.62.0",
+      "source": "https://crates.io/api/v1/crates/chrono",
+      "adopted": [
+        "0.4.45"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "codespan-reporting",
+      "before": [
+        "0.12.0"
+      ],
+      "latest": "0.13.1",
+      "msrv": "1.67",
+      "source": "https://crates.io/api/v1/crates/codespan-reporting",
+      "adopted": [
+        "0.12.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "combine",
+      "before": [
+        "4.6.9"
+      ],
+      "latest": "4.6.9",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/combine",
+      "adopted": [
+        "4.6.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "concurrent-queue",
+      "before": [],
+      "latest": "2.5.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/concurrent-queue",
+      "adopted": [
+        "2.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "const-oid",
+      "before": [
+        "0.10.2"
+      ],
+      "latest": "0.10.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/const-oid",
+      "adopted": [
+        "0.10.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "cookie",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.18.3",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/cookie",
+      "adopted": [
+        "0.18.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "core-foundation",
+      "before": [
+        "0.10.1"
+      ],
+      "latest": "0.10.1",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/core-foundation",
+      "adopted": [
+        "0.10.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "core-foundation-sys",
+      "before": [
+        "0.8.7"
+      ],
+      "latest": "0.8.7",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/core-foundation-sys",
+      "adopted": [
+        "0.8.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "core-graphics",
+      "before": [
+        "0.25.0"
+      ],
+      "latest": "0.25.0",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/core-graphics",
+      "adopted": [
+        "0.25.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "core-graphics-types",
+      "before": [
+        "0.2.0"
+      ],
+      "latest": "0.2.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/core-graphics-types",
+      "adopted": [
+        "0.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "core_maths",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "0.1.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/core_maths",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cosmic-text",
+      "before": [
+        "0.19.0"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.89",
+      "source": "https://crates.io/api/v1/crates/cosmic-text",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cpufeatures",
+      "before": [
+        "0.2.17",
+        "0.3.1"
+      ],
+      "latest": "0.3.1",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/cpufeatures",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "crc32fast",
+      "before": [
+        "1.5.5"
+      ],
+      "latest": "1.5.6",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/crc32fast",
+      "adopted": [
+        "1.5.5"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "crossbeam-channel",
+      "before": [
+        "0.5.17"
+      ],
+      "latest": "0.5.17",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/crossbeam-channel",
+      "adopted": [
+        "0.5.17"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "crossbeam-utils",
+      "before": [
+        "0.8.23"
+      ],
+      "latest": "0.8.23",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/crossbeam-utils",
+      "adopted": [
+        "0.8.23"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "crunchy",
+      "before": [
+        "0.2.4"
+      ],
+      "latest": "0.2.4",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/crunchy",
+      "adopted": [
+        "0.2.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "crypto-common",
+      "before": [
+        "0.1.7",
+        "0.2.2"
+      ],
+      "latest": "0.2.2",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/crypto-common",
+      "adopted": [
+        "0.2.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cssparser",
+      "before": [
+        "0.37.0"
+      ],
+      "latest": "0.38.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/cssparser",
+      "adopted": [
+        "0.38.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "cssparser-macros",
+      "before": [
+        "0.7.1"
+      ],
+      "latest": "0.7.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/cssparser-macros",
+      "adopted": [
+        "0.7.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ctor",
+      "before": [
+        "1.0.13"
+      ],
+      "latest": "1.0.14",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/ctor",
+      "adopted": [
+        "1.0.13"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "darling",
+      "before": [
+        "0.24.1"
+      ],
+      "latest": "0.24.1",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/darling",
+      "adopted": [
+        "0.24.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "darling_core",
+      "before": [
+        "0.24.1"
+      ],
+      "latest": "0.24.1",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/darling_core",
+      "adopted": [
+        "0.24.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "darling_macro",
+      "before": [
+        "0.24.1"
+      ],
+      "latest": "0.24.1",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/darling_macro",
+      "adopted": [
+        "0.24.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dbus",
+      "before": [
+        "0.9.12"
+      ],
+      "latest": "0.9.12",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/dbus",
+      "adopted": [
+        "0.9.12"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "defmt",
+      "before": [
+        "1.2.0"
+      ],
+      "latest": "1.2.0",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/defmt",
+      "adopted": [
+        "1.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "defmt-macros",
+      "before": [
+        "1.2.0"
+      ],
+      "latest": "1.2.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/defmt-macros",
+      "adopted": [
+        "1.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "defmt-parser",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/defmt-parser",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "deranged",
+      "before": [
+        "0.5.9"
+      ],
+      "latest": "0.5.9",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/deranged",
+      "adopted": [
+        "0.5.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "derive_more",
+      "before": [
+        "2.1.1"
+      ],
+      "latest": "2.1.1",
+      "msrv": "1.81.0",
+      "source": "https://crates.io/api/v1/crates/derive_more",
+      "adopted": [
+        "2.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "derive_more-impl",
+      "before": [
+        "2.1.1"
+      ],
+      "latest": "2.1.1",
+      "msrv": "1.81.0",
+      "source": "https://crates.io/api/v1/crates/derive_more-impl",
+      "adopted": [
+        "2.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "digest",
+      "before": [
+        "0.10.7",
+        "0.11.3"
+      ],
+      "latest": "0.11.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/digest",
+      "adopted": [
+        "0.11.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dirs",
+      "before": [
+        "7.0.0"
+      ],
+      "latest": "7.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/dirs",
+      "adopted": [
+        "7.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dirs-sys",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.5.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/dirs-sys",
+      "adopted": [
+        "0.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dispatch2",
+      "before": [
+        "0.3.1"
+      ],
+      "latest": "0.3.1",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/dispatch2",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "displaydoc",
+      "before": [
+        "0.2.7"
+      ],
+      "latest": "0.2.7",
+      "msrv": "1.71.0",
+      "source": "https://crates.io/api/v1/crates/displaydoc",
+      "adopted": [
+        "0.2.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dlopen2",
+      "before": [
+        "0.8.2"
+      ],
+      "latest": "0.9.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/dlopen2",
+      "adopted": [
+        "0.8.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "dlopen2_derive",
+      "before": [
+        "0.4.3"
+      ],
+      "latest": "0.5.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/dlopen2_derive",
+      "adopted": [
+        "0.4.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "document-features",
+      "before": [
+        "0.2.12"
+      ],
+      "latest": "0.2.12",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/document-features",
+      "adopted": [
+        "0.2.12"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dom_query",
+      "before": [
+        "0.28.0"
+      ],
+      "latest": "0.30.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/dom_query",
+      "adopted": [
+        "0.30.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dpi",
+      "before": [
+        "0.1.2"
+      ],
+      "latest": "0.1.2",
+      "msrv": "1.73",
+      "source": "https://crates.io/api/v1/crates/dpi",
+      "adopted": [
+        "0.1.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dtoa",
+      "before": [
+        "1.0.11"
+      ],
+      "latest": "1.0.11",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/dtoa",
+      "adopted": [
+        "1.0.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dtoa-short",
+      "before": [
+        "0.3.5"
+      ],
+      "latest": "0.3.5",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/dtoa-short",
+      "adopted": [
+        "0.3.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dunce",
+      "before": [
+        "1.0.5"
+      ],
+      "latest": "1.0.5",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/dunce",
+      "adopted": [
+        "1.0.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "dyn-clone",
+      "before": [
+        "1.0.20"
+      ],
+      "latest": "1.0.20",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/dyn-clone",
+      "adopted": [
+        "1.0.20"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "embed-resource",
+      "before": [
+        "3.0.12"
+      ],
+      "latest": "3.0.12",
+      "msrv": "1.76",
+      "source": "https://crates.io/api/v1/crates/embed-resource",
+      "adopted": [
+        "3.0.12"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "embed_plist",
+      "before": [
+        "1.2.2"
+      ],
+      "latest": "1.2.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/embed_plist",
+      "adopted": [
+        "1.2.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "equivalent",
+      "before": [
+        "1.0.3"
+      ],
+      "latest": "1.0.3",
+      "msrv": "1.6",
+      "source": "https://crates.io/api/v1/crates/equivalent",
+      "adopted": [
+        "1.0.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "erased-serde",
+      "before": [
+        "0.4.11"
+      ],
+      "latest": "0.4.11",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/erased-serde",
+      "adopted": [
+        "0.4.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "event-listener",
+      "before": [],
+      "latest": "5.4.2",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/event-listener",
+      "adopted": [
+        "5.4.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "event-listener-strategy",
+      "before": [],
+      "latest": "0.5.4",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/event-listener-strategy",
+      "adopted": [
+        "0.5.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "fastrand",
+      "before": [
+        "2.5.0"
+      ],
+      "latest": "2.5.0",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/fastrand",
+      "adopted": [
+        "2.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "fdeflate",
+      "before": [
+        "0.3.7"
+      ],
+      "latest": "0.3.7",
+      "msrv": "1.67.0",
+      "source": "https://crates.io/api/v1/crates/fdeflate",
+      "adopted": [
+        "0.3.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "field-offset",
+      "before": [
+        "0.3.6"
+      ],
+      "latest": "0.3.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/field-offset",
+      "adopted": [
+        "0.3.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "find-msvc-tools",
+      "before": [
+        "0.1.15"
+      ],
+      "latest": "0.1.16",
+      "msrv": "1.65.0",
+      "source": "https://crates.io/api/v1/crates/find-msvc-tools",
+      "adopted": [
+        "0.1.15"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "flate2",
+      "before": [
+        "1.1.11"
+      ],
+      "latest": "1.1.11",
+      "msrv": "1.67.0",
+      "source": "https://crates.io/api/v1/crates/flate2",
+      "adopted": [
+        "1.1.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "fnv",
+      "before": [
+        "1.0.7"
+      ],
+      "latest": "1.0.7",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/fnv",
+      "adopted": [
+        "1.0.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "foldhash",
+      "before": [
+        "0.1.5",
+        "0.2.0"
+      ],
+      "latest": "0.2.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/foldhash",
+      "adopted": [
+        "0.1.5",
+        "0.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "font-types",
+      "before": [
+        "0.11.3",
+        "0.12.7"
+      ],
+      "latest": "0.12.7",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/font-types",
+      "adopted": [
+        "0.11.3",
+        "0.12.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "fontconfig-parser",
+      "before": [
+        "0.5.8"
+      ],
+      "latest": "0.5.8",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/fontconfig-parser",
+      "adopted": [
+        "0.5.8"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "fontdb",
+      "before": [
+        "0.23.0"
+      ],
+      "latest": "0.24.0",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/fontdb",
+      "adopted": [
+        "0.23.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "foreign-types",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.5.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/foreign-types",
+      "adopted": [
+        "0.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "foreign-types-macros",
+      "before": [
+        "0.2.4"
+      ],
+      "latest": "0.2.4",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/foreign-types-macros",
+      "adopted": [
+        "0.2.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "foreign-types-shared",
+      "before": [
+        "0.3.1"
+      ],
+      "latest": "0.3.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/foreign-types-shared",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "form_urlencoded",
+      "before": [
+        "1.2.2"
+      ],
+      "latest": "1.2.3",
+      "msrv": "1.51",
+      "source": "https://crates.io/api/v1/crates/form_urlencoded",
+      "adopted": [
+        "1.2.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "futures",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-channel",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures-channel",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-core",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.36",
+      "source": "https://crates.io/api/v1/crates/futures-core",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-executor",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures-executor",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-io",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.36",
+      "source": "https://crates.io/api/v1/crates/futures-io",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-macro",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures-macro",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-sink",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.36",
+      "source": "https://crates.io/api/v1/crates/futures-sink",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-task",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures-task",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "futures-util",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/futures-util",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdk",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdk",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdk-pixbuf",
+      "before": [
+        "0.18.5"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdk-pixbuf",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdk-pixbuf-sys",
+      "before": [
+        "0.18.0"
+      ],
+      "latest": "0.22.9",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdk-pixbuf-sys",
+      "adopted": [
+        "0.22.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdk-sys",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdk-sys",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdkwayland-sys",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdkwayland-sys",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdkx11",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdkx11",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gdkx11-sys",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gdkx11-sys",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "generic-array",
+      "before": [
+        "0.14.7"
+      ],
+      "latest": "1.4.5",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/generic-array",
+      "adopted": [],
+      "decision": "removed by coordinated Tauri dependency migration"
+    },
+    {
+      "name": "getrandom",
+      "before": [
+        "0.3.4",
+        "0.4.3"
+      ],
+      "latest": "0.4.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/getrandom",
+      "adopted": [
+        "0.3.4",
+        "0.4.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gio",
+      "before": [
+        "0.18.4"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gio",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gio-sys",
+      "before": [
+        "0.18.1"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gio-sys",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gl_generator",
+      "before": [
+        "0.14.0"
+      ],
+      "latest": "0.14.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/gl_generator",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "glib",
+      "before": [
+        "0.18.5"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/glib",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "glib-macros",
+      "before": [
+        "0.18.5"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/glib-macros",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "glib-sys",
+      "before": [
+        "0.18.1"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/glib-sys",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "glob",
+      "before": [
+        "0.3.4"
+      ],
+      "latest": "0.3.4",
+      "msrv": "1.63.0",
+      "source": "https://crates.io/api/v1/crates/glob",
+      "adopted": [
+        "0.3.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "glow",
+      "before": [
+        "0.16.0"
+      ],
+      "latest": "0.18.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/glow",
+      "adopted": [
+        "0.16.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "glutin_wgl_sys",
+      "before": [
+        "0.6.1"
+      ],
+      "latest": "0.6.1",
+      "msrv": "1.70.0",
+      "source": "https://crates.io/api/v1/crates/glutin_wgl_sys",
+      "adopted": [
+        "0.6.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gobject-sys",
+      "before": [
+        "0.18.0"
+      ],
+      "latest": "0.22.9",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gobject-sys",
+      "adopted": [
+        "0.22.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gpu-alloc",
+      "before": [
+        "0.6.2"
+      ],
+      "latest": "0.6.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/gpu-alloc",
+      "adopted": [
+        "0.6.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gpu-alloc-types",
+      "before": [
+        "0.3.1"
+      ],
+      "latest": "0.3.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/gpu-alloc-types",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gpu-allocator",
+      "before": [
+        "0.27.0"
+      ],
+      "latest": "0.28.0",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/gpu-allocator",
+      "adopted": [
+        "0.27.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "gpu-descriptor",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/gpu-descriptor",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gpu-descriptor-types",
+      "before": [
+        "0.2.0"
+      ],
+      "latest": "0.2.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/gpu-descriptor-types",
+      "adopted": [
+        "0.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gtk",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gtk",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gtk-sys",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gtk-sys",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "gtk3-macros",
+      "before": [
+        "0.18.2"
+      ],
+      "latest": "0.19.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/gtk3-macros",
+      "adopted": [
+        "0.19.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "half",
+      "before": [
+        "2.7.1"
+      ],
+      "latest": "2.7.1",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/half",
+      "adopted": [
+        "2.7.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "harfrust",
+      "before": [
+        "0.5.2"
+      ],
+      "latest": "0.16.2",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/harfrust",
+      "adopted": [
+        "0.5.2"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "hashbrown",
+      "before": [
+        "0.12.3",
+        "0.15.5",
+        "0.16.1",
+        "0.17.1"
+      ],
+      "latest": "0.17.2",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/hashbrown",
+      "adopted": [
+        "0.12.3",
+        "0.15.5",
+        "0.16.1",
+        "0.17.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "heck",
+      "before": [
+        "0.4.1",
+        "0.5.0"
+      ],
+      "latest": "0.5.0",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/heck",
+      "adopted": [
+        "0.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "hex",
+      "before": [
+        "0.4.3"
+      ],
+      "latest": "0.4.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/hex",
+      "adopted": [
+        "0.4.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "hexf-parse",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.2.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/hexf-parse",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "html5ever",
+      "before": [
+        "0.39.0"
+      ],
+      "latest": "0.40.1",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/html5ever",
+      "adopted": [
+        "0.40.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "http",
+      "before": [
+        "1.5.0"
+      ],
+      "latest": "1.5.0",
+      "msrv": "1.57.0",
+      "source": "https://crates.io/api/v1/crates/http",
+      "adopted": [
+        "1.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "http-body",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.61",
+      "source": "https://crates.io/api/v1/crates/http-body",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "http-body-util",
+      "before": [
+        "0.1.5"
+      ],
+      "latest": "0.1.5",
+      "msrv": "1.61",
+      "source": "https://crates.io/api/v1/crates/http-body-util",
+      "adopted": [
+        "0.1.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "httparse",
+      "before": [
+        "1.10.1"
+      ],
+      "latest": "1.10.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/httparse",
+      "adopted": [
+        "1.10.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "hybrid-array",
+      "before": [
+        "0.4.15"
+      ],
+      "latest": "0.4.15",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/hybrid-array",
+      "adopted": [
+        "0.4.15"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "hyper",
+      "before": [
+        "1.12.0"
+      ],
+      "latest": "1.13.0",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/hyper",
+      "adopted": [
+        "1.12.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "hyper-util",
+      "before": [
+        "0.1.21"
+      ],
+      "latest": "0.1.21",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/hyper-util",
+      "adopted": [
+        "0.1.21"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "iana-time-zone",
+      "before": [
+        "0.1.65"
+      ],
+      "latest": "0.1.65",
+      "msrv": "1.62.0",
+      "source": "https://crates.io/api/v1/crates/iana-time-zone",
+      "adopted": [
+        "0.1.65"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "iana-time-zone-haiku",
+      "before": [
+        "0.1.2"
+      ],
+      "latest": "0.1.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/iana-time-zone-haiku",
+      "adopted": [
+        "0.1.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ico",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.6.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/ico",
+      "adopted": [
+        "0.6.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "icu_collections",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_collections",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_locale_core",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_locale_core",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_normalizer",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_normalizer",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_normalizer_data",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_normalizer_data",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_properties",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_properties",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_properties_data",
+      "before": [
+        "2.3.0"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_properties_data",
+      "adopted": [
+        "2.3.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "icu_provider",
+      "before": [
+        "2.3.1"
+      ],
+      "latest": "2.4.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/icu_provider",
+      "adopted": [
+        "2.3.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "ident_case",
+      "before": [
+        "1.0.1"
+      ],
+      "latest": "1.0.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/ident_case",
+      "adopted": [
+        "1.0.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "idna",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.57",
+      "source": "https://crates.io/api/v1/crates/idna",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "idna_adapter",
+      "before": [
+        "1.2.2"
+      ],
+      "latest": "1.2.2",
+      "msrv": "1.86",
+      "source": "https://crates.io/api/v1/crates/idna_adapter",
+      "adopted": [
+        "1.2.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "indexmap",
+      "before": [
+        "1.9.3",
+        "2.14.2"
+      ],
+      "latest": "2.14.2",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/indexmap",
+      "adopted": [
+        "1.9.3",
+        "2.14.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "infer",
+      "before": [
+        "0.22.0"
+      ],
+      "latest": "0.22.0",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/infer",
+      "adopted": [
+        "0.22.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ipnet",
+      "before": [
+        "2.12.2"
+      ],
+      "latest": "2.12.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/ipnet",
+      "adopted": [
+        "2.12.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "itoa",
+      "before": [
+        "1.0.19"
+      ],
+      "latest": "1.0.19",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/itoa",
+      "adopted": [
+        "1.0.19"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "javascriptcore-rs",
+      "before": [
+        "1.1.2"
+      ],
+      "latest": "2.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/javascriptcore-rs",
+      "adopted": [
+        "2.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "javascriptcore-rs-sys",
+      "before": [
+        "1.1.1"
+      ],
+      "latest": "2.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/javascriptcore-rs-sys",
+      "adopted": [
+        "2.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "jiff",
+      "before": [
+        "0.2.38"
+      ],
+      "latest": "1.0.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/jiff",
+      "adopted": [
+        "0.2.38"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "jiff-core",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "1.0.2",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/jiff-core",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "jiff-static",
+      "before": [
+        "0.2.38"
+      ],
+      "latest": "1.0.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/jiff-static",
+      "adopted": [
+        "0.2.38"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "jiff-tzdb",
+      "before": [
+        "0.1.9"
+      ],
+      "latest": "1.0.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/jiff-tzdb",
+      "adopted": [
+        "0.1.9"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "jiff-tzdb-platform",
+      "before": [
+        "0.1.3"
+      ],
+      "latest": "1.0.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/jiff-tzdb-platform",
+      "adopted": [
+        "0.1.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "jni",
+      "before": [
+        "0.21.1"
+      ],
+      "latest": "0.22.4",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/jni",
+      "adopted": [
+        "0.21.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "jni-sys",
+      "before": [
+        "0.3.1",
+        "0.4.1"
+      ],
+      "latest": "0.4.1",
+      "msrv": "1.76.0",
+      "source": "https://crates.io/api/v1/crates/jni-sys",
+      "adopted": [
+        "0.3.1",
+        "0.4.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "jni-sys-macros",
+      "before": [
+        "0.4.1"
+      ],
+      "latest": "0.4.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/jni-sys-macros",
+      "adopted": [
+        "0.4.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "js-sys",
+      "before": [
+        "0.3.106"
+      ],
+      "latest": "0.3.107",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/js-sys",
+      "adopted": [
+        "0.3.106"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "json-patch",
+      "before": [
+        "4.2.0"
+      ],
+      "latest": "5.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/json-patch",
+      "adopted": [
+        "5.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "jsonptr",
+      "before": [
+        "0.7.1"
+      ],
+      "latest": "0.8.2",
+      "msrv": "1.79.0",
+      "source": "https://crates.io/api/v1/crates/jsonptr",
+      "adopted": [
+        "0.8.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "keyboard-types",
+      "before": [
+        "0.8.3"
+      ],
+      "latest": "0.8.3",
+      "msrv": "1.61",
+      "source": "https://crates.io/api/v1/crates/keyboard-types",
+      "adopted": [
+        "0.8.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "khronos-egl",
+      "before": [
+        "6.0.0"
+      ],
+      "latest": "6.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/khronos-egl",
+      "adopted": [
+        "6.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "khronos_api",
+      "before": [
+        "3.1.0"
+      ],
+      "latest": "3.1.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/khronos_api",
+      "adopted": [
+        "3.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libappindicator",
+      "before": [
+        "0.9.0"
+      ],
+      "latest": "0.10.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/libappindicator",
+      "adopted": [
+        "0.10.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libappindicator-sys",
+      "before": [
+        "0.9.0"
+      ],
+      "latest": "0.10.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/libappindicator-sys",
+      "adopted": [
+        "0.10.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libc",
+      "before": [
+        "0.2.191"
+      ],
+      "latest": "0.2.191",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/libc",
+      "adopted": [
+        "0.2.191"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libdbus-sys",
+      "before": [
+        "0.2.7"
+      ],
+      "latest": "0.2.7",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/libdbus-sys",
+      "adopted": [
+        "0.2.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libloading",
+      "before": [
+        "0.7.4",
+        "0.8.9"
+      ],
+      "latest": "0.9.1",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/libloading",
+      "adopted": [
+        "0.8.9",
+        "0.9.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libm",
+      "before": [
+        "0.2.16"
+      ],
+      "latest": "0.2.16",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/libm",
+      "adopted": [
+        "0.2.16"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "libredox",
+      "before": [
+        "0.1.25"
+      ],
+      "latest": "0.2.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/libredox",
+      "adopted": [
+        "0.1.25"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "linebender_resource_handle",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "0.1.1",
+      "msrv": "1.70",
+      "source": "https://crates.io/api/v1/crates/linebender_resource_handle",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "litemap",
+      "before": [
+        "0.8.3"
+      ],
+      "latest": "0.8.3",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/litemap",
+      "adopted": [
+        "0.8.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "litrs",
+      "before": [
+        "1.0.1"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/litrs",
+      "adopted": [
+        "1.0.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "lock_api",
+      "before": [
+        "0.4.14"
+      ],
+      "latest": "0.5.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/lock_api",
+      "adopted": [
+        "0.4.14"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "log",
+      "before": [
+        "0.4.34"
+      ],
+      "latest": "0.4.35",
+      "msrv": "1.71.0",
+      "source": "https://crates.io/api/v1/crates/log",
+      "adopted": [
+        "0.4.34"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "malloc_buf",
+      "before": [
+        "0.0.6"
+      ],
+      "latest": "1.0.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/malloc_buf",
+      "adopted": [
+        "0.0.6"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "markup5ever",
+      "before": [
+        "0.39.0"
+      ],
+      "latest": "0.40.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/markup5ever",
+      "adopted": [
+        "0.40.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "memchr",
+      "before": [
+        "2.8.3"
+      ],
+      "latest": "2.8.3",
+      "msrv": "1.61",
+      "source": "https://crates.io/api/v1/crates/memchr",
+      "adopted": [
+        "2.8.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "memmap2",
+      "before": [
+        "0.9.11"
+      ],
+      "latest": "0.9.12",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/memmap2",
+      "adopted": [
+        "0.9.11"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "memoffset",
+      "before": [
+        "0.9.1"
+      ],
+      "latest": "0.9.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/memoffset",
+      "adopted": [
+        "0.9.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "metal",
+      "before": [
+        "0.32.0"
+      ],
+      "latest": "0.33.0",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/metal",
+      "adopted": [
+        "0.32.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "mime",
+      "before": [
+        "0.3.17"
+      ],
+      "latest": "0.3.18",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/mime",
+      "adopted": [
+        "0.3.17"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "miniz_oxide",
+      "before": [
+        "0.8.9",
+        "0.9.1"
+      ],
+      "latest": "0.9.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/miniz_oxide",
+      "adopted": [
+        "0.8.9",
+        "0.9.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "mio",
+      "before": [
+        "1.2.4"
+      ],
+      "latest": "1.2.5",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/mio",
+      "adopted": [
+        "1.2.4"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "muda",
+      "before": [
+        "0.20.0"
+      ],
+      "latest": "0.22.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/muda",
+      "adopted": [
+        "0.22.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "naga",
+      "before": [
+        "27.0.3"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.87",
+      "source": "https://crates.io/api/v1/crates/naga",
+      "adopted": [
+        "27.0.3"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "ndk",
+      "before": [
+        "0.9.0"
+      ],
+      "latest": "0.9.0",
+      "msrv": "1.66",
+      "source": "https://crates.io/api/v1/crates/ndk",
+      "adopted": [
+        "0.9.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ndk-context",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "0.1.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/ndk-context",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ndk-sys",
+      "before": [
+        "0.6.0+11769913"
+      ],
+      "latest": "0.6.0+11769913",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/ndk-sys",
+      "adopted": [
+        "0.6.0+11769913"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "new_debug_unreachable",
+      "before": [
+        "1.0.6"
+      ],
+      "latest": "1.0.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/new_debug_unreachable",
+      "adopted": [
+        "1.0.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "num-conv",
+      "before": [
+        "0.2.2"
+      ],
+      "latest": "0.2.2",
+      "msrv": "1.57.0",
+      "source": "https://crates.io/api/v1/crates/num-conv",
+      "adopted": [
+        "0.2.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "num-traits",
+      "before": [
+        "0.2.19"
+      ],
+      "latest": "0.2.19",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/num-traits",
+      "adopted": [
+        "0.2.19"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "num_enum",
+      "before": [
+        "0.7.6"
+      ],
+      "latest": "0.7.6",
+      "msrv": "1.70.0",
+      "source": "https://crates.io/api/v1/crates/num_enum",
+      "adopted": [
+        "0.7.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "num_enum_derive",
+      "before": [
+        "0.7.6"
+      ],
+      "latest": "0.7.6",
+      "msrv": "1.70.0",
+      "source": "https://crates.io/api/v1/crates/num_enum_derive",
+      "adopted": [
+        "0.7.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc",
+      "before": [
+        "0.2.7"
+      ],
+      "latest": "0.2.7",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/objc",
+      "adopted": [
+        "0.2.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2",
+      "before": [
+        "0.6.5"
+      ],
+      "latest": "0.6.5",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2",
+      "adopted": [
+        "0.6.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-app-kit",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-app-kit",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-cloud-kit",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-cloud-kit",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-data",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-data",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-foundation",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-foundation",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-graphics",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-graphics",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-image",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-image",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-location",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-location",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-core-text",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-core-text",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-encode",
+      "before": [
+        "4.1.0"
+      ],
+      "latest": "4.1.0",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-encode",
+      "adopted": [
+        "4.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-exception-helper",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "0.1.1",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-exception-helper",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-foundation",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-foundation",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-io-surface",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-io-surface",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-quartz-core",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-quartz-core",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-ui-kit",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-ui-kit",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-user-notifications",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-user-notifications",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "objc2-web-kit",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/objc2-web-kit",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "once_cell",
+      "before": [
+        "1.21.4"
+      ],
+      "latest": "1.21.4",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/once_cell",
+      "adopted": [
+        "1.21.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "option-ext",
+      "before": [
+        "0.2.0"
+      ],
+      "latest": "0.2.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/option-ext",
+      "adopted": [
+        "0.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ordered-float",
+      "before": [
+        "5.5.0"
+      ],
+      "latest": "5.5.1",
+      "msrv": "1.90",
+      "source": "https://crates.io/api/v1/crates/ordered-float",
+      "adopted": [
+        "5.5.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "pango",
+      "before": [
+        "0.18.3"
+      ],
+      "latest": "0.22.9",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/pango",
+      "adopted": [
+        "0.22.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "pango-sys",
+      "before": [
+        "0.18.0"
+      ],
+      "latest": "0.22.11",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/pango-sys",
+      "adopted": [
+        "0.22.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "parking",
+      "before": [],
+      "latest": "2.2.1",
+      "msrv": "1.51",
+      "source": "https://crates.io/api/v1/crates/parking",
+      "adopted": [
+        "2.2.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "parking_lot",
+      "before": [
+        "0.12.5"
+      ],
+      "latest": "0.13.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/parking_lot",
+      "adopted": [
+        "0.12.5"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "parking_lot_core",
+      "before": [
+        "0.9.12"
+      ],
+      "latest": "0.10.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/parking_lot_core",
+      "adopted": [
+        "0.9.12"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "paste",
+      "before": [
+        "1.0.15"
+      ],
+      "latest": "1.0.15",
+      "msrv": "1.31",
+      "source": "https://crates.io/api/v1/crates/paste",
+      "adopted": [
+        "1.0.15"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "percent-encoding",
+      "before": [
+        "2.3.2"
+      ],
+      "latest": "2.3.2",
+      "msrv": "1.51",
+      "source": "https://crates.io/api/v1/crates/percent-encoding",
+      "adopted": [
+        "2.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "phf",
+      "before": [
+        "0.13.1"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/phf",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "phf_codegen",
+      "before": [
+        "0.13.1"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/phf_codegen",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "phf_generator",
+      "before": [
+        "0.13.1"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/phf_generator",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "phf_macros",
+      "before": [
+        "0.13.1"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/phf_macros",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "phf_shared",
+      "before": [
+        "0.13.1"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/phf_shared",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "pin-project-lite",
+      "before": [
+        "0.2.17"
+      ],
+      "latest": "0.2.18",
+      "msrv": "1.37",
+      "source": "https://crates.io/api/v1/crates/pin-project-lite",
+      "adopted": [
+        "0.2.17"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "pkg-config",
+      "before": [
+        "0.3.34"
+      ],
+      "latest": "0.3.34",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/pkg-config",
+      "adopted": [
+        "0.3.34"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "plist",
+      "before": [
+        "1.10.1"
+      ],
+      "latest": "1.10.5",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/plist",
+      "adopted": [
+        "1.10.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "png",
+      "before": [
+        "0.17.16",
+        "0.18.1"
+      ],
+      "latest": "0.18.1",
+      "msrv": "1.73",
+      "source": "https://crates.io/api/v1/crates/png",
+      "adopted": [
+        "0.18.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "pollster",
+      "before": [
+        "1.0.1"
+      ],
+      "latest": "1.0.3",
+      "msrv": "1.69",
+      "source": "https://crates.io/api/v1/crates/pollster",
+      "adopted": [
+        "1.0.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "portable-atomic",
+      "before": [
+        "1.15.0"
+      ],
+      "latest": "1.15.0",
+      "msrv": "1.34",
+      "source": "https://crates.io/api/v1/crates/portable-atomic",
+      "adopted": [
+        "1.15.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "portable-atomic-util",
+      "before": [
+        "0.2.8"
+      ],
+      "latest": "0.2.8",
+      "msrv": "1.36",
+      "source": "https://crates.io/api/v1/crates/portable-atomic-util",
+      "adopted": [
+        "0.2.8"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "potential_utf",
+      "before": [
+        "0.1.6"
+      ],
+      "latest": "0.1.6",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/potential_utf",
+      "adopted": [
+        "0.1.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "powerfmt",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.2.1",
+      "msrv": "1.79.0",
+      "source": "https://crates.io/api/v1/crates/powerfmt",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "precomputed-hash",
+      "before": [
+        "0.1.1"
+      ],
+      "latest": "0.1.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/precomputed-hash",
+      "adopted": [
+        "0.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "presser",
+      "before": [
+        "0.3.1"
+      ],
+      "latest": "0.3.1",
+      "msrv": "1.64",
+      "source": "https://crates.io/api/v1/crates/presser",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "proc-macro-crate",
+      "before": [
+        "1.3.1",
+        "2.0.2",
+        "3.5.0"
+      ],
+      "latest": "3.5.0",
+      "msrv": "1.82.0",
+      "source": "https://crates.io/api/v1/crates/proc-macro-crate",
+      "adopted": [
+        "3.5.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "proc-macro-error",
+      "before": [
+        "1.0.4"
+      ],
+      "latest": "1.0.4",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/proc-macro-error",
+      "adopted": [],
+      "decision": "removed by coordinated Tauri dependency migration"
+    },
+    {
+      "name": "proc-macro-error-attr",
+      "before": [
+        "1.0.4"
+      ],
+      "latest": "1.0.4",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/proc-macro-error-attr",
+      "adopted": [],
+      "decision": "removed by coordinated Tauri dependency migration"
+    },
+    {
+      "name": "proc-macro2",
+      "before": [
+        "1.0.107"
+      ],
+      "latest": "1.0.107",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/proc-macro2",
+      "adopted": [
+        "1.0.107"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "profiling",
+      "before": [
+        "1.0.18"
+      ],
+      "latest": "1.0.18",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/profiling",
+      "adopted": [
+        "1.0.18"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "quick-xml",
+      "before": [
+        "0.42.0"
+      ],
+      "latest": "0.42.0",
+      "msrv": "1.86",
+      "source": "https://crates.io/api/v1/crates/quick-xml",
+      "adopted": [
+        "0.42.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "quote",
+      "before": [
+        "1.0.47"
+      ],
+      "latest": "1.0.47",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/quote",
+      "adopted": [
+        "1.0.47"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "r-efi",
+      "before": [
+        "5.3.0",
+        "6.0.0"
+      ],
+      "latest": "7.2.0",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/r-efi",
+      "adopted": [
+        "5.3.0",
+        "6.0.0"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "range-alloc",
+      "before": [
+        "0.1.5"
+      ],
+      "latest": "0.1.5",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/range-alloc",
+      "adopted": [
+        "0.1.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "rangemap",
+      "before": [
+        "1.8.0"
+      ],
+      "latest": "1.9.0",
+      "msrv": "1.81.0",
+      "source": "https://crates.io/api/v1/crates/rangemap",
+      "adopted": [
+        "1.8.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "raw-window-handle",
+      "before": [
+        "0.6.2"
+      ],
+      "latest": "0.6.2",
+      "msrv": "1.64",
+      "source": "https://crates.io/api/v1/crates/raw-window-handle",
+      "adopted": [
+        "0.6.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "read-fonts",
+      "before": [
+        "0.37.0",
+        "0.41.0"
+      ],
+      "latest": "0.47.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/read-fonts",
+      "adopted": [
+        "0.37.0",
+        "0.41.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "redox_syscall",
+      "before": [
+        "0.5.18"
+      ],
+      "latest": "0.10.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/redox_syscall",
+      "adopted": [
+        "0.5.18"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "redox_users",
+      "before": [
+        "0.5.3"
+      ],
+      "latest": "0.5.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/redox_users",
+      "adopted": [
+        "0.5.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ref-cast",
+      "before": [
+        "1.0.27"
+      ],
+      "latest": "1.0.27",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/ref-cast",
+      "adopted": [
+        "1.0.27"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ref-cast-impl",
+      "before": [
+        "1.0.27"
+      ],
+      "latest": "1.0.27",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/ref-cast-impl",
+      "adopted": [
+        "1.0.27"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "regex",
+      "before": [
+        "1.13.1"
+      ],
+      "latest": "1.13.2",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/regex",
+      "adopted": [
+        "1.13.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "regex-automata",
+      "before": [
+        "0.4.18"
+      ],
+      "latest": "0.4.19",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/regex-automata",
+      "adopted": [
+        "0.4.18"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "regex-syntax",
+      "before": [
+        "0.8.11"
+      ],
+      "latest": "0.8.12",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/regex-syntax",
+      "adopted": [
+        "0.8.11"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "renderdoc-sys",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/renderdoc-sys",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "reqwest",
+      "before": [
+        "0.13.5"
+      ],
+      "latest": "0.13.5",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/reqwest",
+      "adopted": [
+        "0.13.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "roxmltree",
+      "before": [
+        "0.20.0"
+      ],
+      "latest": "0.21.2",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/roxmltree",
+      "adopted": [
+        "0.20.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "rustc-hash",
+      "before": [
+        "1.1.0",
+        "2.1.3"
+      ],
+      "latest": "2.1.3",
+      "msrv": "1.77",
+      "source": "https://crates.io/api/v1/crates/rustc-hash",
+      "adopted": [
+        "1.1.0",
+        "2.1.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "rustc_version",
+      "before": [
+        "0.4.1"
+      ],
+      "latest": "0.4.1",
+      "msrv": "1.32",
+      "source": "https://crates.io/api/v1/crates/rustc_version",
+      "adopted": [
+        "0.4.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "rustversion",
+      "before": [
+        "1.0.23"
+      ],
+      "latest": "1.0.23",
+      "msrv": "1.31",
+      "source": "https://crates.io/api/v1/crates/rustversion",
+      "adopted": [
+        "1.0.23"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "same-file",
+      "before": [
+        "1.0.6"
+      ],
+      "latest": "1.0.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/same-file",
+      "adopted": [
+        "1.0.6"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "schemars",
+      "before": [
+        "0.8.22",
+        "0.9.0",
+        "1.2.3"
+      ],
+      "latest": "1.2.3",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/schemars",
+      "adopted": [
+        "0.8.22",
+        "0.9.0",
+        "1.2.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "schemars_derive",
+      "before": [
+        "0.8.22",
+        "1.2.3"
+      ],
+      "latest": "1.2.3",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/schemars_derive",
+      "adopted": [
+        "0.8.22",
+        "1.2.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "scopeguard",
+      "before": [
+        "1.2.0"
+      ],
+      "latest": "1.2.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/scopeguard",
+      "adopted": [
+        "1.2.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "selectors",
+      "before": [
+        "0.38.0"
+      ],
+      "latest": "0.43.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/selectors",
+      "adopted": [
+        "0.41.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "self_cell",
+      "before": [
+        "1.3.0"
+      ],
+      "latest": "1.3.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/self_cell",
+      "adopted": [
+        "1.3.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "semver",
+      "before": [
+        "1.0.28"
+      ],
+      "latest": "1.0.28",
+      "msrv": "1.68",
+      "source": "https://crates.io/api/v1/crates/semver",
+      "adopted": [
+        "1.0.28"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde",
+      "before": [
+        "1.0.229"
+      ],
+      "latest": "1.0.229",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/serde",
+      "adopted": [
+        "1.0.229"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde-untagged",
+      "before": [
+        "0.1.9"
+      ],
+      "latest": "0.1.9",
+      "msrv": "1.61",
+      "source": "https://crates.io/api/v1/crates/serde-untagged",
+      "adopted": [
+        "0.1.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_core",
+      "before": [
+        "1.0.229"
+      ],
+      "latest": "1.0.229",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/serde_core",
+      "adopted": [
+        "1.0.229"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_derive",
+      "before": [
+        "1.0.229"
+      ],
+      "latest": "1.0.229",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/serde_derive",
+      "adopted": [
+        "1.0.229"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_derive_internals",
+      "before": [
+        "0.29.1",
+        "0.30.0"
+      ],
+      "latest": "0.30.0",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/serde_derive_internals",
+      "adopted": [
+        "0.29.1",
+        "0.30.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_json",
+      "before": [
+        "1.0.154"
+      ],
+      "latest": "1.0.154",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/serde_json",
+      "adopted": [
+        "1.0.154"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_repr",
+      "before": [
+        "0.1.21"
+      ],
+      "latest": "0.1.21",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/serde_repr",
+      "adopted": [
+        "0.1.21"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serde_spanned",
+      "before": [
+        "0.6.9",
+        "1.1.2"
+      ],
+      "latest": "1.1.3",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/serde_spanned",
+      "adopted": [
+        "1.1.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "serde_with",
+      "before": [
+        "3.24.0"
+      ],
+      "latest": "3.25.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/serde_with",
+      "adopted": [
+        "3.24.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "serde_with_macros",
+      "before": [
+        "3.24.0"
+      ],
+      "latest": "3.25.0",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/serde_with_macros",
+      "adopted": [
+        "3.24.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "serialize-to-javascript",
+      "before": [
+        "0.1.2"
+      ],
+      "latest": "0.1.2",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/serialize-to-javascript",
+      "adopted": [
+        "0.1.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "serialize-to-javascript-impl",
+      "before": [
+        "0.1.2"
+      ],
+      "latest": "0.1.2",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/serialize-to-javascript-impl",
+      "adopted": [
+        "0.1.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "servo_arc",
+      "before": [
+        "0.4.3"
+      ],
+      "latest": "0.6.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/servo_arc",
+      "adopted": [
+        "0.5.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "sha2",
+      "before": [
+        "0.10.9",
+        "0.11.1"
+      ],
+      "latest": "0.11.2",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/sha2",
+      "adopted": [
+        "0.11.1"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "shlex",
+      "before": [
+        "2.0.1"
+      ],
+      "latest": "2.0.1",
+      "msrv": "1.46.0",
+      "source": "https://crates.io/api/v1/crates/shlex",
+      "adopted": [
+        "2.0.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "simd-adler32",
+      "before": [
+        "0.3.10"
+      ],
+      "latest": "0.3.10",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/simd-adler32",
+      "adopted": [
+        "0.3.10"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "siphasher",
+      "before": [
+        "1.0.4"
+      ],
+      "latest": "1.0.4",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/siphasher",
+      "adopted": [
+        "1.0.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "skrifa",
+      "before": [
+        "0.40.0",
+        "0.44.0"
+      ],
+      "latest": "0.50.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/skrifa",
+      "adopted": [
+        "0.40.0",
+        "0.44.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "slab",
+      "before": [
+        "0.4.12"
+      ],
+      "latest": "0.4.12",
+      "msrv": "1.51",
+      "source": "https://crates.io/api/v1/crates/slab",
+      "adopted": [
+        "0.4.12"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "slotmap",
+      "before": [
+        "1.1.1"
+      ],
+      "latest": "1.1.1",
+      "msrv": "1.58.0",
+      "source": "https://crates.io/api/v1/crates/slotmap",
+      "adopted": [
+        "1.1.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "smallvec",
+      "before": [
+        "1.16.3"
+      ],
+      "latest": "1.16.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/smallvec",
+      "adopted": [
+        "1.16.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "smol_str",
+      "before": [
+        "0.3.6"
+      ],
+      "latest": "0.3.7",
+      "msrv": "1.89",
+      "source": "https://crates.io/api/v1/crates/smol_str",
+      "adopted": [
+        "0.3.6"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "socket2",
+      "before": [
+        "0.6.5"
+      ],
+      "latest": "0.6.5",
+      "msrv": "1.70",
+      "source": "https://crates.io/api/v1/crates/socket2",
+      "adopted": [
+        "0.6.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "softbuffer",
+      "before": [
+        "0.4.8"
+      ],
+      "latest": "0.4.8",
+      "msrv": "1.71.0",
+      "source": "https://crates.io/api/v1/crates/softbuffer",
+      "adopted": [
+        "0.4.8"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "soup3",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.9.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/soup3",
+      "adopted": [
+        "0.9.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "soup3-sys",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.9.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/soup3-sys",
+      "adopted": [
+        "0.9.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "spirv",
+      "before": [
+        "0.3.0+sdk-1.3.268.0"
+      ],
+      "latest": "0.4.0+sdk-1.4.341.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/spirv",
+      "adopted": [
+        "0.3.0+sdk-1.3.268.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "stable_deref_trait",
+      "before": [
+        "1.2.1"
+      ],
+      "latest": "1.2.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/stable_deref_trait",
+      "adopted": [
+        "1.2.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "static_assertions",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/static_assertions",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "static_vcruntime",
+      "before": [
+        "3.0.0"
+      ],
+      "latest": "3.0.0",
+      "msrv": "1.79",
+      "source": "https://crates.io/api/v1/crates/static_vcruntime",
+      "adopted": [
+        "3.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "string_cache",
+      "before": [
+        "0.9.0"
+      ],
+      "latest": "0.11.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/string_cache",
+      "adopted": [
+        "0.11.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "string_cache_codegen",
+      "before": [
+        "0.6.1"
+      ],
+      "latest": "0.11.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/string_cache_codegen",
+      "adopted": [
+        "0.11.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "strsim",
+      "before": [
+        "0.11.1"
+      ],
+      "latest": "0.11.1",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/strsim",
+      "adopted": [
+        "0.11.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "swash",
+      "before": [
+        "0.2.10"
+      ],
+      "latest": "0.2.10",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/swash",
+      "adopted": [
+        "0.2.10"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "swift-rs",
+      "before": [
+        "1.0.9"
+      ],
+      "latest": "1.0.9",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/swift-rs",
+      "adopted": [
+        "1.0.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "syn",
+      "before": [
+        "1.0.109",
+        "2.0.119",
+        "3.0.9"
+      ],
+      "latest": "3.0.10",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/syn",
+      "adopted": [
+        "2.0.119",
+        "3.0.9"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "sync_wrapper",
+      "before": [
+        "1.0.2"
+      ],
+      "latest": "1.0.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/sync_wrapper",
+      "adopted": [
+        "1.0.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "synstructure",
+      "before": [
+        "0.14.0"
+      ],
+      "latest": "0.14.0",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/synstructure",
+      "adopted": [
+        "0.14.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "sys-locale",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/sys-locale",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "system-deps",
+      "before": [
+        "6.2.2"
+      ],
+      "latest": "9.0.1",
+      "msrv": "1.78.0",
+      "source": "https://crates.io/api/v1/crates/system-deps",
+      "adopted": [
+        "7.0.8",
+        "9.0.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tao",
+      "before": [
+        "0.37.1"
+      ],
+      "latest": "0.38.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tao",
+      "adopted": [
+        "0.38.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tao-macros",
+      "before": [
+        "0.1.4"
+      ],
+      "latest": "0.1.4",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/tao-macros",
+      "adopted": [
+        "0.1.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "target-lexicon",
+      "before": [
+        "0.12.16"
+      ],
+      "latest": "0.13.6",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/target-lexicon",
+      "adopted": [
+        "0.13.5"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "tauri",
+      "before": [
+        "2.12.4"
+      ],
+      "latest": "2.13.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri",
+      "adopted": [
+        "2.13.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-build",
+      "before": [
+        "2.7.3"
+      ],
+      "latest": "2.8.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-build",
+      "adopted": [
+        "2.8.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-codegen",
+      "before": [
+        "2.7.3"
+      ],
+      "latest": "2.8.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-codegen",
+      "adopted": [
+        "2.8.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-macros",
+      "before": [
+        "2.7.3"
+      ],
+      "latest": "2.8.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-macros",
+      "adopted": [
+        "2.8.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-runtime",
+      "before": [
+        "2.12.2"
+      ],
+      "latest": "2.13.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-runtime",
+      "adopted": [
+        "2.13.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-runtime-wry",
+      "before": [
+        "2.12.2"
+      ],
+      "latest": "2.13.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-runtime-wry",
+      "adopted": [
+        "2.13.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-utils",
+      "before": [
+        "2.10.2"
+      ],
+      "latest": "2.11.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tauri-utils",
+      "adopted": [
+        "2.11.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tauri-winres",
+      "before": [
+        "0.3.6"
+      ],
+      "latest": "0.3.7",
+      "msrv": "1.76",
+      "source": "https://crates.io/api/v1/crates/tauri-winres",
+      "adopted": [
+        "0.3.7"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tendril",
+      "before": [
+        "0.5.1"
+      ],
+      "latest": "0.5.1",
+      "msrv": "1.71.0",
+      "source": "https://crates.io/api/v1/crates/tendril",
+      "adopted": [
+        "0.5.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "termcolor",
+      "before": [
+        "1.4.1"
+      ],
+      "latest": "1.4.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/termcolor",
+      "adopted": [
+        "1.4.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "thiserror",
+      "before": [
+        "1.0.69",
+        "2.0.21"
+      ],
+      "latest": "2.0.21",
+      "msrv": "1.77",
+      "source": "https://crates.io/api/v1/crates/thiserror",
+      "adopted": [
+        "1.0.69",
+        "2.0.21"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "thiserror-impl",
+      "before": [
+        "1.0.69",
+        "2.0.21"
+      ],
+      "latest": "2.0.21",
+      "msrv": "1.77",
+      "source": "https://crates.io/api/v1/crates/thiserror-impl",
+      "adopted": [
+        "1.0.69",
+        "2.0.21"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "time",
+      "before": [
+        "0.3.55"
+      ],
+      "latest": "0.3.55",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/time",
+      "adopted": [
+        "0.3.55"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "time-core",
+      "before": [
+        "0.1.9"
+      ],
+      "latest": "0.1.9",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/time-core",
+      "adopted": [
+        "0.1.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "time-macros",
+      "before": [
+        "0.2.32"
+      ],
+      "latest": "0.2.32",
+      "msrv": "1.88.0",
+      "source": "https://crates.io/api/v1/crates/time-macros",
+      "adopted": [
+        "0.2.32"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tinystr",
+      "before": [
+        "0.8.4"
+      ],
+      "latest": "0.8.5",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/tinystr",
+      "adopted": [
+        "0.8.4"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "tinyvec",
+      "before": [
+        "1.13.3"
+      ],
+      "latest": "1.13.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/tinyvec",
+      "adopted": [
+        "1.13.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tokio",
+      "before": [
+        "1.53.3"
+      ],
+      "latest": "1.54.1",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/tokio",
+      "adopted": [
+        "1.53.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "tokio-util",
+      "before": [
+        "0.7.20"
+      ],
+      "latest": "0.7.20",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/tokio-util",
+      "adopted": [
+        "0.7.20"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "toml",
+      "before": [
+        "0.8.2",
+        "1.1.8+spec-1.1.0"
+      ],
+      "latest": "1.2.3+spec-1.1.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/toml",
+      "adopted": [
+        "1.1.8+spec-1.1.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "toml_datetime",
+      "before": [
+        "0.6.3",
+        "1.1.2+spec-1.1.0"
+      ],
+      "latest": "1.1.3+spec-1.1.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/toml_datetime",
+      "adopted": [
+        "1.1.2+spec-1.1.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "toml_edit",
+      "before": [
+        "0.19.15",
+        "0.20.2",
+        "0.25.17+spec-1.1.0"
+      ],
+      "latest": "0.25.21+spec-1.1.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/toml_edit",
+      "adopted": [
+        "0.25.17+spec-1.1.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "toml_parser",
+      "before": [
+        "1.1.5+spec-1.1.0"
+      ],
+      "latest": "1.1.7+spec-1.1.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/toml_parser",
+      "adopted": [
+        "1.1.5+spec-1.1.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "toml_writer",
+      "before": [
+        "1.1.3+spec-1.1.0"
+      ],
+      "latest": "1.2.0+spec-1.1.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/toml_writer",
+      "adopted": [
+        "1.1.3+spec-1.1.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "tower",
+      "before": [
+        "0.5.3"
+      ],
+      "latest": "0.5.3",
+      "msrv": "1.64.0",
+      "source": "https://crates.io/api/v1/crates/tower",
+      "adopted": [
+        "0.5.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tower-http",
+      "before": [
+        "0.6.11"
+      ],
+      "latest": "0.7.1",
+      "msrv": "1.65",
+      "source": "https://crates.io/api/v1/crates/tower-http",
+      "adopted": [
+        "0.6.11"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "tower-layer",
+      "before": [
+        "0.3.3"
+      ],
+      "latest": "0.3.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/tower-layer",
+      "adopted": [
+        "0.3.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tower-service",
+      "before": [
+        "0.3.3"
+      ],
+      "latest": "0.3.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/tower-service",
+      "adopted": [
+        "0.3.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tracing",
+      "before": [
+        "0.1.44"
+      ],
+      "latest": "0.1.44",
+      "msrv": "1.65.0",
+      "source": "https://crates.io/api/v1/crates/tracing",
+      "adopted": [
+        "0.1.44"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tracing-core",
+      "before": [
+        "0.1.36"
+      ],
+      "latest": "0.1.36",
+      "msrv": "1.65.0",
+      "source": "https://crates.io/api/v1/crates/tracing-core",
+      "adopted": [
+        "0.1.36"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "tray-icon",
+      "before": [
+        "0.25.1"
+      ],
+      "latest": "0.27.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/tray-icon",
+      "adopted": [
+        "0.27.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "try-lock",
+      "before": [
+        "0.2.5"
+      ],
+      "latest": "0.2.5",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/try-lock",
+      "adopted": [
+        "0.2.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "ttf-parser",
+      "before": [
+        "0.25.1"
+      ],
+      "latest": "0.25.1",
+      "msrv": "1.63.0",
+      "source": "https://crates.io/api/v1/crates/ttf-parser",
+      "adopted": [
+        "0.25.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "typeid",
+      "before": [
+        "1.0.3"
+      ],
+      "latest": "1.0.3",
+      "msrv": "1.34",
+      "source": "https://crates.io/api/v1/crates/typeid",
+      "adopted": [
+        "1.0.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "typenum",
+      "before": [
+        "1.20.1"
+      ],
+      "latest": "1.20.1",
+      "msrv": "1.41.0",
+      "source": "https://crates.io/api/v1/crates/typenum",
+      "adopted": [
+        "1.20.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "unicode-bidi",
+      "before": [
+        "0.3.18"
+      ],
+      "latest": "0.3.18",
+      "msrv": "1.47.0",
+      "source": "https://crates.io/api/v1/crates/unicode-bidi",
+      "adopted": [
+        "0.3.18"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "unicode-ident",
+      "before": [
+        "1.0.27"
+      ],
+      "latest": "1.0.27",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/unicode-ident",
+      "adopted": [
+        "1.0.27"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "unicode-linebreak",
+      "before": [
+        "0.1.5"
+      ],
+      "latest": "0.1.5",
+      "msrv": "1.56",
+      "source": "https://crates.io/api/v1/crates/unicode-linebreak",
+      "adopted": [
+        "0.1.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "unicode-script",
+      "before": [
+        "0.5.8"
+      ],
+      "latest": "0.5.9",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/unicode-script",
+      "adopted": [
+        "0.5.8"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "unicode-segmentation",
+      "before": [
+        "1.13.3"
+      ],
+      "latest": "1.13.3",
+      "msrv": "1.85.0",
+      "source": "https://crates.io/api/v1/crates/unicode-segmentation",
+      "adopted": [
+        "1.13.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "unicode-width",
+      "before": [
+        "0.2.2"
+      ],
+      "latest": "0.2.3",
+      "msrv": "1.66",
+      "source": "https://crates.io/api/v1/crates/unicode-width",
+      "adopted": [
+        "0.2.2"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "url",
+      "before": [
+        "2.5.8"
+      ],
+      "latest": "2.5.9",
+      "msrv": "1.63",
+      "source": "https://crates.io/api/v1/crates/url",
+      "adopted": [
+        "2.5.8"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "urlpattern",
+      "before": [
+        "0.6.0"
+      ],
+      "latest": "0.6.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/urlpattern",
+      "adopted": [
+        "0.6.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "utf8_iter",
+      "before": [
+        "1.0.4"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.83",
+      "source": "https://crates.io/api/v1/crates/utf8_iter",
+      "adopted": [
+        "1.0.4"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "uuid",
+      "before": [
+        "1.29.3"
+      ],
+      "latest": "1.29.3",
+      "msrv": "1.89.0",
+      "source": "https://crates.io/api/v1/crates/uuid",
+      "adopted": [
+        "1.29.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "version-compare",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.2.1",
+      "msrv": "1.56.0",
+      "source": "https://crates.io/api/v1/crates/version-compare",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "version_check",
+      "before": [
+        "0.9.5"
+      ],
+      "latest": "0.9.5",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/version_check",
+      "adopted": [
+        "0.9.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "vswhom",
+      "before": [
+        "0.1.0"
+      ],
+      "latest": "0.1.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/vswhom",
+      "adopted": [
+        "0.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "vswhom-sys",
+      "before": [
+        "0.1.3"
+      ],
+      "latest": "0.1.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/vswhom-sys",
+      "adopted": [
+        "0.1.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "walkdir",
+      "before": [
+        "2.5.0"
+      ],
+      "latest": "2.5.1",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/walkdir",
+      "adopted": [
+        "2.5.0"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "want",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.3.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/want",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "wasi",
+      "before": [
+        "0.11.1+wasi-snapshot-preview1"
+      ],
+      "latest": "0.14.7+wasi-0.2.4",
+      "msrv": "1.82.0",
+      "source": "https://crates.io/api/v1/crates/wasi",
+      "adopted": [
+        "0.11.1+wasi-snapshot-preview1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasip2",
+      "before": [
+        "1.0.4+wasi-0.2.12"
+      ],
+      "latest": "2.0.1+wasi-0.2.12",
+      "msrv": "1.87.0",
+      "source": "https://crates.io/api/v1/crates/wasip2",
+      "adopted": [
+        "1.0.4+wasi-0.2.12"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-bindgen",
+      "before": [
+        "0.2.129"
+      ],
+      "latest": "0.2.130",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/wasm-bindgen",
+      "adopted": [
+        "0.2.129"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-bindgen-futures",
+      "before": [
+        "0.4.79"
+      ],
+      "latest": "0.4.80",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/wasm-bindgen-futures",
+      "adopted": [
+        "0.4.79"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-bindgen-macro",
+      "before": [
+        "0.2.129"
+      ],
+      "latest": "0.2.130",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/wasm-bindgen-macro",
+      "adopted": [
+        "0.2.129"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-bindgen-macro-support",
+      "before": [
+        "0.2.129"
+      ],
+      "latest": "0.2.130",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/wasm-bindgen-macro-support",
+      "adopted": [
+        "0.2.129"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "before": [
+        "0.2.129"
+      ],
+      "latest": "0.2.130",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/wasm-bindgen-shared",
+      "adopted": [
+        "0.2.129"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "wasm-streams",
+      "before": [
+        "0.5.0"
+      ],
+      "latest": "0.7.1",
+      "msrv": "1.88",
+      "source": "https://crates.io/api/v1/crates/wasm-streams",
+      "adopted": [
+        "0.5.0"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "web-sys",
+      "before": [
+        "0.3.106"
+      ],
+      "latest": "0.3.107",
+      "msrv": "1.81",
+      "source": "https://crates.io/api/v1/crates/web-sys",
+      "adopted": [
+        "0.3.106"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "web-time",
+      "before": [
+        "1.1.0"
+      ],
+      "latest": "1.1.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/web-time",
+      "adopted": [
+        "1.1.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "web_atoms",
+      "before": [
+        "0.2.6"
+      ],
+      "latest": "0.3.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/web_atoms",
+      "adopted": [
+        "0.3.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "webkit2gtk",
+      "before": [
+        "2.0.2"
+      ],
+      "latest": "3.0.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/webkit2gtk",
+      "adopted": [
+        "3.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "webkit2gtk-sys",
+      "before": [
+        "2.0.2"
+      ],
+      "latest": "3.0.0",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/webkit2gtk-sys",
+      "adopted": [
+        "3.0.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "webview2-com",
+      "before": [
+        "0.39.1"
+      ],
+      "latest": "0.39.1",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/webview2-com",
+      "adopted": [
+        "0.39.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "webview2-com-macros",
+      "before": [
+        "0.8.1"
+      ],
+      "latest": "0.8.1",
+      "msrv": "1.74",
+      "source": "https://crates.io/api/v1/crates/webview2-com-macros",
+      "adopted": [
+        "0.8.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "webview2-com-sys",
+      "before": [
+        "0.39.1"
+      ],
+      "latest": "0.39.1",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/webview2-com-sys",
+      "adopted": [
+        "0.39.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "wgpu",
+      "before": [
+        "27.0.1"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.87.0",
+      "source": "https://crates.io/api/v1/crates/wgpu",
+      "adopted": [
+        "27.0.1"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-core",
+      "before": [
+        "27.0.3"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.87",
+      "source": "https://crates.io/api/v1/crates/wgpu-core",
+      "adopted": [
+        "27.0.3"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-core-deps-apple",
+      "before": [
+        "27.0.0"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.76",
+      "source": "https://crates.io/api/v1/crates/wgpu-core-deps-apple",
+      "adopted": [
+        "27.0.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-core-deps-emscripten",
+      "before": [
+        "27.0.0"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.76",
+      "source": "https://crates.io/api/v1/crates/wgpu-core-deps-emscripten",
+      "adopted": [
+        "27.0.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-core-deps-windows-linux-android",
+      "before": [
+        "27.0.0"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.76",
+      "source": "https://crates.io/api/v1/crates/wgpu-core-deps-windows-linux-android",
+      "adopted": [
+        "27.0.0"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-hal",
+      "before": [
+        "27.0.4"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.87",
+      "source": "https://crates.io/api/v1/crates/wgpu-hal",
+      "adopted": [
+        "27.0.4"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "wgpu-types",
+      "before": [
+        "27.0.1"
+      ],
+      "latest": "30.0.2",
+      "msrv": "1.87",
+      "source": "https://crates.io/api/v1/crates/wgpu-types",
+      "adopted": [
+        "27.0.1"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "winapi",
+      "before": [
+        "0.3.9"
+      ],
+      "latest": "0.3.9",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/winapi",
+      "adopted": [
+        "0.3.9"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "winapi-i686-pc-windows-gnu",
+      "before": [
+        "0.4.0"
+      ],
+      "latest": "0.4.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/winapi-i686-pc-windows-gnu",
+      "adopted": [
+        "0.4.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "winapi-util",
+      "before": [
+        "0.1.11"
+      ],
+      "latest": "0.1.11",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/winapi-util",
+      "adopted": [
+        "0.1.11"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "winapi-x86_64-pc-windows-gnu",
+      "before": [
+        "0.4.0"
+      ],
+      "latest": "0.4.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/winapi-x86_64-pc-windows-gnu",
+      "adopted": [
+        "0.4.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "window-vibrancy",
+      "before": [
+        "0.8.1"
+      ],
+      "latest": "0.8.1",
+      "msrv": "1.77",
+      "source": "https://crates.io/api/v1/crates/window-vibrancy",
+      "adopted": [
+        "0.8.1"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "windows",
+      "before": [
+        "0.58.0",
+        "0.62.2"
+      ],
+      "latest": "0.62.2",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/windows",
+      "adopted": [
+        "0.58.0",
+        "0.62.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "windows-collections",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-collections",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-core",
+      "before": [
+        "0.58.0",
+        "0.62.2"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-core",
+      "adopted": [
+        "0.58.0",
+        "0.62.2"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-future",
+      "before": [
+        "0.3.2"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-future",
+      "adopted": [
+        "0.3.2"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-implement",
+      "before": [
+        "0.58.0",
+        "0.60.2"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-implement",
+      "adopted": [
+        "0.58.0",
+        "0.60.2"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-interface",
+      "before": [
+        "0.58.0",
+        "0.59.3"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-interface",
+      "adopted": [
+        "0.58.0",
+        "0.59.3"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-link",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/windows-link",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-numerics",
+      "before": [
+        "0.3.1"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-numerics",
+      "adopted": [
+        "0.3.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-result",
+      "before": [
+        "0.2.0",
+        "0.4.1"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-result",
+      "adopted": [
+        "0.2.0",
+        "0.4.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-strings",
+      "before": [
+        "0.1.0",
+        "0.5.1"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-strings",
+      "adopted": [
+        "0.1.0",
+        "0.5.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-sys",
+      "before": [
+        "0.45.0",
+        "0.61.2"
+      ],
+      "latest": "0.61.2",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/windows-sys",
+      "adopted": [
+        "0.45.0",
+        "0.61.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "windows-targets",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.5",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows-targets",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-threading",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-threading",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows-version",
+      "before": [
+        "0.1.7"
+      ],
+      "latest": "0.100.0",
+      "msrv": "1.95",
+      "source": "https://crates.io/api/v1/crates/windows-version",
+      "adopted": [
+        "0.1.7"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_aarch64_gnullvm",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_aarch64_msvc",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_i686_gnu",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_i686_gnu",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_i686_gnullvm",
+      "before": [
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_i686_gnullvm",
+      "adopted": [
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_i686_msvc",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_i686_msvc",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_x86_64_gnu",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_x86_64_gnullvm",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "before": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "latest": "0.53.1",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/windows_x86_64_msvc",
+      "adopted": [
+        "0.42.2",
+        "0.52.6"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "winnow",
+      "before": [
+        "0.5.40",
+        "1.0.4"
+      ],
+      "latest": "1.0.5",
+      "msrv": "1.65.0",
+      "source": "https://crates.io/api/v1/crates/winnow",
+      "adopted": [
+        "1.0.4"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "winreg",
+      "before": [
+        "0.56.0"
+      ],
+      "latest": "0.56.0",
+      "msrv": "1.60",
+      "source": "https://crates.io/api/v1/crates/winreg",
+      "adopted": [
+        "0.56.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "wit-bindgen",
+      "before": [
+        "0.57.1"
+      ],
+      "latest": "0.63.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/wit-bindgen",
+      "adopted": [
+        "0.57.1"
+      ],
+      "decision": "deferred: parent constraints/platform migration; native target unavailable on macOS; verify on target before completion"
+    },
+    {
+      "name": "writeable",
+      "before": [
+        "0.6.4"
+      ],
+      "latest": "0.6.4",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/writeable",
+      "adopted": [
+        "0.6.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "wry",
+      "before": [
+        "0.57.0"
+      ],
+      "latest": "0.58.2",
+      "msrv": "1.92",
+      "source": "https://crates.io/api/v1/crates/wry",
+      "adopted": [
+        "0.58.2"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "x11",
+      "before": [
+        "2.21.0"
+      ],
+      "latest": "2.21.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/x11",
+      "adopted": [
+        "2.21.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "x11-dl",
+      "before": [
+        "2.21.0"
+      ],
+      "latest": "2.21.0",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/x11-dl",
+      "adopted": [
+        "2.21.0"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "xml-rs",
+      "before": [
+        "0.8.29"
+      ],
+      "latest": "1.0.0",
+      "msrv": "1.85",
+      "source": "https://crates.io/api/v1/crates/xml-rs",
+      "adopted": [
+        "0.8.29"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "yazi",
+      "before": [
+        "0.2.1"
+      ],
+      "latest": "0.2.2",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/yazi",
+      "adopted": [
+        "0.2.1"
+      ],
+      "decision": "deferred: renderer/font API migration and matching real-GPU/Surface/input regression batch required; preserve current compatible renderer chain"
+    },
+    {
+      "name": "yoke",
+      "before": [
+        "0.8.3"
+      ],
+      "latest": "0.8.4",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/yoke",
+      "adopted": [
+        "0.8.3"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "yoke-derive",
+      "before": [
+        "0.8.4"
+      ],
+      "latest": "0.8.4",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/yoke-derive",
+      "adopted": [
+        "0.8.4"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "zeno",
+      "before": [
+        "0.3.3"
+      ],
+      "latest": "0.3.3",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/zeno",
+      "adopted": [
+        "0.3.3"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "zerocopy",
+      "before": [
+        "0.8.63"
+      ],
+      "latest": "0.8.66",
+      "msrv": "1.56.0",
+      "source": "https://crates.io/api/v1/crates/zerocopy",
+      "adopted": [
+        "0.8.63"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "zerocopy-derive",
+      "before": [
+        "0.8.63"
+      ],
+      "latest": "0.8.66",
+      "msrv": null,
+      "source": "https://crates.io/api/v1/crates/zerocopy-derive",
+      "adopted": [
+        "0.8.63"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "zerofrom",
+      "before": [
+        "0.1.8"
+      ],
+      "latest": "0.1.8",
+      "msrv": "1.71.1",
+      "source": "https://crates.io/api/v1/crates/zerofrom",
+      "adopted": [
+        "0.1.8"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "zerofrom-derive",
+      "before": [
+        "0.1.8"
+      ],
+      "latest": "0.1.8",
+      "msrv": "1.71.1",
+      "source": "https://crates.io/api/v1/crates/zerofrom-derive",
+      "adopted": [
+        "0.1.8"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "zerotrie",
+      "before": [
+        "0.2.5"
+      ],
+      "latest": "0.2.5",
+      "msrv": "1.82",
+      "source": "https://crates.io/api/v1/crates/zerotrie",
+      "adopted": [
+        "0.2.5"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    },
+    {
+      "name": "zerovec",
+      "before": [
+        "0.11.8"
+      ],
+      "latest": "0.11.9",
+      "msrv": "1.83",
+      "source": "https://crates.io/api/v1/crates/zerovec",
+      "adopted": [
+        "0.11.8"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "zerovec-derive",
+      "before": [
+        "0.11.6"
+      ],
+      "latest": "0.11.7",
+      "msrv": "1.83",
+      "source": "https://crates.io/api/v1/crates/zerovec-derive",
+      "adopted": [
+        "0.11.6"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "zlib-rs",
+      "before": [
+        "0.6.8"
+      ],
+      "latest": "0.6.9",
+      "msrv": "1.75",
+      "source": "https://crates.io/api/v1/crates/zlib-rs",
+      "adopted": [
+        "0.6.8"
+      ],
+      "decision": "deferred to separate source-review and regression batch; avoid unrelated resolver churn in coordinated desktop update; parent major constraints preserved"
+    },
+    {
+      "name": "zmij",
+      "before": [
+        "1.0.23"
+      ],
+      "latest": "1.0.23",
+      "msrv": "1.71",
+      "source": "https://crates.io/api/v1/crates/zmij",
+      "adopted": [
+        "1.0.23"
+      ],
+      "decision": "latest stable resolved; additional older majors may remain parent-constrained"
+    }
+  ],
+  "other_registries": {
+    "typescript": {
+      "source": "https://registry.npmjs.org/typescript/latest",
+      "version": "7.0.2",
+      "requirements": {
+        "node": ">=16.20.0"
+      }
+    },
+    "jsonschema": {
+      "source": "https://pypi.org/pypi/jsonschema/json",
+      "version": "4.26.0",
+      "requirements": ">=3.10"
+    }
+  }
+}

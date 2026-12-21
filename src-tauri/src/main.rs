@@ -442,7 +442,7 @@ fn get_render_scene_info(
     state: tauri::State<State>,
 ) -> Result<render_scene::RenderSceneInfo, String> {
     let editor = state.editor.lock().map_err(|error| error.to_string())?;
-    Ok(render_scene::RenderScene::capture(&editor).into_info())
+    Ok(render_scene::RenderScene::capture(&editor)?.into_info())
 }
 
 #[tauri::command]
@@ -454,12 +454,12 @@ async fn sample_render_reference(
         let scene = {
             let state = app.state::<State>();
             let editor = state.editor.lock().map_err(|error| error.to_string())?;
-            render_scene::RenderScene::capture(&editor)
+            render_scene::RenderScene::capture(&editor)?
         };
         let color = scene.reference_pixel(pixel)?;
         let state = app.state::<State>();
         let editor = state.editor.lock().map_err(|error| error.to_string())?;
-        let current = render_scene::RenderScene::capture(&editor);
+        let current = render_scene::RenderScene::capture(&editor)?;
         drop(editor);
         let changes = current.changes_from(&scene);
         if !changes.is_empty() {
@@ -486,6 +486,7 @@ async fn compare_gpu_render_reference(
     environment_only: Option<bool>,
     clear_coat: Option<bool>,
     layered: Option<bool>,
+    sss: Option<bool>,
     environment_hdr: Option<bool>,
     indirect: Option<bool>,
     adaptive_reference_samples: Option<u32>,
@@ -525,6 +526,7 @@ async fn compare_gpu_render_reference(
             environment_only,
             clear_coat.unwrap_or(false),
             layered.unwrap_or(false),
+            sss,
             environment_hdr.unwrap_or(glass.unwrap_or(false) || frost.is_some()),
             indirect.unwrap_or(false),
             adaptive_reference_samples,
@@ -709,7 +711,7 @@ async fn render_cpu_hdr(
             let editor = state.editor.lock().map_err(|e| e.to_string())?;
             editor.ensure_not_dragging()?;
             (
-                render_scene::RenderScene::capture(&editor),
+                render_scene::RenderScene::capture(&editor)?,
                 editor.stamp(),
                 render_scene::RenderScene::ipr_camera(&editor),
             )

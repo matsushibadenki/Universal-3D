@@ -1,0 +1,25 @@
+{
+  "before_lock_sha256": "de348263c2793492522aba65e826e1dd677f4af72c40655eb323f0eb340176bd",
+  "after_lock_sha256": "a1212ceed2f0ebf3eed6a52fa95045102d188b30b3e35c4d3e419f4c5032ab38",
+  "removed": [
+    [
+      "serde_json",
+      "1.0.154"
+    ],
+    [
+      "sha2",
+      "0.11.1"
+    ]
+  ],
+  "added": [
+    [
+      "serde_json",
+      "1.0.157"
+    ],
+    [
+      "sha2",
+      "0.11.3"
+    ]
+  ],
+  "initial_tree": "dirty: December 7 pollster/manifests/docs/audit artifacts preserved"
+}

@@ -1,0 +1,36 @@
+{
+  "sha2": [
+    {
+      "version": "0.11.1",
+      "source": "https://crates.io/api/v1/crates/sha2/0.11.1",
+      "msrv": "1.88",
+      "checksum": "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19",
+      "yanked": false,
+      "download": "https://crates.io/api/v1/crates/sha2/0.11.1/download"
+    },
+    {
+      "version": "0.11.3",
+      "source": "https://crates.io/api/v1/crates/sha2/0.11.3",
+      "msrv": "1.88",
+      "checksum": "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c",
+      "yanked": false,
+      "download": "https://crates.io/api/v1/crates/sha2/0.11.3/download"
+    }
+  ],
+  "serde_json": [
+    {
+      "version": "1.0.154",
+      "source": "https://crates.io/api/v1/crates/serde_json/1.0.154",
+      "msrv": "1.71",
+      "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+      "yanked": false
+    },
+    {
+      "version": "1.0.157",
+      "source": "https://crates.io/api/v1/crates/serde_json/1.0.157",
+      "msrv": "1.71",
+      "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "yanked": false
+    }
+  ]
+}

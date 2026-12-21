@@ -16,6 +16,8 @@ pub struct Comparison {
     pub environment_only: bool,
     pub clear_coat: bool,
     pub layered: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sss: Option<bool>,
     pub bvh_nodes: usize,
     pub unique_shapes: usize,
     pub instances: usize,
@@ -114,6 +116,7 @@ pub async fn compare(
     environment_only: bool,
     clear_coat: bool,
     layered: bool,
+    sss: Option<bool>,
     environment_hdr: bool,
     indirect: bool,
     adaptive_reference_samples: Option<u32>,
@@ -150,6 +153,7 @@ pub async fn compare(
         environment_only,
         clear_coat,
         layered,
+        sss,
     )?;
     let (acceleration, mut params, [width, height]) = scene.gpu_reference_inputs()?;
     params[75][2] = if use_guides { 1. } else { 0. };
@@ -460,6 +464,7 @@ pub async fn compare(
         environment_only,
         clear_coat,
         layered,
+        sss,
         bvh_nodes: acceleration.nodes.len(),
         unique_shapes: acceleration.shape_count,
         instances: acceleration.instances.len(),

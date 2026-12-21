@@ -1,0 +1,24 @@
+[package]
+name = "unge-tauri-host"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unge-interaction = { path = "../../crates/unge-interaction" }
+tauri-runtime-wry = "=2.13.0"
+unge-core = { path = "../../crates/unge-core" }
+unge-executor = { path = "../../crates/unge-executor" }
+unge-render = { path = "../../crates/unge-render" }
+unge-tauri = { path = "../../crates/unge-tauri", features = ["acx"] }
+unge-acx = { path = "../../crates/unge-acx" }
+tauri = { version = "=2.13.0", features = ["unstable"] }
+pollster = "1.0.3"
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSEvent", "NSWindow", "NSView", "block2"] }

@@ -1,0 +1,41 @@
+{
+  "toolchain": "Rust 1.99.1 / macOS arm64",
+  "before": {
+    "version": "1.0.1",
+    "status": "expected regression reproduced",
+    "exit_code": 101,
+    "timeout_seconds": 20,
+    "output": "    Updating crates.io index\n     Locking 1 package to highest Rust 1.99.1 compatible version\n      Adding pollster v1.0.1 (available: v1.0.3)\n   Compiling pollster v1.0.1\n   Compiling unge-pollster-compat-probe v0.0.0 (/private/tmp/unge1207-probe-before)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.89s\n     Running `/private/tmp/unge1207-probe-before/target/debug/unge-pollster-compat-probe`\n\nthread 'main' (194401) panicked at src/main.rs:72:46:\nexecutor stalled or panicked: Timeout\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  },
+  "after": {
+    "version": "1.0.3",
+    "status": "passed",
+    "exit_code": 0,
+    "output": "    Updating crates.io index\n     Locking 1 package to highest Rust 1.99.1 compatible version\n   Compiling pollster v1.0.3\n   Compiling unge-pollster-compat-probe v0.0.0 (/private/tmp/unge1207-probe)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s\n     Running `/private/tmp/unge1207-probe/target/debug/unge-pollster-compat-probe`\n\nthread '<unnamed>' (189429) panicked at src/main.rs:65:72:\nprobe panic\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n1000 ready + 1000 IntoFuture/FutureExt + 1000 self-wake + 1000 reentrant wake preservation + 500 cross-thread wake + panic recovery: passed\n"
+  },
+  "checks": {
+    "ready": 1000,
+    "into_future_future_ext": 1000,
+    "self_wake": 1000,
+    "reentrant_wake_preservation": 1000,
+    "cross_thread_wake": 500,
+    "panic_recovery": true
+  },
+  "note": "Intentional panic inside catch_unwind is expected; successful subsequent block_on verifies executor recovery. Timeout is a liveness guard, not a performance benchmark.",
+  "sources": {
+    "Cargo.toml": "[package]\nname = \"unge-pollster-compat-probe\"\nversion = \"0.0.0\"\nedition = \"2024\"\n[dependencies]\npollster = \"=1.0.3\"\n",
+    "src/main.rs": "use std::{future::{Future, IntoFuture, Ready, ready}, pin::Pin, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}, mpsc}, task::{Context, Poll, Waker}, time::Duration};\nuse pollster::FutureExt;\nstruct YieldOnce(bool);\nimpl Future for YieldOnce {\n    type Output = usize;\n    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<usize> {\n        if self.0 { Poll::Ready(42) } else { self.0 = true; cx.waker().wake_by_ref(); Poll::Pending }\n    }\n}\nstruct Reentrant(bool);\nimpl Future for Reentrant {\n    type Output = usize;\n    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<usize> {\n        if self.0 { return Poll::Ready(42); }\n        self.0 = true;\n        // The inner executor consumes the old implementation's shared park token.\n        // The outer notification must survive that nested block_on call.\n        cx.waker().wake_by_ref();\n        assert_eq!(pollster::block_on(YieldOnce(false)), 42);\n        Poll::Pending\n    }\n}\nstruct Custom;\nimpl IntoFuture for Custom {\n    type Output = usize;\n    type IntoFuture = Ready<usize>;\n    fn into_future(self) -> Self::IntoFuture { ready(42) }\n}\nstruct State { done: AtomicBool, waker: Mutex<Option<Waker>> }\nstruct CrossThread(Arc<State>);\nimpl Future for CrossThread {\n    type Output = usize;\n    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<usize> {\n        let mut waker = self.0.waker.lock().unwrap();\n        if self.0.done.load(Ordering::Acquire) { Poll::Ready(42) }\n        else { *waker = Some(cx.waker().clone()); Poll::Pending }\n    }\n}\nfn exercise() {\n    for _ in 0..1000 {\n        assert_eq!(pollster::block_on(ready(42)), 42);\n        assert_eq!(Custom.block_on(), 42);\n        assert_eq!(pollster::block_on(YieldOnce(false)), 42);\n        assert_eq!(pollster::block_on(Reentrant(false)), 42);\n    }\n    for _ in 0..500 {\n        let state = Arc::new(State { done: AtomicBool::new(false), waker: Mutex::new(None) });\n        let worker = state.clone();\n        let thread = std::thread::spawn(move || {\n            loop {\n                let mut waker = worker.waker.lock().unwrap();\n                if let Some(waker) = waker.take() {\n                    worker.done.store(true, Ordering::Release);\n                    drop(waker.clone());\n                    waker.wake();\n                    break;\n                }\n                drop(waker);\n                std::thread::yield_now();\n            }\n        });\n        assert_eq!(pollster::block_on(CrossThread(state)), 42);\n        thread.join().unwrap();\n    }\n    let panic = std::panic::catch_unwind(|| pollster::block_on(async { panic!(\"probe panic\") }));\n    assert!(panic.is_err());\n    assert_eq!(pollster::block_on(ready(42)), 42);\n}\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    std::thread::spawn(move || { exercise(); tx.send(()).unwrap(); });\n    rx.recv_timeout(Duration::from_secs(20)).expect(\"executor stalled or panicked\");\n    println!(\"1000 ready + 1000 IntoFuture/FutureExt + 1000 self-wake + 1000 reentrant wake preservation + 500 cross-thread wake + panic recovery: passed\");\n}\n"
+  },
+  "official_distributions": [
+    {
+      "version": "1.0.1",
+      "url": "https://crates.io/api/v1/crates/pollster/1.0.1/download",
+      "sha256": "bc6355899e1c9462875b6757c79f3caa011a1fdae12bbb1a2e72dd1f234f8336"
+    },
+    {
+      "version": "1.0.3",
+      "url": "https://crates.io/api/v1/crates/pollster/1.0.3/download",
+      "sha256": "7e9b9cf600136f5b976fbc5727d58c26e1ecab8ee23088d44ef1c7af793550ab"
+    }
+  ]
+}

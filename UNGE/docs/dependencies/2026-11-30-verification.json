@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-30",
+  "platform": "macOS arm64 / Apple M4 Metal",
+  "rust": "1.99.1",
+  "status": "validated on macOS; target-specific and minimum-toolchain checks pending",
+  "results": {
+    "check": {
+      "sha256": "6dfeed0d656c82f5e7ccf76cc5597d60d9ecee7e4da88ce8e50760de56e20a05",
+      "rust_passed": 0
+    },
+    "tests": {
+      "sha256": "fcc6a8d89da2279764de1085d73a58315a5264444451a6d2993b6b4fee701df7",
+      "rust_passed": 195
+    },
+    "features": {
+      "sha256": "b3cdc06bd86a35819205dbe8c9738fb40bd0dc110d9e92db784d851eb8286801",
+      "rust_passed": 195
+    },
+    "clippy": {
+      "sha256": "98903cb9d8049247bcf2e75b9b357840df4446956007db875f6b2127b0507a21",
+      "rust_passed": 0
+    },
+    "build": {
+      "sha256": "efec2861d100fba9065d2b463298b082c6f5108984d74db4b0384f6f7c7cf426",
+      "rust_passed": 0
+    },
+    "acx": {
+      "sha256": "f09849539ba24c1e9bb78347bc38f8e38ff1ad6f0e1e65438c82cffb73815bfd",
+      "rust_passed": 0
+    },
+    "contracts": {
+      "sha256": "4eb072ff368840d1f5c56053f93a709b0bfe7d158c6ed436897d801eb7f42b1b",
+      "rust_passed": 0
+    },
+    "backup": {
+      "sha256": "4fb84ae21000971cbf936dc9843bde1c23509d228508b3bab13420e70e4ddb95",
+      "rust_passed": 0
+    },
+    "headless": {
+      "sha256": "08536ee765fc44869a91638441c112f69a8dd8cc62a488ff3d011f793e43354f",
+      "rust_passed": 0
+    },
+    "ts": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rust_passed": 0
+    },
+    "ui": {
+      "sha256": "c8e87c37dac1da4a0bd8a9f98b5bdb8059bb2cb020c4b9981356af792ce85046",
+      "rust_passed": 0
+    },
+    "gpu": {
+      "sha256": "7cad13a46606b0e4da39885905424592e5a450271b911961be0faa333ba7bce5",
+      "rust_passed": 3
+    },
+    "profile": {
+      "sha256": "8924dcd6b9329b1db00a76f7d2f156dc8a87c23efdb5200d1afe9f5da159cceb",
+      "rust_passed": 1
+    }
+  },
+  "checks": [
+    "cargo check --workspace --all-targets --locked",
+    "cargo fmt --all",
+    "cargo test --workspace --locked: 195 passed, 7 ignored",
+    "cargo test --workspace --all-features --locked: 195 passed, 7 ignored",
+    "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "cargo clippy --workspace --all-features --all-targets --locked -- -D warnings",
+    "cargo fmt --all -- --check",
+    "cargo build --locked -p unge-acx-provider -p unge-tauri-host",
+    "python3 scripts/test_acx.py -v: 7 passed",
+    "python3 scripts/generate_contracts.py --check: 17 matched",
+    "python3 scripts/test_contracts.py -v: 8 passed",
+    "python3 scripts/test_backup.py -v: 12 passed",
+    "cargo run --locked -p unge-headless: 42",
+    "npx --yes --package typescript@7.0.2 tsc -p bindings/typescript",
+    "node --check: app/panels/accessibility/properties/groups",
+    "node scripts/test_{panels,groups,accessibility,execution}_ui.cjs: 3 languages each",
+    "cargo test --locked -p unge-render --test render -- --ignored: 2 passed",
+    "cargo test --locked -p unge-render --test themes -- --ignored: 1 passed",
+    "cargo test --locked -p unge-render --test profile -- --ignored: 1 passed",
+    "unge-tauri-host --benchmark-surface: 12 cases x 30 samples = 360, 0 skipped, no missing glyphs or GPU validation errors",
+    "python3 scripts/test_tauri_persistence.py --binary <temporary-app>/Contents/MacOS/unge-tauri-host --hold: original receipt replay, execute replay, document/revision/value/hash preserved after restart",
+    "git diff --check"
+  ],
+  "native_ui": [
+    "temporary QA app, default disposable demo document",
+    "native pointer selection and drag changed node placement; native context-menu Undo restored it",
+    "native context-menu language changes visibly rendered English, Japanese and Simplified Chinese",
+    "native workspace menu opened independent Settings WebView with Chinese instructions",
+    "WebView light theme toggle, add number (6 to 7 nodes, revision 2 to 3), Undo (6 nodes, revision 4) observed",
+    "normal app exited after native Quit menu action; no remaining QA processes"
+  ],
+  "retries": [
+    "initial GPU harness named nonexistent test target profiler; corrected to profile and passed",
+    "CUA coordinate input unavailable for directly spawned stdio process; persistence itself passed, normal launch resolved coordinate access for pointer/menu/WebView QA; native keyboard shortcuts and WebView language dropdown changes were not certified"
+  ],
+  "pending": [
+    "Windows/Linux and mobile runtime paths, including newly resolved GTK/WebKit dependencies",
+    "WASM, other CPUs and each minimum Rust toolchain",
+    "signed production bundle, physical multi-monitor/trackpad scenarios",
+    "wgpu 30.0.2 and other independently deferred candidates"
+  ],
+  "known_warning": "block 0.1.6 future Rust incompatibility remains through wgpu/metal"
+}

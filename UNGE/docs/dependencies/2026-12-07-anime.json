@@ -1,0 +1,7 @@
+{
+  "version": "5.0.0",
+  "source": "https://registry.npmjs.org/animejs/-/animejs-5.0.0.tgz",
+  "integrity": "sha512-2TpH4YlpqUT9PKELB54R323vwtPrh0FXQywZEMy4vbCPnMGVrqbaoA26elR1YKRUDWnMktzmMOtp4pPDIo7AsA==",
+  "bundle_sha256": "212e4fcd42cfdeaed3e764c0ea8edd070b21937869ade64d5bb60ebaafefd3b8",
+  "result": "vendored bytes match official npm tarball; latest stable unchanged"
+}

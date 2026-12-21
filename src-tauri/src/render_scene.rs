@@ -1,5 +1,7 @@
 //! Versioned render inputs. Positions are in scene units and RGB is scene-linear sRGB.
 use crate::document::Editor;
+mod material_graph;
+use material_graph::MaterialGraph;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -8,6 +10,12 @@ pub struct Material {
     pub base_color: [f32; 3],
     pub roughness: f32,
     pub metallic: f32,
+    #[serde(default)]
+    pub sss_strength: f32,
+    #[serde(default = "sss_color")]
+    pub sss_color: [f32; 3],
+    #[serde(default = "sss_radius")]
+    pub sss_radius: f32,
     #[serde(default)]
     pub clear_coat: f32,
     #[serde(default = "coat_roughness")]
@@ -24,6 +32,20 @@ pub struct Material {
     pub frost: f32,
     #[serde(default = "glass_ior")]
     pub ior: f32,
+}
+
+impl Material {
+    pub(crate) fn has_sss_settings(&self) -> bool {
+        self.sss_strength != 0. || self.sss_radius != sss_radius() || self.sss_color != sss_color()
+    }
+}
+
+fn sss_color() -> [f32; 3] {
+    [1.; 3]
+}
+
+fn sss_radius() -> f32 {
+    0.2
 }
 
 fn coat_roughness() -> f32 {
@@ -107,6 +129,8 @@ fn adaptive_default() -> bool {
 #[serde(default)]
 pub struct RenderConfiguration {
     pub materials: BTreeMap<u32, Material>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub material_graphs: BTreeMap<u32, MaterialGraph>,
     pub lights: BTreeMap<u32, Light>,
     pub cameras: BTreeMap<u32, RenderCamera>,
     pub assignments: BTreeMap<u64, u32>,
@@ -119,6 +143,7 @@ impl Default for RenderConfiguration {
     fn default() -> Self {
         Self {
             materials: BTreeMap::new(),
+            material_graphs: BTreeMap::new(),
             lights: BTreeMap::new(),
             cameras: BTreeMap::new(),
             assignments: BTreeMap::new(),
@@ -165,6 +190,9 @@ impl RenderConfiguration {
                     && m.base_color.into_iter().all(unit)
                     && unit(m.roughness)
                     && unit(m.metallic)
+                    && unit(m.sss_strength)
+                    && m.sss_color.into_iter().all(unit)
+                    && (0.0001..=10_000.).contains(&m.sss_radius)
                     && unit(m.clear_coat)
                     && unit(m.coat_roughness)
                     && unit(m.layer_weight)
@@ -189,9 +217,20 @@ impl RenderConfiguration {
                     && c.position != c.target
                     && (1. ..=179.).contains(&c.vertical_fov_degrees)
             });
-        valid.then_some(()).ok_or_else(|| {
-            "Invalid render configuration / 描画設定が不正です / 渲染设置无效".into()
-        })
+        if !valid {
+            return Err("Invalid render configuration / 描画設定が不正です / 渲染设置无效".into());
+        }
+        let mut node_count = 0;
+        for (&target, graph) in &self.material_graphs {
+            node_count += graph.nodes.len();
+            if node_count > 1024 || !self.materials.contains_key(&target) {
+                return Err(
+                    "Invalid material graph / マテリアルグラフが不正です / 材质节点图无效".into(),
+                );
+            }
+            graph.validate(&self.materials)?;
+        }
+        Ok(())
     }
 }
 
@@ -260,11 +299,12 @@ pub struct RenderScene {
     offline: Option<crate::render_bvh::CpuTree>,
     info: RenderSceneInfo,
     instances: Vec<Instance>,
+    composed: BTreeMap<u32, Material>,
     indirect: bool,
 }
 
 impl RenderScene {
-    pub fn capture(editor: &Editor) -> Self {
+    pub fn capture(editor: &Editor) -> Result<Self, String> {
         let configuration = editor.document.render.clone();
         let mut instances = Vec::new();
         let mut triangles = 0;
@@ -288,11 +328,23 @@ impl RenderScene {
                 });
             }
         }
-        Self {
+        let mut composed = BTreeMap::new();
+        for id in instances.iter().filter_map(|instance| instance.material) {
+            if let (Some(graph), std::collections::btree_map::Entry::Vacant(entry)) =
+                (configuration.material_graphs.get(&id), composed.entry(id))
+            {
+                entry.insert(graph.evaluate(&configuration.materials)?);
+            }
+        }
+        Ok(Self {
             has_glass: instances.iter().any(|instance| {
                 instance
                     .material
-                    .and_then(|id| configuration.materials.get(&id))
+                    .and_then(|id| {
+                        composed
+                            .get(&id)
+                            .or_else(|| configuration.materials.get(&id))
+                    })
                     .is_some_and(|m| m.transmission > 0.)
             }),
             offline: None,
@@ -305,8 +357,17 @@ impl RenderScene {
                 configuration,
             },
             instances,
+            composed,
             indirect: true,
-        }
+        })
+    }
+
+    fn material(&self, material: Option<u32>) -> Option<&Material> {
+        material.and_then(|id| {
+            self.composed
+                .get(&id)
+                .or_else(|| self.info.configuration.materials.get(&id))
+        })
     }
 
     pub fn into_info(self) -> RenderSceneInfo {
@@ -343,7 +404,10 @@ impl RenderScene {
         {
             changes.push(Placement);
         }
-        if a.materials != b.materials || a.assignments != b.assignments {
+        if a.materials != b.materials
+            || a.assignments != b.assignments
+            || a.material_graphs != b.material_graphs
+        {
             changes.push(Materials);
         }
         if a.lights != b.lights {
@@ -388,6 +452,7 @@ impl RenderScene {
         environment_only: bool,
         clear_coat: bool,
         layered: bool,
+        sss: Option<bool>,
     ) -> Result<Self, String> {
         let mut document: crate::document::Document =
             serde_json::from_str(include_str!("../../docs/fixtures/render-reference.u3d"))
@@ -488,6 +553,9 @@ impl RenderScene {
                     base_color: [0.35, 0.75, 0.45],
                     roughness: 0.7,
                     metallic: 0.,
+                    sss_strength: 0.,
+                    sss_color: sss_color(),
+                    sss_radius: sss_radius(),
                     clear_coat: 0.,
                     coat_roughness: coat_roughness(),
                     layer_weight: 0.,
@@ -543,14 +611,34 @@ impl RenderScene {
                 m.layer_roughness = 0.48;
             }
         }
+        if let Some(enabled) = sss {
+            document.objects[0].kind = "sphere".into();
+            let config = Arc::make_mut(&mut document.render);
+            let material = config
+                .materials
+                .get_mut(&1)
+                .ok_or("Missing SSS fixture material")?;
+            material.base_color = [0.85, 0.68, 0.48];
+            material.metallic = 0.;
+            material.transmission = 0.;
+            material.sss_strength = if enabled { 0.85 } else { 0. };
+            material.sss_color = [1., 0.72, 0.48];
+            material.sss_radius = 0.35;
+            if let Some(light) = config.lights.get_mut(&1) {
+                light.position = [1.5, 0.8, 0.2];
+                if let Some(area) = &mut light.area {
+                    area.normal = normalize([-1.5, -0.8, -0.2]);
+                }
+            }
+        }
         if environment_only {
             Arc::make_mut(&mut document.render).lights.clear();
         }
         document.validate()?;
         let mut editor = Editor::new();
         editor.replace_document(document, None, false);
-        let mut scene = Self::capture(&editor);
-        if caustics.is_some() {
+        let mut scene = Self::capture(&editor)?;
+        if caustics.is_some() || sss.is_some() {
             scene.prepare_cpu_tree(&std::sync::atomic::AtomicBool::new(false))?;
         }
         scene.indirect = indirect;
@@ -614,7 +702,7 @@ impl RenderScene {
         let pack = |p: [f32; 3], w| [p[0], p[1], p[2], w];
         let acceleration =
             crate::render_bvh::Acceleration::build(self.instances.iter().map(|instance| {
-                let material = instance.material.and_then(|id| config.materials.get(&id));
+                let material = self.material(instance.material);
                 let color = material.map_or([0.8; 3], |m| m.base_color);
                 let metallic = material.map_or(0., |m| m.metallic);
                 let roughness = material.map_or(0.5, |m| m.roughness);
@@ -627,7 +715,10 @@ impl RenderScene {
                         [m.transmission, m.ior, m.frost, m.clear_coat]
                     }),
                     material.map_or([0.; 4], |m| pack(m.layer_color, m.layer_weight)),
-                    material.map_or([0.; 2], |m| [m.coat_roughness, m.layer_roughness]),
+                    material.map_or([0.; 3], |m| {
+                        [m.coat_roughness, m.layer_roughness, m.sss_radius]
+                    }),
+                    material.map_or([0.; 4], |m| pack(m.sss_color, m.sss_strength)),
                 )
             }))?;
         let scene_end = acceleration.scene_end;
@@ -757,13 +848,14 @@ impl RenderScene {
             }));
         };
         let mut radiance = self.direct(
-            &primary,
+            primary,
             environment,
             DirectSamples {
                 light: [offset[2], offset[3]],
                 cosine: [offset[4], offset[5]],
                 environment: [offset[6], offset[7], offset[8]],
             },
+            seed,
         );
         if self.indirect {
             let bounce = cosine_direction(primary.normal, [offset[9], offset[10]]);
@@ -779,13 +871,14 @@ impl RenderScene {
                 &mut false,
             ) {
                 let incoming = self.direct(
-                    &secondary,
+                    secondary,
                     environment,
                     DirectSamples {
                         light: [offset[11], offset[12]],
                         cosine: [offset[13], offset[14]],
                         environment: [offset[15], offset[16], offset[17]],
                     },
+                    seed ^ 0x85ebca6b,
                 );
                 let response = primary.brdf(bounce);
                 // With a cosine-weighted bounce, cos(theta) / pdf is pi.
@@ -809,14 +902,19 @@ impl RenderScene {
     ) -> Option<Surface<'_>> {
         let mut inside = false;
         for _ in 0..12 {
-            let (distance, normal, id) = self.hit(origin, *ray, f32::INFINITY)?;
+            let Hit {
+                distance,
+                normal,
+                instance,
+            } = self.hit(origin, *ray, f32::INFINITY)?;
             let position = on_ray(origin, *ray, distance);
-            let material = id.and_then(|id| self.info.configuration.materials.get(&id));
+            let material = self.material(self.instances[instance].material);
             let surface = Surface {
                 position,
                 normal,
                 view: ray.map(|v| -v),
                 material,
+                instance,
             };
             let Some(m) = material else {
                 return Some(surface);
@@ -874,10 +972,15 @@ impl RenderScene {
         let mut throughput = [1.; 3];
         let mut inside = false;
         for _ in 0..12 {
-            let Some((distance, normal, id)) = self.hit(origin, direction, limit) else {
+            let Some(Hit {
+                distance,
+                normal,
+                instance,
+            }) = self.hit(origin, direction, limit)
+            else {
                 return throughput;
             };
-            let Some(m) = id.and_then(|id| self.info.configuration.materials.get(&id)) else {
+            let Some(m) = self.material(self.instances[instance].material) else {
                 return [0.; 3];
             };
             if m.transmission == 0. {
@@ -917,6 +1020,7 @@ impl RenderScene {
         toward: [f32; 3],
         distance: f32,
         random: [f32; 2],
+        response: SurfaceResponse,
     ) -> [f32; 3] {
         let mut result = [0.; 3];
         let radius2 = 0.0025 * distance * distance;
@@ -951,7 +1055,7 @@ impl RenderScene {
             if falloff <= 0. || dot(delta, surface.normal).abs() > distance * 0.005 {
                 continue;
             }
-            let response = surface.brdf(receiver.view);
+            let response = surface.brdf_with(receiver.view, response);
             let scale = 0.08 * angular * falloff / (radius2 * dot(axis, initial));
             for c in 0..3 {
                 result[c] += response[c] * throughput[c] * scale;
@@ -962,9 +1066,53 @@ impl RenderScene {
 
     fn direct(
         &self,
+        surface: Surface<'_>,
+        environment: Option<(&crate::hdr::HdrImage, f32, f32)>,
+        samples: DirectSamples,
+        mut seed: u32,
+    ) -> [f32; 3] {
+        let mut response = surface.response();
+        let Some(m) = surface
+            .material
+            .filter(|m| m.sss_strength > 0. && m.metallic < 1.)
+        else {
+            return self.direct_at(&surface, environment, samples, response);
+        };
+
+        // Importance sample a disk with density proportional to 1 - r²/R².
+        let disk = 1. - (1. - glass_random(&mut seed)).sqrt();
+        let angle = glass_random(&mut seed);
+        let probe = cosine_direction(surface.normal, [disk, angle]);
+        let tangent = on_ray(probe, surface.normal, -dot(probe, surface.normal));
+        let radius = m.sss_radius;
+        let origin = on_ray(
+            on_ray(surface.position, tangent, radius),
+            surface.normal,
+            radius,
+        );
+        let axis = surface.normal.map(|component| -component);
+        let mut entry = surface;
+        if let Some(hit) = self.hit(origin, axis, 2. * radius) {
+            if hit.instance == surface.instance && dot(hit.normal, surface.normal) >= 0.5 {
+                entry.position = on_ray(origin, axis, hit.distance);
+                entry.normal = hit.normal;
+            }
+        }
+
+        response.diffuse_scale = [1. - m.sss_strength; 3];
+        let local = self.direct_at(&surface, environment, samples, response);
+        response.diffuse_scale = m.sss_color.map(|c| c * m.sss_strength);
+        response.reflection = false;
+        let scattered = self.direct_at(&entry, environment, samples, response);
+        std::array::from_fn(|i| local[i] + scattered[i])
+    }
+
+    fn direct_at(
+        &self,
         surface: &Surface<'_>,
         environment: Option<(&crate::hdr::HdrImage, f32, f32)>,
         samples: DirectSamples,
+        response: SurfaceResponse,
     ) -> [f32; 3] {
         let config = &self.info.configuration;
         let position = surface.position;
@@ -1000,6 +1148,7 @@ impl RenderScene {
                     toward,
                     length,
                     samples.cosine,
+                    response,
                 );
                 let power = light.power_watts
                     / (std::f32::consts::PI * config.settings.meters_per_unit.powi(2));
@@ -1016,7 +1165,7 @@ impl RenderScene {
             let meters = length * config.settings.meters_per_unit;
             let weight = light.power_watts * cosine * angular
                 / (std::f32::consts::PI * (meters * meters).max(1e-12));
-            let response = surface.brdf(toward);
+            let response = surface.brdf_with(toward, response);
             for i in 0..3 {
                 radiance[i] += response[i] * light.color[i] * weight * visibility[i];
             }
@@ -1060,7 +1209,7 @@ impl RenderScene {
                 // Balance heuristic with one sample from each technique: w / pdf = 1 / sum(pdf).
                 let weight = intensity * cosine / (cosine_pdf + environment_pdf);
                 let incoming = image.sample(exit, rotation);
-                let response = surface.brdf(sample);
+                let response = surface.brdf_with(sample, response);
                 for i in 0..3 {
                     radiance[i] += weight * incoming[i] * response[i] * visibility[i];
                 }
@@ -1069,15 +1218,10 @@ impl RenderScene {
         radiance
     }
 
-    fn hit(
-        &self,
-        origin: [f32; 3],
-        direction: [f32; 3],
-        limit: f32,
-    ) -> Option<(f32, [f32; 3], Option<u32>)> {
+    fn hit(&self, origin: [f32; 3], direction: [f32; 3], limit: f32) -> Option<Hit> {
         let mut nearest = limit;
         let mut hit = None;
-        let mut intersect = |[a, b, c]: crate::mesh::Face, material| {
+        let mut intersect = |[a, b, c]: crate::mesh::Face, instance| {
             let ab = sub(b, a);
             let ac = sub(c, a);
             let p = cross(direction, ac);
@@ -1099,18 +1243,22 @@ impl RenderScene {
                 if dot(normal, direction) > 0. {
                     normal = normal.map(|v| -v);
                 }
-                hit = Some((distance, normal, material));
+                hit = Some(Hit {
+                    distance,
+                    normal,
+                    instance,
+                });
             }
             nearest
         };
         if let Some(tree) = &self.offline {
             tree.trace(origin, direction, limit, intersect);
         } else {
-            for instance in &self.instances {
+            for (index, instance) in self.instances.iter().enumerate() {
                 for face in instance.geometry.faces() {
                     intersect(
                         face.map(|p| crate::renderer::world_point(instance.model, p)),
-                        instance.material,
+                        index,
                     );
                 }
             }
@@ -1119,17 +1267,33 @@ impl RenderScene {
     }
 }
 
+struct Hit {
+    distance: f32,
+    normal: [f32; 3],
+    instance: usize,
+}
+
+#[derive(Clone, Copy)]
 struct DirectSamples {
     light: [f32; 2],
     cosine: [f32; 2],
     environment: [f32; 3],
 }
 
+#[derive(Clone, Copy)]
 struct Surface<'a> {
     position: [f32; 3],
     normal: [f32; 3],
     view: [f32; 3],
     material: Option<&'a Material>,
+    instance: usize,
+}
+
+#[derive(Clone, Copy)]
+struct SurfaceResponse {
+    diffuse_scale: [f32; 3],
+    reflection: bool,
+    exit_cosine: f32,
 }
 
 impl Surface<'_> {
@@ -1138,13 +1302,27 @@ impl Surface<'_> {
     }
 
     fn brdf(&self, direction: [f32; 3]) -> [f32; 3] {
+        self.brdf_with(direction, self.response())
+    }
+
+    fn response(&self) -> SurfaceResponse {
+        SurfaceResponse {
+            diffuse_scale: [1.; 3],
+            reflection: true,
+            exit_cosine: dot(self.normal, self.view).clamp(0., 1.),
+        }
+    }
+
+    fn brdf_with(&self, direction: [f32; 3], response: SurfaceResponse) -> [f32; 3] {
+        let color = self.material.map_or([0.8; 3], |m| m.base_color);
         let mut result = brdf(
-            self.material.map_or([0.8; 3], |m| m.base_color),
+            color,
             self.material.map_or(0., |m| m.metallic),
             self.material.map_or(0.5, |m| m.roughness),
             self.normal,
             self.view,
             direction,
+            response,
         );
         let Some(m) = self.material else {
             return result;
@@ -1157,9 +1335,18 @@ impl Surface<'_> {
             if weight <= 0. {
                 continue;
             }
-            let reflection = brdf(color, 1., roughness, self.normal, self.view, direction);
-            let pass = |ray| 1. - (1. - dot(self.normal, ray).clamp(0., 1.)).powi(5);
-            let transmission = pass(self.view) * pass(direction);
+            let reflection = brdf(
+                color,
+                1.,
+                roughness,
+                self.normal,
+                self.view,
+                direction,
+                response,
+            );
+            let pass = |cosine: f32| 1. - (1. - cosine).powi(5);
+            let transmission =
+                pass(response.exit_cosine) * pass(dot(self.normal, direction).clamp(0., 1.));
             for i in 0..3 {
                 let through = (1. - color[i]).powi(2) * transmission;
                 result[i] = result[i] * (1. - weight + weight * through) + weight * reflection[i];
@@ -1196,9 +1383,14 @@ fn brdf(
     normal: [f32; 3],
     view: [f32; 3],
     light: [f32; 3],
+    response: SurfaceResponse,
 ) -> [f32; 3] {
     let pi = std::f32::consts::PI;
-    let diffuse = color.map(|c| c * (1. - metallic) / pi);
+    let diffuse =
+        std::array::from_fn(|i| color[i] * (1. - metallic) / pi * response.diffuse_scale[i]);
+    if !response.reflection || metallic == 0. {
+        return diffuse;
+    }
     let nv = dot(normal, view).max(0.);
     let nl = dot(normal, light).max(0.);
     let sum = std::array::from_fn(|i| view[i] + light[i]);

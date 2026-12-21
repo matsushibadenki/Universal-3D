@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-14",
+  "platform": "macOS arm64",
+  "toolchain": "Rust 1.99.1; Python 3.10.18 with jsonschema 4.25.0 ambient and 4.26.0 in temporary venv; Node 26.12.1, TypeScript 7.0.2",
+  "stages": "sha2-only and then combined sha2/serde_json: each standard/all-features workspace 197 passed, 7 ignored; strict Clippy passed in both configurations at both stages",
+  "results": {
+    "unge1214-tests": {
+      "sha256": "e22c0ecae5ccfcf39b1a8581456410d98505543e315e86d56129cbb7256a41a0",
+      "rust_passed": 197,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-features": {
+      "sha256": "915146132c6ae7272e9a2695705f01a4c32dfb392f740ec8c0fd4204bfd6e685",
+      "rust_passed": 197,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-clippy": {
+      "sha256": "27a85f414f8c94e0b716b7ed7b6063ec23c20f3a20c6ce8f76b22c873a546a05",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-build": {
+      "sha256": "51a1c1bae72125b32c1c444eca32a94e3396edbce750bccc9e8107eceb2b24f2",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-contracts": {
+      "sha256": "4a5dd106c0f554acfc4ef3f8fe1e46e98654e67c079f81ad0a7e15f3169ba356",
+      "rust_passed": 0,
+      "python_passed": [
+        "8"
+      ],
+      "result": "passed"
+    },
+    "unge1214-acx": {
+      "sha256": "7a16d16605473509c6ad4042858b08d690ca2b567ac45149bf0dd1de16c1199a",
+      "rust_passed": 0,
+      "python_passed": [
+        "7"
+      ],
+      "result": "passed"
+    },
+    "unge1214-backup": {
+      "sha256": "aa9cd9f128980fe452019af579af7a374eeb2ff56a03eb16e193b7014a83e9b8",
+      "rust_passed": 0,
+      "python_passed": [
+        "12"
+      ],
+      "result": "passed"
+    },
+    "unge1214-headless": {
+      "sha256": "6d89f6bf3c20b8f6070b2ab37db2914bd3c4350309201143345ad86cb9e892d9",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-ts": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-ui": {
+      "sha256": "94bc89c6b6ea6b4e26297405ba23fc4e218af9a6911f9c71d730b7055171b3c7",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-tests": {
+      "sha256": "604630e75dcef48fbf8b190d4f85723d5344e8a63dbe5e4d2cc95adada1eca57",
+      "rust_passed": 197,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-features": {
+      "sha256": "256819b84489dd6046cde203823265f7dcc9aba28b5e5e8a5b40182275604180",
+      "rust_passed": 197,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-clippy": {
+      "sha256": "f29048388878f4d371fd0d695fba01ae5f917b990f2c3bc89183754cb3e52d4e",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-build": {
+      "sha256": "055ee733c16cfd45ac92ac2cef9d685bf77a91a1da83971cb61eabf8ff43d74c",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-contracts": {
+      "sha256": "faa5164b4fe7dfff49562decb90037c992e52888884a477e4d2be0b08a6d51c5",
+      "rust_passed": 0,
+      "python_passed": [
+        "8"
+      ],
+      "result": "passed"
+    },
+    "unge1214-final-acx": {
+      "sha256": "99b36edfa92011a4d9c5c6cd10d157759d6e64596ded4f7a32a62837f6065d4f",
+      "rust_passed": 0,
+      "python_passed": [
+        "7"
+      ],
+      "result": "passed"
+    },
+    "unge1214-final-backup": {
+      "sha256": "493e019864936356d51c517bb49ef58a4557325c207db926fd3dcc08a9d6ff2c",
+      "rust_passed": 0,
+      "python_passed": [
+        "12"
+      ],
+      "result": "passed"
+    },
+    "unge1214-final-headless": {
+      "sha256": "99d73a0613854c3aa382be512e2a217e8a3841c2b491846c79f1b26fe3938d81",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-ts": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "unge1214-final-ui": {
+      "sha256": "94bc89c6b6ea6b4e26297405ba23fc4e218af9a6911f9c71d730b7055171b3c7",
+      "rust_passed": 0,
+      "python_passed": [],
+      "result": "passed"
+    },
+    "jsonschema4.26-contracts": {
+      "sha256": "01125af649c548bc18842ae6140d3aa3ab8ba3a4e95ec3f555f1f9bc1a271895",
+      "python_passed": [
+        "8"
+      ],
+      "result": "passed"
+    },
+    "jsonschema4.26-acx": {
+      "sha256": "92c14ce5dfe2c07c128c2ba3318a87bce0f51c811af50919a8cc5a272f2f8020",
+      "python_passed": [
+        "7"
+      ],
+      "result": "passed"
+    },
+    "jsonschema4.26-backup": {
+      "sha256": "f4ba924458b3ce72f5c6e447f05e15bdbf4f31fcfca3a8da4b5a80a6fb0a1d37",
+      "python_passed": [
+        "12"
+      ],
+      "result": "passed"
+    }
+  },
+  "commands": "set -eu\ncargo fmt --all\ncargo test --workspace --locked > /private/tmp/unge1214-final-tests.log 2>&1\ncargo test --workspace --all-features --locked > /private/tmp/unge1214-final-features.log 2>&1\ncargo clippy --workspace --all-targets --locked -- -D warnings > /private/tmp/unge1214-final-clippy.log 2>&1\ncargo clippy --workspace --all-features --all-targets --locked -- -D warnings >> /private/tmp/unge1214-final-clippy.log 2>&1\ncargo fmt --all -- --check\ncargo build --locked -p unge-acx-provider -p unge-tauri-host > /private/tmp/unge1214-final-build.log 2>&1\npython3 /private/tmp/unge1214-replay.py verify target/debug/unge-acx-provider > /private/tmp/unge1214-final-replay.log 2>&1\npython3 scripts/generate_contracts.py --check > /private/tmp/unge1214-final-contracts.log 2>&1\npython3 scripts/test_contracts.py -v >> /private/tmp/unge1214-final-contracts.log 2>&1\npython3 scripts/test_acx.py -v > /private/tmp/unge1214-final-acx.log 2>&1\npython3 scripts/test_backup.py -v > /private/tmp/unge1214-final-backup.log 2>&1\ncargo run --locked -p unge-headless > /private/tmp/unge1214-final-headless.log 2>&1\nnpx --yes --package typescript@7.0.2 tsc -p bindings/typescript > /private/tmp/unge1214-final-ts.log 2>&1\nnode scripts/test_panels_ui.cjs > /private/tmp/unge1214-final-ui.log 2>&1\nnode scripts/test_groups_ui.cjs >> /private/tmp/unge1214-final-ui.log 2>&1\nnode scripts/test_accessibility_ui.cjs >> /private/tmp/unge1214-final-ui.log 2>&1\nnode scripts/test_execution_ui.cjs >> /private/tmp/unge1214-final-ui.log 2>&1\nnode scripts/test_motion.cjs >> /private/tmp/unge1214-final-ui.log 2>&1\nfor file in examples/tauri-host/ui/app.js examples/tauri-host/ui/panels.js examples/tauri-host/ui/accessibility.js examples/tauri-host/ui/properties.js examples/tauri-host/ui/groups.js examples/tauri-host/ui/motion.js; do node --check \"$file\"; done\nprintf 'PASS\\n' > /private/tmp/unge1214-final-checks.done\n",
+  "latest_python": "4.26.0 temporary venv: schema 8, ACX 7, backup 12 passed; original 4.25.0 checks also passed",
+  "additional": [
+    "independent SHA-2 13860 comparisons across 3 backend modes",
+    "normal valid JSON 10084-case byte parity + strict RawValue/UTF-8 regressions",
+    "original binary -> updated -> original -> updated log/Receipt replay and Provider rotation without duplicate edit",
+    "real Tauri restart, original receipt/result/node/revision/value preserved",
+    "cargo fmt --all / cargo fmt --all -- --check / git diff --check"
+  ],
+  "contracts": "17 generated contracts matched; no generated TypeScript/schema edits required",
+  "scope": "Only sha2 and serde_json lock resolutions changed in this turn; application source, contracts, rendering code, pins, and existing user changes preserved",
+  "not_repeated": "Real ignored GPU tests, native Surface/input/three-language rendering and Anime.js native animation visual QA not repeated in this storage/hash batch; GPU tests remain ignored in normal workspace run",
+  "pending": [
+    "big-endian AArch64, x86/32-bit RISC-V and other OS/CPU/WASM",
+    "minimum Rust toolchains and signed distribution",
+    "arbitrary_precision upstream feature not enabled in current workspace",
+    "desktop-stack/wgpu/Anime.js and other candidate migrations remain separate units"
+  ],
+  "known_warning": "Existing block 0.1.6 future Rust incompatibility remains via unchanged wgpu/metal dependency chain"
+}

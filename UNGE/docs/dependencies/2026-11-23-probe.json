@@ -1,0 +1,23 @@
+{
+  "toolchain": "Rust 1.99.1 / macOS arm64",
+  "crc_inputs": 4320,
+  "crc_modes": [
+    "one-shot",
+    "7-byte chunks",
+    "combine"
+  ],
+  "reference": "independent bitwise IEEE CRC32; 16 alignments, lengths 0..256 and boundary values up to 262144 bytes",
+  "integer_formats": 20006,
+  "uuid_roundtrips": 1000,
+  "other_checks": [
+    "malformed UUID JSON rejection",
+    "C compilation/link and Rust call returns 42"
+  ],
+  "result": "CRC 4320 inputs x 3 modes, 20006 integer formats, 1000 UUID roundtrips, malformed UUID rejection, C compile/link/call 42: passed",
+  "sources": {
+    "Cargo.toml": "[package]\nname=\"unge-stable-probe\"\nversion=\"0.0.0\"\nedition=\"2024\"\n[dependencies]\ncrc32fast=\"=1.5.5\"\nitoa=\"=1.0.19\"\nuuid={version=\"=1.29.3\",features=[\"v4\",\"serde\"]}\nserde_json=\"1\"\n[build-dependencies]\ncc=\"=1.11.3\"\n",
+    "build.rs": "fn main() {\n    cc::Build::new()\n        .file(\"probe.c\")\n        .flag_if_supported(\"-Wall\")\n        .compile(\"probe\");\n}\n",
+    "probe.c": "int unge_add(int a,int b) { return a+b; }\n",
+    "src/main.rs": "unsafe extern \"C\" {\n    fn unge_add(a: i32, b: i32) -> i32;\n}\nfn reference(bytes: &[u8]) -> u32 {\n    let mut crc = !0u32;\n    for byte in bytes {\n        crc ^= *byte as u32;\n        for _ in 0..8 {\n            crc = (crc >> 1) ^ (0xedb88320 & (crc & 1).wrapping_neg());\n        }\n    }\n    !crc\n}\nfn main() {\n    assert_eq!(unsafe { unge_add(20, 22) }, 42);\n    let bytes: Vec<_> = (0..262160usize)\n        .map(|n| ((n.wrapping_mul(137) ^ (n >> 4)) & 255) as u8)\n        .collect();\n    let mut lengths: Vec<_> = (0..257).collect();\n    lengths.extend([\n        511, 512, 513, 1023, 1024, 1025, 32767, 32768, 32769, 65535, 65536, 65537, 262144,\n    ]);\n    let mut count = 0;\n    for offset in 0..16 {\n        for &len in &lengths {\n            let data = &bytes[offset..offset + len];\n            let expected = reference(data);\n            assert_eq!(crc32fast::hash(data), expected);\n            let mut chunks = crc32fast::Hasher::new();\n            for chunk in data.chunks(7) {\n                chunks.update(chunk);\n            }\n            assert_eq!(chunks.finalize(), expected);\n            let split = len / 3;\n            let mut a = crc32fast::Hasher::new();\n            a.update(&data[..split]);\n            let mut b = crc32fast::Hasher::new();\n            b.update(&data[split..]);\n            a.combine(&b);\n            assert_eq!(a.finalize(), expected);\n            count += 1;\n        }\n    }\n    assert_eq!(crc32fast::hash(b\"123456789\"), 0xcbf43926);\n    let mut format = itoa::Buffer::new();\n    let mut seed = 1u128;\n    for _ in 0..10000 {\n        seed = seed\n            .wrapping_mul(6364136223846793005)\n            .wrapping_add(1442695040888963407);\n        assert_eq!(format.format(seed), seed.to_string());\n        assert_eq!(format.format(seed as i128), (seed as i128).to_string());\n    }\n    for value in [i128::MIN, i128::MAX, 0, -1, 1] {\n        assert_eq!(format.format(value), value.to_string());\n    }\n    assert_eq!(format.format(u128::MAX), u128::MAX.to_string());\n    for _ in 0..1000 {\n        let id = uuid::Uuid::new_v4();\n        assert_eq!(id.get_version_num(), 4);\n        let json = serde_json::to_string(&id).unwrap();\n        assert_eq!(serde_json::from_str::<uuid::Uuid>(&json).unwrap(), id);\n        assert_eq!(id.to_string().parse::<uuid::Uuid>().unwrap(), id);\n    }\n    for invalid in [\"null\", \"true\", \"0\", \"{}\", \"[]\", \"\\\"bad\\\"\"] {\n        assert!(serde_json::from_str::<uuid::Uuid>(invalid).is_err());\n    }\n    println!(\n        \"CRC {count} inputs x 3 modes, 20006 integer formats, 1000 UUID roundtrips, malformed UUID rejection, C compile/link/call 42: passed\"\n    );\n}\n"
+  }
+}

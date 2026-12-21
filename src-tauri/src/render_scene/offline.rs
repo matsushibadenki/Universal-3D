@@ -10,14 +10,14 @@ impl RenderScene {
             return Err("CPU render limit / CPU描画上限 / CPU 渲染上限: 2,000,000 △".into());
         }
         let mut faces = Vec::with_capacity(self.info.triangles);
-        for instance in &self.instances {
+        for (index, instance) in self.instances.iter().enumerate() {
             if cancel.load(Ordering::Relaxed) {
                 return Err(CANCELLED.into());
             }
             faces.extend(instance.geometry.faces().iter().map(|face| {
                 (
                     face.map(|p| crate::renderer::world_point(instance.model, p)),
-                    instance.material,
+                    index,
                 )
             }));
         }
@@ -128,7 +128,7 @@ mod tests {
     #[test]
     fn cpu_frame_matches_brute_force_with_instances() {
         let mut scene = RenderScene::fixed_scene(
-            true, true, false, true, false, false, None, None, false, false, false,
+            true, true, false, true, false, false, None, None, false, false, false, None,
         )
         .unwrap();
         let settings = &mut std::sync::Arc::make_mut(&mut scene.info.configuration).settings;

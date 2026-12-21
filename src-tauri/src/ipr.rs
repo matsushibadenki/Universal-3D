@@ -314,7 +314,7 @@ impl Ipr {
         if self.revisions == Some(revisions) && self.camera == camera {
             return Ok(());
         }
-        let scene = RenderScene::capture(editor);
+        let scene = RenderScene::capture(editor)?;
         if self.film.is_none()
             || self.camera != camera
             || self

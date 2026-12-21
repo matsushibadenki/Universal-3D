@@ -1,0 +1,45 @@
+{
+  "cargo": [
+    {
+      "name": "cc",
+      "version": "1.11.3",
+      "msrv": "1.65.0",
+      "checksum": "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69",
+      "source": "https://crates.io/api/v1/crates/cc/1.11.3",
+      "distribution": "https://crates.io/api/v1/crates/cc/1.11.3/download"
+    },
+    {
+      "name": "cc",
+      "version": "1.15.0",
+      "msrv": "1.65.0",
+      "checksum": "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915",
+      "source": "https://crates.io/api/v1/crates/cc/1.15.0",
+      "distribution": "https://crates.io/api/v1/crates/cc/1.15.0/download"
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.15",
+      "msrv": "1.65.0",
+      "checksum": "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48",
+      "source": "https://crates.io/api/v1/crates/find-msvc-tools/0.1.15",
+      "distribution": "https://crates.io/api/v1/crates/find-msvc-tools/0.1.15/download"
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.18",
+      "msrv": "1.65.0",
+      "checksum": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+      "source": "https://crates.io/api/v1/crates/find-msvc-tools/0.1.18",
+      "distribution": "https://crates.io/api/v1/crates/find-msvc-tools/0.1.18/download"
+    }
+  ],
+  "typescript": {
+    "version": "7.1.2",
+    "engines": {
+      "node": ">=16.20.0"
+    },
+    "repository.url": "git+https://github.com/microsoft/TypeScript.git",
+    "dist.integrity": "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="
+  },
+  "lock_diff": "--- /tmp/unge1221-before.lock\t2026-12-21 09:12:10\n+++ Cargo.lock\t2026-12-21 09:12:31\n@@ -330,9 +330,9 @@\n \n [[package]]\n name = \"cc\"\n-version = \"1.11.3\"\n+version = \"1.15.0\"\n source = \"registry+https://github.com/rust-lang/crates.io-index\"\n-checksum = \"02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69\"\n+checksum = \"6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915\"\n dependencies = [\n  \"find-msvc-tools\",\n  \"shlex\",\n@@ -913,9 +913,9 @@\n \n [[package]]\n name = \"find-msvc-tools\"\n-version = \"0.1.15\"\n+version = \"0.1.18\"\n source = \"registry+https://github.com/rust-lang/crates.io-index\"\n-checksum = \"1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48\"\n+checksum = \"4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1\"\n \n [[package]]\n name = \"flate2\"\n"
+}

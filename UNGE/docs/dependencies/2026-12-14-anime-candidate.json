@@ -1,0 +1,8 @@
+{
+  "before": "5.0.0",
+  "candidate": "5.0.1",
+  "source": "https://registry.npmjs.org/animejs/-/animejs-5.0.1.tgz",
+  "integrity": "sha512-GHtCu9uDUcVxDjGFiZ5VGN5OZSt3KExdMrtITnRXYQIZXt8GmHeImjI5uno6lDXhdEQ0SIoWbqX73m1kFaDYhw==",
+  "adopted": false,
+  "reason": "Separate motion/UI replacement and real WebView visual regression required; preserve current vendored bundle"
+}

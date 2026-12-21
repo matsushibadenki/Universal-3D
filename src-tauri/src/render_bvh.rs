@@ -59,6 +59,7 @@ pub struct Instance {
     optics: [f32; 4],
     layer: [f32; 4],
     layer_roughness: [f32; 4],
+    scattering: [f32; 4],
     span: [u32; 4], // root and exclusive end
 }
 
@@ -87,7 +88,8 @@ impl Acceleration {
                 f32,
                 [f32; 4],
                 [f32; 4],
-                [f32; 2],
+                [f32; 3],
+                [f32; 4],
             ),
         >,
     ) -> Result<Self, String> {
@@ -109,7 +111,7 @@ impl Acceleration {
         // Reserve the contiguous prefix for the top-level tree.
         output.nodes.resize(inputs.len() * 2 - 1, Node::zeroed());
         output.scene_end = output.nodes.len() as u32;
-        for (faces, matrix, material, roughness, optics, layer, widths) in inputs {
+        for (faces, matrix, material, roughness, optics, layer, widths, scattering) in inputs {
             let key = faces.as_ptr() as usize;
             if let std::collections::hash_map::Entry::Vacant(entry) = shapes.entry(key) {
                 if faces.is_empty() || output.triangles.len() + faces.len() > 100_000 {
@@ -142,7 +144,8 @@ impl Acceleration {
                 material,
                 optics,
                 layer,
-                layer_roughness: [widths[0], widths[1], 0., 0.],
+                layer_roughness: [widths[0], widths[1], widths[2], 0.],
+                scattering,
                 span: [shape.start, shape.end, roughness.to_bits(), 0],
             });
         }
@@ -219,11 +222,11 @@ fn inverse_rows(matrix: Matrix) -> Result<[[f32; 4]; 3], String> {
 
 pub(crate) struct CpuTree {
     nodes: Vec<Node>,
-    faces: Vec<(Face, Option<u32>)>,
+    faces: Vec<(Face, usize)>,
 }
 
 impl CpuTree {
-    pub fn new(faces: Vec<(Face, Option<u32>)>) -> Self {
+    pub fn new(faces: Vec<(Face, usize)>) -> Self {
         let mut leaves: Vec<_> = faces
             .iter()
             .enumerate()
@@ -241,7 +244,7 @@ impl CpuTree {
         origin: Point,
         direction: Point,
         mut limit: f32,
-        mut intersect: impl FnMut(Face, Option<u32>) -> f32,
+        mut intersect: impl FnMut(Face, usize) -> f32,
     ) {
         let mut cursor = 0;
         while let Some(node) = self.nodes.get(cursor) {
@@ -264,8 +267,8 @@ impl CpuTree {
                 continue;
             }
             if node.links[2] != 0 {
-                let (face, material) = self.faces[node.links[1] as usize];
-                limit = intersect(face, material);
+                let (face, instance) = self.faces[node.links[1] as usize];
+                limit = intersect(face, instance);
             }
             cursor += 1;
         }
