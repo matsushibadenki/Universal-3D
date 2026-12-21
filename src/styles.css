@@ -1440,14 +1440,14 @@ html.gpu-embedded,
 .usd-dialog::backdrop {
   background: #0009;
 }
-.usd-dialog header {
+.usd-dialog > header {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--color-border);
 }
-.usd-dialog header > button:last-child {
+.usd-dialog > header > button:last-child {
   margin-left: auto;
 }
 .usd-dialog form {
@@ -1808,31 +1808,49 @@ html.gpu-embedded,
   padding: 4px;
 }
 
-.material-graph-grid {
+.material-graph-frame {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
-  gap: 14px 16px;
-  padding: 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  overflow: hidden;
 }
 
-.material-graph-grid canvas {
+.material-graph-viewport {
+  height: clamp(180px, 35vh, 300px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.material-graph-frame canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  z-index: 3;
   pointer-events: none;
 }
 
-.material-node {
+.material-graph-board {
   position: relative;
-  align-self: start;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.material-node {
+  position: absolute;
+  box-sizing: border-box;
+  width: 146px;
   padding: 6px;
   border: 1px solid var(--color-border);
   border-radius: 4px;
   background: var(--color-panel);
+}
+
+.material-node:focus-within {
+  z-index: 1;
 }
 
 .material-node header {
@@ -1842,6 +1860,13 @@ html.gpu-embedded,
   gap: 4px;
   font-weight: 600;
   margin-bottom: 4px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.material-node header:active {
+  cursor: grabbing;
 }
 
 .material-node label {
@@ -1858,16 +1883,150 @@ html.gpu-embedded,
 
 .material-port {
   position: absolute;
-  width: 6px;
-  height: 6px;
-  inset-inline-start: -10px;
-  top: 5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  inset-inline-start: -16px;
+  top: 0;
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.material-port::before {
+  content: "";
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-panel);
+}
+
+.material-port:hover::before,
+.material-port[data-connection-target="valid"]::before {
+  box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 3px var(--color-accent);
+}
+
+.material-port[data-connection-target="invalid"] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .material-port-out {
   inset-inline-start: auto;
-  inset-inline-end: -4px;
-  top: 9px;
+  inset-inline-end: -10px;
+  top: 4px;
+}
+
+.timeline-tabs {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline-tabs [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  min-width: 0;
+  font-size: 11px;
+  border-block-end: 2px solid transparent;
+}
+
+.timeline-tabs [aria-selected="true"] {
+  background: var(--color-selected);
+  border-block-end-color: var(--color-accent);
+}
+
+.timeline-tab-content[hidden] {
+  display: none;
+}
+
+.timeline-tab-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.standalone .timeline {
+  height: calc(100dvh - 37px);
+}
+
+.material-dock-editor,
+.material-dock-body,
+.material-graph-embedded {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.material-dock-editor {
+  height: 100%;
+  padding: 4px;
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.material-dock-body,
+.material-graph-embedded {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.material-dock-controls,
+.material-dock-controls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.material-dock-status {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.material-graph-embedded .material-graph-toolbar {
+  margin-top: 0;
+}
+
+.material-graph-embedded .material-graph-frame {
+  flex: 1;
+  min-height: 52px;
+}
+
+.material-graph-embedded .material-graph-viewport {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.tool-window {
+  min-height: 100dvh;
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.tool-window > .usd-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+}
+
+.tool-window .render-settings-body {
+  max-height: none;
+}
+
+.tool-window .recovery-body {
+  max-height: none;
 }

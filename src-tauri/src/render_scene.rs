@@ -1,7 +1,7 @@
 //! Versioned render inputs. Positions are in scene units and RGB is scene-linear sRGB.
 use crate::document::Editor;
 mod material_graph;
-use material_graph::MaterialGraph;
+pub(crate) use material_graph::MaterialGraph;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -406,7 +406,12 @@ impl RenderScene {
         }
         if a.materials != b.materials
             || a.assignments != b.assignments
-            || a.material_graphs != b.material_graphs
+            || a.material_graphs.len() != b.material_graphs.len()
+            || a.material_graphs.iter().any(|(id, before)| {
+                b.material_graphs
+                    .get(id)
+                    .is_none_or(|after| !before.same_evaluation(after))
+            })
         {
             changes.push(Materials);
         }

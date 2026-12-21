@@ -2,7 +2,10 @@
   "identifier": "editor",
   "windows": [
     "main",
-    "panel-*"
+    "panel-*",
+    "tool-render-settings",
+    "tool-usd-import",
+    "tool-recovery"
   ],
   "permissions": [
     "core:default"

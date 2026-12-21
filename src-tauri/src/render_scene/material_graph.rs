@@ -20,6 +20,9 @@ type NodeId = u32;
 pub struct MaterialGraph {
     pub nodes: BTreeMap<NodeId, MaterialNode>,
     pub output: NodeId,
+    // Key 0 identifies the output node, whose UNGE ID is nil.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub positions: BTreeMap<NodeId, [f32; 2]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -36,8 +39,29 @@ const MIX_TYPE: &str = "universal3d.material.mix";
 const OUTPUT_TYPE: &str = "universal3d.material.output";
 
 impl MaterialGraph {
+    pub(super) fn same_evaluation(&self, other: &Self) -> bool {
+        self.nodes == other.nodes && self.output == other.output
+    }
+
+    fn placement(&self, id: NodeId) -> Rect {
+        let [x, y] = self.positions.get(&id).copied().unwrap_or_default();
+        Rect {
+            x,
+            y,
+            ..Rect::default()
+        }
+    }
+
     fn document(&self, materials: &BTreeMap<MaterialId, Material>) -> Result<Document, String> {
         if !(1..=64).contains(&self.nodes.len()) || self.nodes.contains_key(&0) {
+            return Err(INVALID_GRAPH.into());
+        }
+        if self.positions.iter().any(|(&id, position)| {
+            (id != 0 && !self.nodes.contains_key(&id))
+                || position
+                    .iter()
+                    .any(|coordinate| !(0. ..=16_384.).contains(coordinate))
+        }) {
             return Err(INVALID_GRAPH.into());
         }
         let registry = registry()?;
@@ -74,7 +98,7 @@ impl MaterialGraph {
             node.properties.insert(property.0.into(), property.1);
             commands.push(Command::AddNode {
                 node,
-                rect: Rect::default(),
+                rect: self.placement(id),
             });
         }
         let mut node = registry
@@ -84,7 +108,7 @@ impl MaterialGraph {
         node.id = OUTPUT;
         commands.push(Command::AddNode {
             node,
-            rect: Rect::default(),
+            rect: self.placement(0),
         });
         edges.push((self.output, OUTPUT, "input"));
         for (from, to, port) in edges {
@@ -324,6 +348,7 @@ mod tests {
         let materials = BTreeMap::from([(1, a), (2, b)]);
         let mut graph = MaterialGraph {
             output: 3,
+            positions: BTreeMap::from([(0, [340., 80.]), (3, [190., 40.])]),
             nodes: BTreeMap::from([
                 (1, MaterialNode::Source { material: 1 }),
                 (2, MaterialNode::Source { material: 2 }),
@@ -337,7 +362,13 @@ mod tests {
                 ),
             ]),
         };
-        let result = graph.evaluate(&materials).unwrap();
+        let saved = serde_json::to_string(&graph).unwrap();
+        let restored: MaterialGraph = serde_json::from_str(&saved).unwrap();
+        assert_eq!(restored, graph);
+        let document = restored.document(&materials).unwrap();
+        assert_eq!(document.placement()[&OUTPUT].x, 340.);
+        assert_eq!(document.placement()[&Id::from_u128(3)].y, 40.);
+        let result = restored.evaluate(&materials).unwrap();
         assert_eq!(result.base_color, [0.25, 0.5, 0.75]);
         assert_eq!(result.sss_strength, 0.25);
         graph.nodes.insert(

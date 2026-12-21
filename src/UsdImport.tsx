@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Download, ExternalLink, FolderOpen, X } from "lucide-react";
 import { IconButton, InfoTip } from "./EditorChrome";
@@ -18,15 +18,10 @@ export function UsdImport({
   t: (key: Key) => string;
   close: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [report, setReport] = useState<Report | null>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-    return () => dialog.current?.close();
-  }, []);
   async function importAsset(source: string | null) {
     setBusy(true);
     setError("");
@@ -55,12 +50,13 @@ export function UsdImport({
     }
   }
   return (
-    <dialog
-      ref={dialog}
+    <section
       className="usd-dialog"
-      onKeyDown={(e) => e.stopPropagation()}
-      onCancel={(e) => {
-        e.preventDefault();
+      aria-label={t("usdImport")}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
         if (busy) void cancel();
         else close();
       }}
@@ -142,6 +138,6 @@ export function UsdImport({
           </div>
         )}
       </form>
-    </dialog>
+    </section>
   );
 }

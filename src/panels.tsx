@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import { useEffect, useId, useState, useRef, type ReactNode } from "react";
 import {
   Box,
   Circle,
@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   Layers,
   Film,
+  GitFork,
   Trash2,
   Search,
   ChevronRight,
@@ -24,7 +25,8 @@ import { IconButton, InfoTip } from "./EditorChrome";
 import { HardwareSlider } from "./HardwareSlider";
 import { desktop } from "./store";
 import type { Snapshot, SceneObject, Command, Modifier } from "./types";
-import type { Key } from "./i18n";
+import { MaterialNodesPanel } from "./MaterialNodesPanel";
+import type { Key, Language } from "./i18n";
 export type PanelProps = {
   s: Snapshot;
   t: (k: Key) => string;
@@ -43,19 +45,20 @@ export function Panel({
   title,
   icon: Icon,
   children,
+  heading,
   p,
 }: {
   id: string;
   title: string;
   icon: typeof Box;
   children: ReactNode;
+  heading?: ReactNode;
   p: PanelProps;
 }) {
   return (
     <section className={`panel ${id}`}>
       <header className="panel-heading">
-        <Icon size={16} />
-        <h2>{title}</h2>
+        {heading ?? <><Icon size={16} /><h2>{title}</h2></>}
         <button
           className="icon-button"
           title={p.t(p.standalone ? "dock" : "float")}
@@ -450,13 +453,51 @@ export function Inspector(p: PanelProps) {
     </Panel>
   );
 }
-export function Timeline(p: PanelProps) {
+export type TimelineTab = "timeline" | "materials";
+
+export function Timeline({ tab, changeTab, language, openSettings, ...p }: PanelProps & {
+  tab: TimelineTab;
+  changeTab: (tab: TimelineTab) => void;
+  language: Language;
+  openSettings: () => void;
+}) {
+  const id = useId();
+  const tabs = [
+    { value: "timeline", label: p.t("timeline"), icon: Film },
+    { value: "materials", label: p.t("materialNodes"), icon: GitFork },
+  ] as const;
+  const selectTab = (next: TimelineTab) => {
+    changeTab(next);
+    document.getElementById(`${id}-${next}-tab`)?.focus();
+  };
   const [frame, setDraftFrame] = useState(p.s.frame);
   useEffect(() => setDraftFrame(p.s.frame), [p.s.frame]);
   const setFrame = (frame: number) =>
     void p.execute({ type: "set_frame", frame });
   return (
-    <Panel id="timeline" title={p.t("timeline")} icon={Film} p={p}>
+    <Panel id="timeline" title={p.t("timeline")} icon={Film} p={p} heading={
+      <div className="timeline-tabs" role="tablist" aria-label={p.t("timeline")} onKeyDown={(event) => {
+        const next = {
+          ArrowLeft: tab === "timeline" ? "materials" : "timeline",
+          ArrowRight: tab === "timeline" ? "materials" : "timeline",
+          Home: "timeline",
+          End: "materials",
+        } as const;
+        if (!(event.key in next)) return;
+        event.preventDefault();
+        selectTab(next[event.key as keyof typeof next]);
+      }}>
+        {tabs.map(({ value, label, icon: Icon }) => (
+          <button key={value} type="button" role="tab" id={`${id}-${value}-tab`}
+            aria-selected={tab === value} aria-controls={`${id}-${value}-panel`}
+            tabIndex={tab === value ? 0 : -1} onClick={() => selectTab(value)}>
+            <Icon size={13} aria-hidden="true" /> {label}
+          </button>
+        ))}
+      </div>
+    }>
+      <div className="timeline-tab-content" role="tabpanel" id={`${id}-timeline-panel`}
+        aria-labelledby={`${id}-timeline-tab`} hidden={tab !== "timeline"}>
       <div className="timeline-ruler">
         {[1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map((n) => (
           <span key={n} style={{ left: `${((n - 1) / 119) * 100}%` }}>
@@ -520,6 +561,11 @@ export function Timeline(p: PanelProps) {
           <span>1 — 120</span>
           <InfoTip label={p.t("info")} text={p.t("timelineNote")} />
         </div>
+      </div>
+      </div>
+      <div className="timeline-tab-content material-dock" role="tabpanel" id={`${id}-materials-panel`}
+        aria-labelledby={`${id}-materials-tab`} hidden={tab !== "materials"}>
+        <MaterialNodesPanel p={p} active={tab === "materials"} language={language} openSettings={openSettings} />
       </div>
     </Panel>
   );

@@ -519,6 +519,10 @@ impl Editor {
             Err("Object changed. Review the latest value and try again / オブジェクトが変更されました。最新の値を確認してやり直してください / 对象已更改，请确认最新值后重试".into())
         }
     }
+    pub fn render_configuration_revision(&self) -> u64 {
+        self.edit_reset_revision.max(self.render_edit_revision)
+    }
+
     pub fn check_render_edit(&self, base: Option<u64>) -> Result<(), String> {
         self.check_object_edit(
             base.filter(|&revision| revision >= self.render_edit_revision),

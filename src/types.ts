@@ -14,6 +14,7 @@ export type SceneObject = {
 };
 export type Snapshot = {
   revision: number;
+  render_configuration_revision: number;
   document: {
     version: number;
     objects: SceneObject[];
@@ -43,6 +44,7 @@ export type Snapshot = {
 export type Command = { type: string; [key: string]: unknown };
 export const preview: Snapshot = {
   revision: 0,
+  render_configuration_revision: 0,
   document: {
     version: 2,
     objects: [

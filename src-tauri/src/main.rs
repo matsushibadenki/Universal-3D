@@ -317,6 +317,7 @@ async fn confirm_replace() -> bool {
 #[derive(Clone, Serialize)]
 struct Metadata {
     revision: u64,
+    render_configuration_revision: u64,
     can_undo: bool,
     can_redo: bool,
     dirty: bool,
@@ -347,6 +348,7 @@ struct Change {
 fn metadata(e: &Editor, viewport: bool) -> Metadata {
     Metadata {
         revision: e.revision,
+        render_configuration_revision: e.render_configuration_revision(),
         can_undo: !e.undo.is_empty(),
         can_redo: !e.redo.is_empty(),
         dirty: e.dirty,
@@ -437,6 +439,28 @@ fn get_snap_diagnostics(state: tauri::State<State>) -> Result<snapping::SnapDiag
     let editor = state.editor.lock().map_err(|e| e.to_string())?;
     Ok(snapping::diagnostics(&editor))
 }
+#[derive(Serialize)]
+struct MaterialNodes {
+    revision: u64,
+    render_configuration_revision: u64,
+    material_ids: Vec<u32>,
+    assignments: std::collections::BTreeMap<u64, u32>,
+    graphs: std::collections::BTreeMap<u32, render_scene::MaterialGraph>,
+}
+
+#[tauri::command]
+fn get_material_nodes(state: tauri::State<State>) -> Result<MaterialNodes, String> {
+    let editor = state.editor.lock().map_err(|error| error.to_string())?;
+    let render = &editor.document.render;
+    Ok(MaterialNodes {
+        revision: editor.revision,
+        render_configuration_revision: editor.render_configuration_revision(),
+        material_ids: render.materials.keys().copied().collect(),
+        assignments: render.assignments.clone(),
+        graphs: render.material_graphs.clone(),
+    })
+}
+
 #[tauri::command]
 fn get_render_scene_info(
     state: tauri::State<State>,
@@ -848,7 +872,9 @@ async fn execute(
         command => command,
     };
     let validate_edit = |e: &Editor| match &command {
-        Command::SetRenderConfiguration { .. } => e.check_render_edit(base_revision),
+        Command::SetRenderConfiguration { .. } | Command::SetMaterialGraph { .. } => {
+            e.check_render_edit(base_revision)
+        }
         Command::Update { object } => e.check_object_edit(base_revision, Some(object.id)),
         Command::Delete | Command::TransformBegin { .. } => {
             if target_id != e.document.selected {
@@ -1123,6 +1149,56 @@ async fn import_usd(
     task.succeed()?;
     Ok(Some(report))
 }
+#[tauri::command]
+async fn open_tool_window(
+    app: tauri::AppHandle,
+    panel: String,
+    title: String,
+) -> Result<(), String> {
+    let size = match panel.as_str() {
+        "render-settings" => (680., 620.),
+        "usd-import" => (620., 400.),
+        "recovery" => (620., 520.),
+        _ => return Err("Unknown tool window".into()),
+    };
+    let label = format!("tool-{panel}");
+    let focus = |window: tauri::WebviewWindow| -> Result<(), String> {
+        window.show().map_err(|e| e.to_string())?;
+        window.unminimize().map_err(|e| e.to_string())?;
+        window.set_focus().map_err(|e| e.to_string())
+    };
+    if let Some(window) = app.get_webview_window(&label) {
+        return focus(window);
+    }
+    let window = tauri::WebviewWindowBuilder::new(
+        &app,
+        &label,
+        tauri::WebviewUrl::App(format!("index.html?tool={panel}").into()),
+    )
+    .title(title)
+    .inner_size(size.0, size.1)
+    .min_inner_size(340., 260.)
+    .center()
+    .build();
+    match window {
+        Ok(_) => Ok(()),
+        Err(error) => app
+            .get_webview_window(&label)
+            .map_or_else(|| Err(error.to_string()), focus),
+    }
+}
+
+#[tauri::command]
+fn close_tool_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    if !matches!(
+        window.label(),
+        "tool-render-settings" | "tool-usd-import" | "tool-recovery"
+    ) {
+        return Err("This command is only available in tool windows".into());
+    }
+    window.close().map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn float_panel(
     app: tauri::AppHandle,
@@ -1426,6 +1502,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_snapshot,
             get_render_scene_info,
+            get_material_nodes,
             sample_render_reference,
             compare_gpu_render_reference,
             choose_hdr_environment,
@@ -1452,6 +1529,8 @@ fn main() {
             get_load_profile,
             cancel_load,
             browse_simready,
+            open_tool_window,
+            close_tool_window,
             float_panel,
             dock_panel,
             drag_dock_panel,

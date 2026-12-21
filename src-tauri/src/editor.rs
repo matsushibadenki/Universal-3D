@@ -58,6 +58,10 @@ pub enum Command {
     SetRenderConfiguration {
         configuration: crate::render_scene::RenderConfiguration,
     },
+    SetMaterialGraph {
+        material: u32,
+        graph: Option<crate::render_scene::MaterialGraph>,
+    },
     SetFrame {
         frame: u32,
     },
@@ -318,6 +322,18 @@ impl Editor {
             }
             Command::SetRenderConfiguration { configuration } => {
                 self.set_render_configuration(configuration)?
+            }
+            Command::SetMaterialGraph { material, graph } => {
+                let mut configuration = self.document.render.as_ref().clone();
+                if !configuration.materials.contains_key(&material) {
+                    return Err("Material missing / 材質がありません / 材质不存在".into());
+                }
+                if let Some(graph) = graph {
+                    configuration.material_graphs.insert(material, graph);
+                } else {
+                    configuration.material_graphs.remove(&material);
+                }
+                self.set_render_configuration(configuration)?;
             }
             Command::SetFrame { frame } => self.frame = frame.clamp(1, 120),
             Command::Undo => self.undo(),

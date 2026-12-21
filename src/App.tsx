@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useEditor, desktop } from "./store";
 import { dictionaries, type Language, type Key } from "./i18n";
-import { Scene, Inspector, Timeline, type PanelProps } from "./panels";
+import { Scene, Inspector, Timeline, type PanelProps, type TimelineTab } from "./panels";
 import { IconButton, InfoTip, Menu } from "./EditorChrome";
 import { Viewport } from "./Viewport";
 import { LoadProgress } from "./LoadProgress";
@@ -189,8 +189,9 @@ export default function App() {
   const [shelf, setShelf] = useState<"polygon" | "view">("polygon");
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
-  const [renderSettings, setRenderSettings] = useState(false);
-  const [usdImport, setUsdImport] = useState(false);
+  const [timelineTab, setTimelineTab] = useState<TimelineTab>(() =>
+    localStorage.getItem("u3d-timeline-tab") === "materials" ? "materials" : "timeline",
+  );
   const t = (k: Key) => dictionaries[language][k];
   const p: PanelProps = {
     s,
@@ -199,7 +200,18 @@ export default function App() {
     call,
     disabled: !desktop || busy || s.dragging,
   };
-  const standalone = new URLSearchParams(location.search).get("panel");
+  const query = new URLSearchParams(location.search);
+  const standalone = query.get("panel");
+  const tool = query.get("tool");
+  const openRenderSettings = () =>
+    void call("open_tool_window", { panel: "render-settings", title: t("renderSettings") });
+  const timelineProps = {
+    ...p, tab: timelineTab, language, openSettings: openRenderSettings,
+    changeTab: (tab: TimelineTab) => {
+      setTimelineTab(tab);
+      localStorage.setItem("u3d-timeline-tab", tab);
+    },
+  };
   const [dockPreview, setDockPreview] = useState<DockEdge | null>(null);
   const [dockLayout, setDockLayout] = useState<DockLayout>({});
   const dockPointer = useRef<{
@@ -229,7 +241,7 @@ export default function App() {
     sendDock("cancel");
   };
   useEffect(() => {
-    if (standalone || !desktop) return;
+    if (standalone || tool || !desktop) return;
     let disposed = false;
     let changed = false;
     const layoutSubscription = listen<DockLayout>(
@@ -260,7 +272,7 @@ export default function App() {
       for (const subscription of subscriptions)
         void subscription.then((stop) => stop());
     };
-  }, [standalone]);
+  }, [standalone, tool]);
   const selected = s.document.objects.find((o) => o.id === s.document.selected);
   const toggle = (panel: string) =>
     setHidden((value) =>
@@ -275,6 +287,7 @@ export default function App() {
     localStorage.setItem("u3d-language", language);
   }, [language]);
   useEffect(() => {
+    if (tool) return;
     const f = (e: KeyboardEvent) => {
       if (
         e.isComposing ||
@@ -323,7 +336,7 @@ export default function App() {
     };
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
-  }, [busy, execute, call, standalone]);
+  }, [busy, execute, call, standalone, tool]);
   const lang = (
     <select
       aria-label="Language"
@@ -374,6 +387,21 @@ export default function App() {
       />
     </>
   );
+  if (tool) {
+    const close = () => void call("close_tool_window");
+    return (
+      <main className="tool-window">
+        {tool === "render-settings" ? (
+          <RenderSettings language={language} objects={s.document.objects} close={close} />
+        ) : tool === "usd-import" ? (
+          <UsdImport t={t} close={close} />
+        ) : tool === "recovery" ? (
+          <RecoveryControl t={t} close={close} />
+        ) : null}
+        {error && <div className="error" role="alert">{error}</div>}
+      </main>
+    );
+  }
   if (standalone)
     return (
       <div className="standalone">
@@ -427,7 +455,7 @@ export default function App() {
         ) : standalone === "inspector" ? (
           <Inspector {...p} standalone />
         ) : (
-          <Timeline {...p} standalone />
+          <Timeline {...timelineProps} standalone />
         )}
         {error && (
           <div role="alert" className="error">
@@ -443,13 +471,11 @@ export default function App() {
           <span>{t("dock")}</span>
         </div>
       )}
-      {renderSettings && <RenderSettings language={language} objects={s.document.objects} close={() => setRenderSettings(false)} />}
-      {usdImport && <UsdImport t={t} close={() => setUsdImport(false)} />}
       <header className="app-header">
         <strong className="brand">Universal 3D</strong>
         <nav aria-label={t("modeling")}>
           <Menu label={t("file")}>
-            <button disabled={p.disabled} onClick={() => setUsdImport(true)}>
+            <button disabled={p.disabled} onClick={() => void call("open_tool_window", { panel: "usd-import", title: t("usdImport") })}>
               <FolderOpen size={15} />
               {t("usdImport")}
             </button>
@@ -471,7 +497,7 @@ export default function App() {
             </button>
           </Menu>
           <Menu label={t("renderSettings")}>
-            <button disabled={p.disabled} onClick={() => setRenderSettings(true)}>
+            <button disabled={p.disabled} onClick={openRenderSettings}>
               <Monitor size={15} />
               {t("renderSettings")}
             </button>
@@ -723,14 +749,16 @@ export default function App() {
             [
               ["inspector", { edge: "right", size: 256 }, <Inspector {...p} />],
               ["scene", { edge: "left", size: 210 }, <Scene {...p} />],
-              ["timeline", { edge: "bottom", size: 118 }, <Timeline {...p} />],
+              ["timeline", { edge: "bottom", size: 118 }, <Timeline {...timelineProps} />],
             ] as [string, DockPlacement, ReactNode][]
           ).reduce<ReactNode>(
-            (center, [panel, fallback, content]) =>
-              shown(panel) ? (
+            (center, [panel, fallback, content]) => {
+              const placement = dockLayout[panel] ?? fallback;
+              const graphVisible = panel === "timeline" && timelineTab === "materials";
+              return shown(panel) ? (
                 <DockSplit
                   key={panel}
-                  placement={dockLayout[panel] ?? fallback}
+                  placement={graphVisible ? { ...placement, size: Math.max(placement.size, 280) } : placement}
                   panel={content}
                   label={t("resizeSplit")}
                   save={(placement) => {
@@ -745,9 +773,8 @@ export default function App() {
                 >
                   {center}
                 </DockSplit>
-              ) : (
-                center
-              ),
+              ) : center;
+            },
             <section className="panel viewport">
               <header className="panel-heading">
                 <h2>{t("viewport")}</h2>

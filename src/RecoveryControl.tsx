@@ -19,7 +19,13 @@ type RecoveryState = {
   history_bytes: number;
   history_limit_bytes: number;
 };
-export function RecoveryControl({ t }: { t: (key: Key) => string }) {
+export function RecoveryControl({
+  t,
+  close,
+}: {
+  t: (key: Key) => string;
+  close?: () => void;
+}) {
   const [state, setState] = useState<RecoveryState>({
     candidates: [],
     saved_at: null,
@@ -28,14 +34,21 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
     history_bytes: 0,
     history_limit_bytes: 0,
   });
-  const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const mutation = useRef(0);
   const [error, setError] = useState("");
   const initialized = useRef(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef(t("recoveryTitle"));
+  title.current = t("recoveryTitle");
+  const standalone = !!close;
+  function openWindow() {
+    return invoke("open_tool_window", {
+      panel: "recovery",
+      title: title.current,
+    });
+  }
   useEffect(() => {
     if (!desktop) return;
     let disposed = false;
@@ -54,8 +67,15 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
         if (!initialized.current && !scanning) {
           initialized.current = true;
           if (next.candidates.length) {
-            setSelected(next.candidates[0].id);
-            setOpen(true);
+            if (standalone) setSelected(next.candidates[0].id);
+            else
+              void openWindow().catch((failure) => {
+                if (!disposed)
+                  setState((previous) => ({
+                    ...previous,
+                    error: String(failure),
+                  }));
+              });
           }
         }
       } catch (e) {
@@ -72,22 +92,14 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
       disposed = true;
       clearTimeout(timer);
     };
-  }, []);
-  useEffect(() => {
-    if (open) {
-      dialog.current?.showModal();
-      dialog.current
-        ?.querySelector<HTMLElement>("select, .recovery-body button")
-        ?.focus();
-    } else dialog.current?.close();
-  }, [open]);
+  }, [standalone]);
   async function restore() {
     setBusy(true);
     setError("");
     try {
       await invoke("restore_recovery", { id: selected });
       setState(await invoke<RecoveryState>("get_recovery_state"));
-      setOpen(false);
+      close?.();
     } catch (e) {
       setError(
         String(e).includes("LOAD_CANCELLED") ||
@@ -135,132 +147,132 @@ export function RecoveryControl({ t }: { t: (key: Key) => string }) {
     : state.scanning || state.candidates.length
       ? History
       : ShieldCheck;
-  return (
-    <>
+  if (!standalone) {
+    return (
       <button
         className={`recovery-status${state.error ? " has-error" : ""}`}
         title={status}
         aria-label={status}
         aria-busy={state.scanning}
         onClick={() => {
-          setSelected(state.candidates[0]?.id ?? "");
-          setOpen(true);
+          initialized.current = true;
+          void openWindow().catch((failure) =>
+            setState((previous) => ({ ...previous, error: String(failure) })),
+          );
         }}
       >
         <Icon size={14} />
         {state.candidates.length > 0 && <span>{state.candidates.length}</span>}
       </button>
-      <dialog
-        ref={dialog}
-        className="usd-dialog recovery-dialog"
-        aria-labelledby="recovery-title"
-        onKeyDown={(e) => e.stopPropagation()}
-        onCancel={(e) => {
-          e.preventDefault();
-          if (confirmDelete && !busy) setConfirmDelete(false);
-          else if (!busy) {
-            initialized.current = true;
-            setOpen(false);
-          } else
-            void cancelCurrentLoad("recovery").catch((e) =>
-              setError(String(e)),
-            );
-        }}
-      >
-        <header>
-          <strong id="recovery-title">{t("recoveryTitle")}</strong>
-          <InfoTip label={t("info")} text={t("recoveryHelp")} />
-        </header>
-        <div className="recovery-body">
-          {!state.scanning && state.history_limit_bytes > 0 && (
-            <p>
-              {t("recoveryStorage")} · {mib(state.history_bytes)} /{" "}
-              {mib(state.history_limit_bytes)} MiB
-            </p>
-          )}
-          {state.candidates.length > 0 ? (
-            <>
-              <label htmlFor="recovery-file">{t("recoveryFile")}</label>
-              <select
-                id="recovery-file"
-                value={selected}
-                disabled={busy}
-                onChange={(e) => {
-                  setSelected(e.target.value);
-                  setConfirmDelete(false);
-                }}
-              >
-                {state.candidates.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {candidate.filename} ·{" "}
-                    {new Date(candidate.saved_at * 1000).toLocaleString()}
-                  </option>
-                ))}
-              </select>
-              {candidate && (
-                <time
-                  dateTime={new Date(candidate.saved_at * 1000).toISOString()}
-                >
-                  {new Date(candidate.saved_at * 1000).toLocaleString()} ·{" "}
-                  {mib(candidate.bytes)} MiB
-                </time>
-              )}
-              <p>{t("recoveryCopy")}</p>
-            </>
-          ) : (
-            <p>{status}</p>
-          )}
-          {busy && <LoadProgress t={t} kind="recovery" />}
-          {(error || state.error) && (
-            <p className="usd-error" role="alert">
-              {error || state.error}
-            </p>
-          )}
-          {confirmDelete && candidate && (
-            <p role="status">
-              {t("recoveryDeleteConfirm")} · {candidate.filename}
-            </p>
-          )}
-          <div className="usd-actions">
+    );
+  }
+  return (
+    <section
+      className="usd-dialog recovery-dialog"
+      aria-labelledby="recovery-title"
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        if (confirmDelete && !busy) setConfirmDelete(false);
+        else if (!busy) close?.();
+        else
+          void cancelCurrentLoad("recovery").catch((e) => setError(String(e)));
+      }}
+    >
+      <header>
+        <strong id="recovery-title">{t("recoveryTitle")}</strong>
+        <InfoTip label={t("info")} text={t("recoveryHelp")} />
+      </header>
+      <div className="recovery-body">
+        {!state.scanning && state.history_limit_bytes > 0 && (
+          <p>
+            {t("recoveryStorage")} · {mib(state.history_bytes)} /{" "}
+            {mib(state.history_limit_bytes)} MiB
+          </p>
+        )}
+        {state.candidates.length > 0 ? (
+          <>
+            <label htmlFor="recovery-file">{t("recoveryFile")}</label>
+            <select
+              id="recovery-file"
+              value={selected}
+              disabled={busy}
+              onChange={(e) => {
+                setSelected(e.target.value);
+                setConfirmDelete(false);
+              }}
+            >
+              {state.candidates.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {candidate.filename} ·{" "}
+                  {new Date(candidate.saved_at * 1000).toLocaleString()}
+                </option>
+              ))}
+            </select>
             {candidate && (
-              <button
-                type="button"
-                disabled={busy}
-                title={t("recoveryDelete")}
-                aria-label={t("recoveryDelete")}
-                onClick={() =>
-                  confirmDelete ? void remove() : setConfirmDelete(true)
-                }
+              <time
+                dateTime={new Date(candidate.saved_at * 1000).toISOString()}
               >
-                {confirmDelete ? t("recoveryDelete") : <Trash2 size={14} />}
-              </button>
+                {new Date(candidate.saved_at * 1000).toLocaleString()} ·{" "}
+                {mib(candidate.bytes)} MiB
+              </time>
             )}
+            <p>{t("recoveryCopy")}</p>
+          </>
+        ) : (
+          <p>{status}</p>
+        )}
+        {busy && <LoadProgress t={t} kind="recovery" />}
+        {(error || state.error) && (
+          <p className="usd-error" role="alert">
+            {error || state.error}
+          </p>
+        )}
+        {confirmDelete && candidate && (
+          <p role="status">
+            {t("recoveryDeleteConfirm")} · {candidate.filename}
+          </p>
+        )}
+        <div className="usd-actions">
+          {candidate && (
             <button
               type="button"
               disabled={busy}
-              onClick={() => {
-                if (confirmDelete) {
-                  setConfirmDelete(false);
-                  return;
-                }
-                initialized.current = true;
-                setOpen(false);
-              }}
+              title={t("recoveryDelete")}
+              aria-label={t("recoveryDelete")}
+              onClick={() =>
+                confirmDelete ? void remove() : setConfirmDelete(true)
+              }
             >
-              {t(confirmDelete ? "usdCancel" : "recoveryLater")}
+              {confirmDelete ? t("recoveryDelete") : <Trash2 size={14} />}
             </button>
-            {state.candidates.length > 0 && (
-              <button
-                type="button"
-                disabled={busy || !candidate || confirmDelete}
-                onClick={() => void restore()}
-              >
-                {t(busy ? "busy" : "recoveryRestore")}
-              </button>
-            )}
-          </div>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (confirmDelete) {
+                setConfirmDelete(false);
+                return;
+              }
+              initialized.current = true;
+              close?.();
+            }}
+          >
+            {t(confirmDelete ? "usdCancel" : "recoveryLater")}
+          </button>
+          {state.candidates.length > 0 && (
+            <button
+              type="button"
+              disabled={busy || !candidate || confirmDelete}
+              onClick={() => void restore()}
+            >
+              {t(busy ? "busy" : "recoveryRestore")}
+            </button>
+          )}
         </div>
-      </dialog>
-    </>
+      </div>
+    </section>
   );
 }

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { FolderOpen, Plus, Trash2 } from "lucide-react";
+import { FolderOpen, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 import { MaterialGraphEditor, type MaterialGraph } from "./MaterialGraphEditor";
-import type { Language } from "./i18n";
+import { dictionaries, type Language } from "./i18n";
 import type { SceneObject } from "./types";
 
 type Vec3 = [number, number, number];
@@ -53,6 +53,52 @@ type Configuration = {
   };
 };
 type Bucket = "materials" | "lights" | "cameras";
+
+type DraftHistory = {
+  past: Configuration[];
+  draft: Configuration | null;
+  future: Configuration[];
+};
+
+type DraftAction =
+  | { type: "reset"; configuration: Configuration | null }
+  | { type: "update"; edit: (next: Configuration) => void }
+  | { type: "undo" }
+  | { type: "redo" };
+
+function draftReducer(
+  history: DraftHistory,
+  action: DraftAction,
+): DraftHistory {
+  if (action.type === "reset") {
+    return { past: [], draft: action.configuration, future: [] };
+  }
+  const { draft, past, future } = history;
+  if (!draft) return history;
+  switch (action.type) {
+    case "update": {
+      const next = structuredClone(draft);
+      action.edit(next);
+      return { past: [...past.slice(-31), draft], draft: next, future: [] };
+    }
+    case "undo": {
+      const previous = past.at(-1);
+      return previous
+        ? {
+            past: past.slice(0, -1),
+            draft: previous,
+            future: [draft, ...future],
+          }
+        : history;
+    }
+    case "redo": {
+      const next = future[0];
+      return next
+        ? { past: [...past, draft], draft: next, future: future.slice(1) }
+        : history;
+    }
+  }
+}
 
 const labels = {
   en: {
@@ -321,8 +367,11 @@ export function RenderSettings({
   close: () => void;
 }) {
   const t = labels[language];
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState<Configuration | null>(null);
+  const [{ draft, past, future }, dispatchDraft] = useReducer(draftReducer, {
+    past: [],
+    draft: null,
+    future: [],
+  });
   const [base, setBase] = useState(0);
   const [error, setError] = useState("");
   const [choosingHdr, setChoosingHdr] = useState(false);
@@ -331,9 +380,6 @@ export function RenderSettings({
   const [objectId, setObjectId] = useState("");
   const [tab, setTab] = useState<Bucket | "output">("output");
   useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  useEffect(() => {
     let active = true;
     invoke<{ revision: number; configuration: Configuration }>(
       "get_render_scene_info",
@@ -341,7 +387,7 @@ export function RenderSettings({
       .then((info) => {
         if (!active) return;
         setBase(info.revision);
-        setDraft(info.configuration);
+        dispatchDraft({ type: "reset", configuration: info.configuration });
       })
       .catch((failure) => {
         if (active) setError(String(failure));
@@ -351,14 +397,8 @@ export function RenderSettings({
     };
   }, [reload]);
 
-  const update = (change: (next: Configuration) => void) => {
-    setDraft((previous) => {
-      if (!previous) return previous;
-      const next = structuredClone(previous);
-      change(next);
-      return next;
-    });
-  };
+  const update = (edit: (next: Configuration) => void) =>
+    dispatchDraft({ type: "update", edit });
   function add(bucket: Bucket) {
     update((next) => {
       let id = 1;
@@ -434,14 +474,33 @@ export function RenderSettings({
         ),
     );
   return (
-    <dialog
-      ref={dialog}
+    <section
       className="usd-dialog render-settings"
       aria-labelledby="render-settings-title"
-      onKeyDown={(event) => event.stopPropagation()}
-      onCancel={(event) => {
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key === "Escape" && !event.defaultPrevented && !busy) {
+          close();
+          return;
+        }
+        if (
+          event.defaultPrevented ||
+          busy ||
+          event.altKey ||
+          !(event.metaKey || event.ctrlKey)
+        )
+          return;
+        if (
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement
+        )
+          return;
+        const key = event.key.toLowerCase();
+        if (key !== "z" && key !== "y") return;
         event.preventDefault();
-        if (!busy) close();
+        dispatchDraft({
+          type: key === "y" || event.shiftKey ? "redo" : "undo",
+        });
       }}
     >
       <header>
@@ -887,13 +946,33 @@ export function RenderSettings({
           </p>
         )}
         <div className="usd-actions">
+          <button
+            type="button"
+            className="render-icon-button"
+            title={dictionaries[language].undo}
+            aria-label={dictionaries[language].undo}
+            disabled={busy || !past.length}
+            onClick={() => dispatchDraft({ type: "undo" })}
+          >
+            <Undo2 size={15} />
+          </button>
+          <button
+            type="button"
+            className="render-icon-button"
+            title={dictionaries[language].redo}
+            aria-label={dictionaries[language].redo}
+            disabled={busy || !future.length}
+            onClick={() => dispatchDraft({ type: "redo" })}
+          >
+            <Redo2 size={15} />
+          </button>
           {error && (
             <button
               type="button"
               disabled={busy}
               onClick={() => {
                 setError("");
-                setDraft(null);
+                dispatchDraft({ type: "reset", configuration: null });
                 setReload((value) => value + 1);
               }}
             >
@@ -908,6 +987,6 @@ export function RenderSettings({
           </button>
         </div>
       </form>
-    </dialog>
+    </section>
   );
 }
